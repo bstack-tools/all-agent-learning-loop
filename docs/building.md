@@ -28,7 +28,7 @@ The [CI workflow](https://github.com/bstack-tools/all-agent-learning-loop/blob/m
 
 ```sh
 npm pack
-npm install --global ./bstack-all-0.2.0.tgz
+npm install --global ./bstack-all-0.2.0-rc.1.tgz
 bstack-all --version
 ```
 

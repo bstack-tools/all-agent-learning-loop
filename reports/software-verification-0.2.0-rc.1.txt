@@ -1,0 +1,150 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> @bstack/all@0.2.0-rc.1 verify
+> npm run build && npm test && npm run evaluate && npm run evaluate:detection && npm run check:package
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> @bstack/all@0.2.0-rc.1 build
+> tsc -p tsconfig.json
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> @bstack/all@0.2.0-rc.1 test
+> node --disable-warning=ExperimentalWarning --test --test-concurrency=1 tests/*.test.mjs
+
+✔ reviewed integration edit preserves config, detects history through normal check and separates deployment stages (1083.022167ms)
+✔ normal command which never discovers new check cannot claim integration (675.532709ms)
+✔ existing-file proposals require correct originals and cannot weaken checks or modify dependencies (257.226458ms)
+✔ active configuration conflicts preserve user changes after verification and approval (1332.532375ms)
+✔ interactive review has two explicit boundaries, defaults deny, and never accepts piped consent (559.762875ms)
+✔ interactive workflow applies only after simulated test-fixture authorisation of verification and exact contents (972.409667ms)
+✔ per-safeguard retrieval permits newly relevant work in the same session without repetition (1005.070875ms)
+✔ namespace install never overwrites another owner, survives ALL removal and dispatches argv safely (1077.666542ms)
+✔ static verification hints stay separate from proof and invalid payload diagnostics contain no raw input (824.692792ms)
+✔ a standalone check cannot manufacture normal-enforcement provenance (585.382584ms)
+✔ masked shell extensions and purpose relabelling cannot disable known baselines (209.334667ms)
+✔ normal declaration drift invalidates integrated state and subsequent-observation claims (1742.190709ms)
+✔ interrupted and unknown tool completions never mark successful normal enforcement (1399.91525ms)
+✔ existing executable mode is preserved during reviewed modifications (224.46725ms)
+✔ native failing normal check records one detected recurrence per resolved episode, never prevention (1303.1615ms)
+✔ last-moment user edits are detected before atomic replacement (159.459792ms)
+✔ inbox recovery applies the same idempotent success and recurrence receipts as direct capture (1347.437917ms)
+✔ intentional pause does not create inbox-loss diagnostics (1148.703958ms)
+✔ new unique executable and wrapper failures stay outside ALL learning recursion (86.083416ms)
+✔ rejected low-level CLI verification exits nonzero while preserving JSON evidence (762.503416ms)
+✔ paused CLI review cannot bypass paused execution through its interactive path (657.791917ms)
+✔ schema validation rejects malformed observations and contradictory transitions (1.99025ms)
+✔ semantic confirmation requires evidence, narrow scope and acknowledged uncertainty (102.817083ms)
+✔ a changed preference can be dismissed but cannot establish permanent learning (110.51225ms)
+✔ capture stores only selected excerpts and redacts common secrets before truncating (121.877083ms)
+✔ all supported payload events normalise; Codex failures use PostToolUse (151.201375ms)
+✔ traversal, symlink and sensitive proposal paths are rejected (100.252ms)
+✔ malicious captured text does not execute commands or expand authority (110.876459ms)
+✔ installation is idempotent, quotes paths and restores original config bytes (288.809541ms)
+✔ uninstall preserves later unrelated hook/config edits and user-owned skills (174.908416ms)
+✔ installer refuses malformed configurations, unsupported hosts and conflicting skills before edits (96.578375ms)
+✔ dry-run does not write host files; locks recover a dead owner and block live owners (94.781458ms)
+✔ CLI supports normal enrolment, review, pause, resume, errors and uninstallation (1471.865125ms)
+✔ explicit history import is scoped, versioned, idempotent and never a live-host claim (606.162416ms)
+✔ consolidation is scoped and preserves explicit merge history without inventing recurrence (110.930792ms)
+✔ privacy deletion removes this repository local records and preserves files (497.134375ms)
+✔ re-init followed by uninstall preserves config changes made after original installation (465.045084ms)
+✔ verification rejects a safeguard that changes historical implementation inputs (522.505166ms)
+✔ all semantic and proposal metadata is checked for secrets before storage (178.97725ms)
+✔ queue filtering cannot starve a repository and transactional capacity enforces its configured bound (147.601875ms)
+✔ stale apply locks recover and partially applied exact files resume without overwrite (592.213792ms)
+✔ hard timeout returns even when a detached grandchild holds output pipes (187.972666ms)
+✔ deleting a repository cleans every worktree private backup and disables all hooks (454.843167ms)
+✔ automatic handoff includes a usable exact CLI prefix for custom roots and state (206.067458ms)
+✔ inbox consumption cannot lose a concurrent producer observation (133.1035ms)
+✔ inbox rollback after primary commit replays idempotently and preserves records (86.322625ms)
+✔ observation writes and candidate generation are idempotent, not recurrences (93.924375ms)
+✔ repository identity isolates same-name clones and shares Git worktree history (303.809ms)
+✔ transient verification failures stay unconfirmed and exploratory commands do not create candidates (104.311916ms)
+✔ bounded inbox recovers malformed records and duplicate replay (94.838666ms)
+✔ Stop analysis is bounded, leased, backoff aware, and recursion safe (125.967917ms)
+✔ prompt fallback, pause controls and task background work are respected (366.053416ms)
+✔ schema migration from v1 preserves data and future versions are rejected (116.752959ms)
+✔ capture fails open on malformed/oversized events without touching repositories (415.871875ms)
+✔ concurrent process capture persists each observation once with durable queue recovery (605.484958ms)
+✔ retention removes expired excerpts while preserving lineage and explicit recurrence idempotency (98.661084ms)
+✔ unfinished prompt-offered batch gets one Stop continuation and cannot loop (92.968167ms)
+✔ complete incident → proposed → approved → verified loop records real broken/fixed execution (3978.679875ms)
+✔ ineffective historical check that passes broken code cannot be approved (625.332792ms)
+✔ existing tests cannot be weakened and sensitive configuration is never automatic apply (206.089542ms)
+✔ apply refuses dirty tracked work and preserves it (657.818375ms)
+✔ timeout and excessive output reject execution and bound stored evidence (2468.399125ms)
+✔ cross-agent continuity retrieves verified checks, suppresses repeats, detects drift (560.382125ms)
+✔ draft revisions preserve lineage, reset verification and never transfer approval (783.67775ms)
+✔ review can dismiss or investigate an unapproved proposal and retire its draft (433.884958ms)
+ℹ tests 65
+ℹ suites 0
+ℹ pass 65
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 37041.587125
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> @bstack/all@0.2.0-rc.1 evaluate
+> node --disable-warning=ExperimentalWarning benchmarks/evaluate.mjs
+
+14/14 deterministic scenarios passed; reports/evaluation.json
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> @bstack/all@0.2.0-rc.1 evaluate:detection
+> node benchmarks/detection.mjs
+
+{
+  "baseline": {
+    "samples": 32,
+    "tp": 6,
+    "fp": 1,
+    "tn": 14,
+    "fn": 11,
+    "precision": 0.8571428571428571,
+    "recall": 0.35294117647058826,
+    "falsePositiveRate": 0.06666666666666667,
+    "misses": [
+      "correction-026",
+      "correction-028",
+      "correction-029",
+      "correction-030",
+      "correction-031",
+      "correction-034",
+      "correction-035",
+      "correction-036",
+      "correction-037",
+      "correction-038",
+      "correction-041"
+    ],
+    "falsePositives": [
+      "correction-052"
+    ]
+  },
+  "current": {
+    "samples": 32,
+    "tp": 13,
+    "fp": 0,
+    "tn": 15,
+    "fn": 4,
+    "precision": 1,
+    "recall": 0.7647058823529411,
+    "falsePositiveRate": 0,
+    "misses": [
+      "correction-030",
+      "correction-034",
+      "correction-035",
+      "correction-041"
+    ],
+    "falsePositives": []
+  }
+}
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> @bstack/all@0.2.0-rc.1 check:package
+> node scripts/check-package.mjs
+
+Package manifest checked: 96 files, 483801 unpacked bytes

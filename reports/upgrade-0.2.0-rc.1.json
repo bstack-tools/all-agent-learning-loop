@@ -1,0 +1,12 @@
+{
+  "date": "2026-11-15T18:19:23.839Z",
+  "from": "0.1.0 actual tarball",
+  "to": "0.2.0-rc.1 actual tarball",
+  "preservedPause": true,
+  "customPreserved": true,
+  "oldOwnedNpmBinRemoved": true,
+  "uniqueBinInstalled": true,
+  "namespaceWorks": true,
+  "dispatcherRemainsAfterProductRemoval": true,
+  "database": "open; schema 4"
+}

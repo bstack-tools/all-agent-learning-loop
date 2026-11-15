@@ -1,0 +1,48 @@
+{
+  "date": "2026-11-15T18:19:55.428599+00:00",
+  "version": "0.2.0-rc.1",
+  "tag": "v0.2.0-rc.1",
+  "releaseType": "GitHub prerelease",
+  "baseCommit": "e7d41d913655e764d955216f89f8d98efa0b64b9",
+  "artifact": "bstack-all-0.2.0-rc.1.tgz",
+  "sha256": "418ed1354b71d3a54c4a7edada97527b7163730ac4ebf4fc3a843cb485289506",
+  "bytes": 124789,
+  "checksums": "418ed1354b71d3a54c4a7edada97527b7163730ac4ebf4fc3a843cb485289506  bstack-all-0.2.0-rc.1.tgz",
+  "software": {
+    "command": "npm run verify",
+    "testsPassed": 65,
+    "replayScenarios": 14,
+    "report": "reports/software-verification-0.2.0-rc.1.txt"
+  },
+  "packageSmoke": "reports/package-smoke-0.2.0-rc.1.json",
+  "upgrade": "reports/upgrade-0.2.0-rc.1.json",
+  "runtimeChangeSinceBase": "CLI version labels only; learning and verification behaviour unchanged",
+  "sourceHashes": {
+    "src/adapters.ts": "e09743c0c72407a04ad039550608ac4091d1bbe4af50df2473ba93806544c054",
+    "src/capture.ts": "35455859238cb6bd98057c79e03e00dd0b8afc74fe2e86c12dcd81a18c226896",
+    "src/changes.ts": "eb298ab216cbba98561c4951a3ef64734353f6449d8928bbd42214726841ed6b",
+    "src/cli.ts": "b91057a43f4f34b10a4d76a4f8d4652d225f4b03e3a4e842045c69dd7c423cba",
+    "src/domain.ts": "2104f0fbc54f493e2c1f67dfdfe65207df69237215157f9e0b05b50f007810d0",
+    "src/engine.ts": "430fdd2c9fb10e116af5fdf88374215b7f8ba62ce3e367a600a484875343ae9f",
+    "src/health.ts": "77951b6da44020986ba89a4e45037a2512cada57a5b361f9937646204a479641",
+    "src/hook.ts": "0ee12fb1ddc9678cf4995084afedde41d3a342952a0c7f357a1d856757d3a331",
+    "src/importer.ts": "c144928c3c0c8810790be83d39bac21888adeadb1a7f0ef5eb15960949167e6f",
+    "src/installer.ts": "590fadbc2c3fbceeca3a64e2dca0e3f7638a55ccff7f73fb1c0e9756cf2748f3",
+    "src/integration.ts": "f82277a5bf95dda49a667fdac627e42fa69e6a1bdb06518769c2feafb6220582",
+    "src/namespace.ts": "9ae2461d1429c2d928411c6c0d2a675c38c444c085213ccccd304bca3f64ba6f",
+    "src/privacy.ts": "c7a26a42514a0d54b694fbc1ad79664a69e9017858eecbd38d8943bba408f711",
+    "src/queue.ts": "931d247cc38caa9b03a9e4839aa374d32b903555f818ad83506d92b4734c11a3",
+    "src/repository.ts": "21f83eca7c31022818b09904dc276cf472a11afd4bcfc704d00e7fb8d84b24f3",
+    "src/review.ts": "9b582a3a2a3c76d814e6bf822929839de6ccccd15af61b65f771a9a194bd58b7",
+    "src/sandbox.ts": "d6bcc87955e33b73cf326b8452f5fe298f2471a4d60cd03f533d7665b6d00369",
+    "src/security.ts": "1d86296844741ee89e76e7803105da0b6b4b0b8f206a4dfc5b8c1dc49c1f0062",
+    "src/standalone.ts": "ee1ad40fd7f37972360de3f81e4752df6419a33719cb2b4b50a9affcd7f1b7b0",
+    "src/storage.ts": "4b7ebd61153b84d0dcd392c5a2514397bfe46deabac95ee7892e0b2688f3687f",
+    "src/verification.ts": "6bc3e4682bafd946197a769d2559d1647d37578cf21d66397c415c4ef67058f6"
+  },
+  "liveEvidence": "reports/live-exercise-020.json; retained prior actual Claude lifecycle, not rerun for this packaging release",
+  "blocked": [
+    "Trusted Codex hook dispatch requires native host trust verification",
+    "Both official VS Code integrations require actual UI verification"
+  ]
+}

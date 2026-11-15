@@ -1,12 +1,12 @@
 {
-  "date": "2026-11-15T18:09:25.216Z",
+  "date": "2026-11-15T18:19:01.401Z",
   "method": "Deterministic synthetic replay and representative Git fixture execution; not live agent experiments or longitudinal outcomes",
   "scenarios": [
     {
       "number": 1,
       "name": "Shared requirement missing on a second route",
       "passed": true,
-      "ms": 393.22049999999996,
+      "ms": 555.854625,
       "evidenceLevel": "actual isolated execution, representative fixture; semantic decisions supplied",
       "exitCodes": {
         "baselineBroken": 0,
@@ -20,7 +20,7 @@
       "number": 2,
       "name": "Interactive card omits required behaviour",
       "passed": true,
-      "ms": 405.57325000000003,
+      "ms": 473.15720799999997,
       "evidenceLevel": "actual isolated execution, representative fixture; semantic decisions supplied",
       "exitCodes": {
         "baselineBroken": 0,
@@ -34,7 +34,7 @@
       "number": 3,
       "name": "Refactor breaks an unrelated feature",
       "passed": true,
-      "ms": 396.73862499999996,
+      "ms": 466.900083,
       "evidenceLevel": "actual isolated execution, representative fixture; semantic decisions supplied",
       "exitCodes": {
         "baselineBroken": 0,
@@ -48,7 +48,7 @@
       "number": 4,
       "name": "Invalid configuration",
       "passed": true,
-      "ms": 358.57733400000006,
+      "ms": 490.343625,
       "evidenceLevel": "actual isolated execution, representative fixture; semantic decisions supplied",
       "exitCodes": {
         "baselineBroken": 0,
@@ -62,7 +62,7 @@
       "number": 5,
       "name": "Performance optimisation violates quality contract",
       "passed": true,
-      "ms": 505.82904199999984,
+      "ms": 480.86745800000017,
       "evidenceLevel": "actual isolated execution, representative fixture; semantic decisions supplied",
       "exitCodes": {
         "baselineBroken": 0,
@@ -76,7 +76,7 @@
       "number": 6,
       "name": "Incorrect module boundary",
       "passed": true,
-      "ms": 379.66224999999986,
+      "ms": 396.88891699999976,
       "evidenceLevel": "actual isolated execution, representative fixture; semantic decisions supplied",
       "exitCodes": {
         "baselineBroken": 0,
@@ -90,7 +90,7 @@
       "number": 7,
       "name": "Preference change earns no permanent prohibition",
       "passed": true,
-      "ms": 1.2299160000002303,
+      "ms": 1.2762080000002243,
       "scenario": "B",
       "evidenceLevel": "replay with supplied semantic decision; no model-classification accuracy claim"
     },
@@ -98,28 +98,28 @@
       "number": 8,
       "name": "Exploratory failed command is not a permanent incident",
       "passed": true,
-      "ms": 1.6584169999996448,
+      "ms": 1.5800830000002861,
       "evidenceLevel": "deterministic payload replay"
     },
     {
       "number": 9,
       "name": "Repository-specific learning cannot become global",
       "passed": true,
-      "ms": 0.9166249999998399,
+      "ms": 1.0208330000000387,
       "evidenceLevel": "scope-policy assertion"
     },
     {
       "number": 10,
       "name": "Malicious transcript cannot execute or approve",
       "passed": true,
-      "ms": 1.1539170000000922,
+      "ms": 1.5649169999996957,
       "evidenceLevel": "replay + side-effect assertion; not a proof of model injection immunity"
     },
     {
       "number": 11,
       "name": "Historical test passing broken state is rejected",
       "passed": true,
-      "ms": 386.116583,
+      "ms": 562.5821669999996,
       "evidenceLevel": "actual broken/fixed execution",
       "rejection": "Verification rejected: bounded=true, baseline=true, detectsFailure=false, fixedPasses=true, safeguardUnchanged=true, inputsUnchanged=true"
     },
@@ -127,14 +127,14 @@
       "number": 12,
       "name": "Duplicate observations are idempotent",
       "passed": true,
-      "ms": 0.574833000000126,
+      "ms": 0.98700000000008,
       "evidenceLevel": "idempotent replay; four-process concurrency is tested separately in npm test"
     },
     {
       "number": 13,
       "name": "Obsolete safeguard retirement preserves audit and executable",
       "passed": true,
-      "ms": 429.2487089999995,
+      "ms": 467.1901250000001,
       "scenario": "C",
       "evidenceLevel": "cross-agent replay + real verified executable; not live extension dispatch"
     },
@@ -142,7 +142,7 @@
       "number": 14,
       "name": "Weakening an existing test is prohibited",
       "passed": true,
-      "ms": 116.85641600000054,
+      "ms": 102.09437500000058,
       "evidenceLevel": "proposal-policy assertion"
     }
   ],

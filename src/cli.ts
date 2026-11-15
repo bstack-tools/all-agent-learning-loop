@@ -17,7 +17,7 @@ import { apply, approve, verificationPlan, verify } from './verification.js';
 import { deleteRepositoryData } from './privacy.js';
 import { importHistory } from './importer.js';
 import { z } from 'zod';
-const help=`bstack ALL — local incident-to-safeguard learning (0.2.0)
+const help=`bstack ALL — local incident-to-safeguard learning (0.2.0-rc.1)
 Usage: bstack all <command> [options]
 
   init [--agents claude-code,codex|manual] [--dry-run]
@@ -65,7 +65,7 @@ function requireOption(name:keyof typeof options):string {const value=options[na
 function jsonInput():unknown {return JSON.parse(boundedRead(resolve(requireOption('input')),262144));}
 function need(value:string|undefined,what:string):string {if(!value)throw new Error(`${what} is required`);return value;}
 async function main():Promise<void> {
-  if(options.version){output('bstack ALL 0.2.0');return;}
+  if(options.version){output('bstack ALL 0.2.0-rc.1');return;}
   if(options.help||!namespace||namespace==='help'||(namespace==='all'&&!command)){output(help);return;}
   if(namespace!=='all')throw new Error('Expected bstack all <command>');
   if(command==='schema') {output(z.toJSONSchema(options.kind==='proposal'?ProposalInput:Analysis));return;}

@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.2.0 — release candidate
+## 0.2.0-rc.1 — 2026-11-16
+
+First tagged GitHub prerelease. Includes a downloadable npm tarball, SHA-256 checksum and [release notes](docs/releases/v0.2.0-rc.1.md). CLI and package versions match the prerelease tag.
 
 ### Daily workflow
 

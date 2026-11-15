@@ -1,4 +1,6 @@
-# bstack ALL 0.2.0 delivery report
+# bstack ALL 0.2 delivery report
+
+The first tagged distribution is [v0.2.0-rc.1](releases/v0.2.0-rc.1.md). The evidence below records the 0.2 development cycle; release-specific software, package and upgrade receipts are under `reports/` with the `0.2.0-rc.1` suffix.
 
 Status: **daily-use release candidate with explicitly blocked live stages**, not a completed VS Code daily-driver validation. The 0.1 architecture and relevant regressions are preserved. No unrelated bstack product was implemented. The user's 0.2 brief governs this cycle.
 
@@ -19,7 +21,7 @@ Status: **daily-use release candidate with explicitly blocked live stages**, not
 npm ci --ignore-scripts
 npm run verify
 npm pack
-npm install --global ./bstack-all-0.2.0.tgz
+npm install --global ./bstack-all-0.2.0-rc.1.tgz
 cd /path/to/repository
 bstack-all init --dry-run
 bstack-all init

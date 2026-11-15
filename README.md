@@ -8,7 +8,7 @@
 **ALL turns significant coding-agent corrections into verified project safeguards.**<br>
 Keep coding in your existing agent. Review the lesson, verify the proposed check, and decide what becomes part of your project.
 
-[**Install from source**](#install) &nbsp;·&nbsp; [**Get started**](#get-started) &nbsp;·&nbsp; [**See a real example**](#a-boundary-bug-becomes-a-regression-test)
+[**Download prerelease**](https://github.com/bstack-tools/all-agent-learning-loop/releases/tag/v0.2.0-rc.1) &nbsp;·&nbsp; [**Get started**](#get-started) &nbsp;·&nbsp; [**See a real example**](#a-boundary-bug-becomes-a-regression-test)
 
 [![Node.js 24.13+](https://img.shields.io/badge/Node.js-24.13%2B-397548?style=flat)](package.json)
 [![MIT license](https://img.shields.io/badge/license-MIT-397548?style=flat)](LICENSE)
@@ -28,7 +28,7 @@ ALL — **Agent Learning Loop** — connects that correction to the original req
 
 The goal is a useful improvement in your repository, with evidence that it catches the original failure. You decide whether it belongs there.
 
-> **Current status: 0.2.0 release candidate.** A complete controlled lifecycle has run through the actual Claude Code CLI, including a later recurrence caught by the applied test. Trusted Codex hook dispatch and both official VS Code integrations remain **unverified and blocked on host/UI trust checks**. macOS is the tested platform. [Compatibility](docs/integrations.md) · [Release evidence](docs/release-report.md)
+> **Current status: 0.2.0-rc.1 prerelease.** A complete controlled lifecycle has run through the actual Claude Code CLI, including a later recurrence caught by the applied test. Trusted Codex hook dispatch and both official VS Code integrations remain **unverified and blocked on host/UI trust checks**. macOS is the tested platform. [Compatibility](docs/integrations.md) · [Release evidence](docs/release-report.md)
 
 ## Code. Correct. Review. Keep.
 
@@ -80,15 +80,30 @@ This was one controlled live trial. It demonstrates detection of that recurrence
 
 ## Install
 
-Requires **Node.js 24.13 or later**, npm and Git. The package is not yet published to npm. Build it from this repository:
+Requires **Node.js 24.13 or later**, npm and Git. The package is distributed through GitHub Releases and is not yet published to the npm registry.
+
+### Download the prerelease
+
+Download `bstack-all-0.2.0-rc.1.tgz` and `SHA256SUMS` from the [release page](https://github.com/bstack-tools/all-agent-learning-loop/releases/tag/v0.2.0-rc.1), or run:
+
+```sh
+curl -fLO https://github.com/bstack-tools/all-agent-learning-loop/releases/download/v0.2.0-rc.1/bstack-all-0.2.0-rc.1.tgz
+curl -fLO https://github.com/bstack-tools/all-agent-learning-loop/releases/download/v0.2.0-rc.1/SHA256SUMS
+shasum -a 256 -c SHA256SUMS
+npm install --global ./bstack-all-0.2.0-rc.1.tgz
+bstack-all --version
+```
+
+### Build from source
 
 ```sh
 git clone https://github.com/bstack-tools/all-agent-learning-loop.git
 cd all-agent-learning-loop
+git checkout v0.2.0-rc.1
 npm ci --ignore-scripts
 npm run build
 npm pack
-npm install --global ./bstack-all-0.2.0.tgz
+npm install --global ./bstack-all-0.2.0-rc.1.tgz
 bstack-all --version
 ```
 

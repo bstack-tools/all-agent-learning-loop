@@ -1,6 +1,6 @@
 {
   "name": "@bstack/all",
-  "version": "0.2.0",
+  "version": "0.2.0-rc.1",
   "description": "Turn coding-agent corrections into verified project safeguards",
   "type": "module",
   "license": "MIT",
