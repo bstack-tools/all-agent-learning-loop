@@ -1,0 +1,47 @@
+{
+  "components": {
+    "network": {
+      "code": 0,
+      "signal": null,
+      "stdout": "COMPONENT_STARTUP\n",
+      "stderr": ""
+    },
+    "file-read-data": {
+      "code": 0,
+      "signal": null,
+      "stdout": "COMPONENT_STARTUP\n",
+      "stderr": ""
+    },
+    "file-write*": {
+      "code": 0,
+      "signal": null,
+      "stdout": "COMPONENT_STARTUP\n",
+      "stderr": ""
+    }
+  },
+  "startupBaseline": {
+    "exitCode": 0,
+    "signal": null,
+    "stdout": "SANDBOX_STARTUP\n",
+    "stderr": ""
+  },
+  "date": "2026-11-15T13:04:15.949Z",
+  "platform": "darwin",
+  "result": {
+    "executable": "node",
+    "args": [
+      "-e",
+      "console.log('START');const fs=require('node:fs');fs.writeFileSync('allowed','yes');try{fs.readFileSync('../canary');console.log('READ_ALLOWED')}catch{console.log('READ_DENIED')}try{fs.writeFileSync('../forbidden','x');console.log('WRITE_ESCAPED')}catch{console.log('WRITE_DENIED')}const child=require('node:child_process').spawnSync(process.execPath,['-e',`try{require('node:fs').writeFileSync('../child-forbidden','x');console.log('CHILD_WRITE_ESCAPED')}catch{console.log('CHILD_WRITE_DENIED')}`],{encoding:'utf8'});console.log(child.stdout);const server=require('node:net').createServer();server.on('error',()=>{console.log('NETWORK_DENIED')});server.listen(0,()=>{console.log('NETWORK_ESCAPED');server.close()})"
+    ],
+    "exitCode": 0,
+    "signal": null,
+    "timedOut": false,
+    "truncated": false,
+    "stdout": "START\nREAD_ALLOWED\nWRITE_DENIED\nCHILD_WRITE_DENIED\n\nNETWORK_DENIED\n",
+    "stderr": "",
+    "durationMs": 49.703875000000004
+  },
+  "provider": "Experimental deprecated macOS Seatbelt; no fallback",
+  "pass": true,
+  "limits": "Narrow verified policy: outside reads ALLOWED, outside writes denied including a child, local network bind denied. Other OS operations remain allowed. This does not provide confidential-data isolation or a full untrusted-code sandbox. A stronger read-deny profile aborted Node startup and is not offered."
+}

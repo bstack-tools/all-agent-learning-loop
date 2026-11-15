@@ -1,0 +1,98 @@
+{
+  "passed": true,
+  "level": "representative-fixture",
+  "plan": {
+    "proposalId": "prop_6ad311ac-90d9-42e5-ae1c-822351ef2dfa",
+    "proposalDigest": "0b89017a4c6708b8625507e0fcf013b1c9d7a859756f8eeb1ea730437baa8857",
+    "brokenCommit": "d69f1f831983470a3682046ea13fc3242af4277d",
+    "fixedCommit": "fd3074bfeb99c1324b8c1593fafa65ffc98161ee",
+    "command": {
+      "executable": "node",
+      "args": [
+        "card.browser.mjs"
+      ],
+      "timeoutMs": 40000
+    },
+    "baseline": {
+      "executable": "node",
+      "args": [
+        "baseline.mjs"
+      ],
+      "timeoutMs": 5000
+    },
+    "expectedFailure": "CARD_CLICK_MUST_OPEN_EVIDENCE",
+    "level": "representative-fixture",
+    "digest": "46be4ed5bb4463876b3cc83ba07a7a66c85b4f6ada36bcf54b2c9243e2fbc7cc",
+    "warning": "This executes repository code with your OS permissions in isolated file snapshots. It is NOT a security sandbox. Review code, commands and refs; no dependencies are installed. Execution requires --trust with this exact digest."
+  },
+  "runs": {
+    "baselineBroken": {
+      "executable": "node",
+      "args": [
+        "baseline.mjs"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "truncated": false,
+      "stdout": "",
+      "stderr": "",
+      "durationMs": 57.556583000000046
+    },
+    "baselineFixed": {
+      "executable": "node",
+      "args": [
+        "baseline.mjs"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "truncated": false,
+      "stdout": "",
+      "stderr": "",
+      "durationMs": 45.210916999999995
+    },
+    "brokenWithSafeguard": {
+      "executable": "node",
+      "args": [
+        "card.browser.mjs"
+      ],
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "truncated": false,
+      "stdout": "",
+      "stderr": "node:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: CARD_CLICK_MUST_OPEN_EVIDENCE\n\nfalse !== true\n\n    at file:///private/var/folders/qy/nh9fy8690sb99pmnc3zcl7fh0000gn/T/bstack-all-test-BSVcvX/private/verification/run_47b78770-5855-4cbd-b815-06dc7b0084bb/snapshots-2tGpy5/broken/card.browser.mjs:41:10 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: false,\n  expected: true,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.13.0\n",
+      "durationMs": 2280.7334579999997
+    },
+    "fixedWithSafeguard": {
+      "executable": "node",
+      "args": [
+        "card.browser.mjs"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "truncated": false,
+      "stdout": "Card click opens supporting evidence; screenshot card-proof.png\n",
+      "stderr": "",
+      "durationMs": 645.485416
+    },
+    "fixedBaselineWithSafeguard": {
+      "executable": "node",
+      "args": [
+        "baseline.mjs"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "truncated": false,
+      "stdout": "",
+      "stderr": "",
+      "durationMs": 43.67620799999986
+    }
+  },
+  "createdAt": "2026-11-15T12:34:26.204Z",
+  "artifactDir": "/private/var/folders/qy/nh9fy8690sb99pmnc3zcl7fh0000gn/T/bstack-all-test-BSVcvX/private/verification/run_47b78770-5855-4cbd-b815-06dc7b0084bb",
+  "reason": "Broken implementation detected; corrected implementation and unrelated baseline pass."
+}

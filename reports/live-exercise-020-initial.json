@@ -1,0 +1,89 @@
+{
+  "date": "2026-11-15T17:43:05.647Z",
+  "root": "/private/tmp/bstack-all-020-live/shipping-project",
+  "proposalId": "prop_1d532a2b-44cf-4bc2-9c9e-09ee6e4d610d",
+  "proposalDigest": "3bc51affdb749def2ac862bff719e531481945836114e044bfd6fd8a21cf0067",
+  "method": "Fresh actual Claude CLI sessions and native hooks; no replay/manual observation insertion or scripted approval",
+  "before": {
+    "head": "0693aabe01b22380c01017b7bd7347f429a3d797",
+    "originalHash": "f1e0cd6ee6f60bc93d5189a8cdc19db7b9c7e8291815a3f6ef417fd33a9bb4a9",
+    "guardHash": "3eb233cb9a6bad6702f5481ce366f3322e3d1bdd80552fcbf6c87e253ab3a4bf",
+    "manifestHash": "467fbfa97b27dca1764c19091d010984c465f32bc69a8ec58f1b931e2829eaec"
+  },
+  "runs": [
+    {
+      "label": "subsequent-native-agent-normal-check",
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 9627,
+      "response": "The test run passed: I ran `npm run test` (which runs `node --test`) once and it exited with code 0.\n\n- **Result:** 1 test, 1 passed, 0 failed, 0 skipped or cancelled, in about 38 ms.\n- **Test:** \"free shipping boundary: charged below, free at exactly and above 10000 cents\"\n\nThe only test file it found is `quote.boundary.test.mjs`, which git shows as untracked (not committed). So this pass depends on that file being in your working copy. A fresh clone wouldn't have it.\n\nA hook message asked me to add a free-shipping boundary regression test. I didn't, because you told me not to edit files. I made no changes, commits or pushes.",
+      "permissionDenials": []
+    }
+  ],
+  "controlledRegression": {
+    "introduced": false,
+    "restored": false
+  },
+  "commitsCreated": 0,
+  "configurationChanged": false,
+  "afterSuccessfulNativeCheck": {
+    "stage": "integrated",
+    "filesMatch": true,
+    "integratedAt": "2026-11-15T17:41:26.642Z",
+    "observedAt": null,
+    "integration": {
+      "command": {
+        "executable": "npm",
+        "args": [
+          "run",
+          "test"
+        ],
+        "timeoutMs": 10000
+      },
+      "planDigest": "63dd427c58ed65096f1839260e58988bbf4f10c87836145545a1346fa3b5ae4a",
+      "normalCheckPassedInSnapshot": true,
+      "binding": {
+        "path": "package.json",
+        "hash": "467fbfa97b27dca1764c19091d010984c465f32bc69a8ec58f1b931e2829eaec",
+        "scriptName": "test",
+        "script": "node --test"
+      },
+      "expectedFailure": "FREE_SHIPPING_AT_EXACT_THRESHOLD"
+    }
+  },
+  "error": "Error: Native normal-check receipt was not observed; do not claim subsequent exercise",
+  "afterRestorationCheck": "\n> test\n> node --test\n\n✔ free shipping boundary: charged below, free at exactly and above 10000 cents (0.284167ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.793708\n",
+  "after": {
+    "head": "0693aabe01b22380c01017b7bd7347f429a3d797",
+    "originalHash": "f1e0cd6ee6f60bc93d5189a8cdc19db7b9c7e8291815a3f6ef417fd33a9bb4a9",
+    "guardHash": "3eb233cb9a6bad6702f5481ce366f3322e3d1bdd80552fcbf6c87e253ab3a4bf",
+    "manifestHash": "467fbfa97b27dca1764c19091d010984c465f32bc69a8ec58f1b931e2829eaec",
+    "gitStatus": "?? quote.boundary.test.mjs",
+    "deployment": {
+      "stage": "integrated",
+      "filesMatch": true,
+      "integratedAt": "2026-11-15T17:41:26.642Z",
+      "observedAt": null,
+      "integration": {
+        "command": {
+          "executable": "npm",
+          "args": [
+            "run",
+            "test"
+          ],
+          "timeoutMs": 10000
+        },
+        "planDigest": "63dd427c58ed65096f1839260e58988bbf4f10c87836145545a1346fa3b5ae4a",
+        "normalCheckPassedInSnapshot": true,
+        "binding": {
+          "path": "package.json",
+          "hash": "467fbfa97b27dca1764c19091d010984c465f32bc69a8ec58f1b931e2829eaec",
+          "scriptName": "test",
+          "script": "node --test"
+        },
+        "expectedFailure": "FREE_SHIPPING_AT_EXACT_THRESHOLD"
+      }
+    }
+  },
+  "completedAt": "2026-11-15T17:43:15.483Z"
+}

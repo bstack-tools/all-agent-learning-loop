@@ -1,0 +1,10 @@
+{
+  "date": "2026-11-15T11:31:09.007Z",
+  "version": "codex-cli 0.163.0",
+  "method": "Installed app-server initialize + hooks/list on a controlled project; no turn/model invocation, trust change, or approval bypass",
+  "responseTopLevelKeys": [
+    "data"
+  ],
+  "matchedFixtureDefinitions": [],
+  "limitation": "Hook listing is discovery evidence, not actual hook execution or VS Code dispatch. Project trust may prevent local discovery until explicitly trusted."
+}

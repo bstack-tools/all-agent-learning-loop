@@ -1,0 +1,18 @@
+{
+  "date": "2026-11-15T18:09:44.786Z",
+  "artifact": "bstack-all-0.2.0.tgz",
+  "sha256": "444c2b176f40ef6c87980a0acc89e8de2afc912690f05b4b69b7857581d143cb",
+  "bytes": 123083,
+  "installed": true,
+  "binExecuted": true,
+  "initialisedHosts": [
+    "claude-code",
+    "codex"
+  ],
+  "controlledHookCapture": true,
+  "reviewCandidates": 1,
+  "pauseResume": true,
+  "uninstalled": true,
+  "limitation": "Local tarball installation and native-shaped direct hook invocation; does not establish real host trust or VS Code dispatch",
+  "dependencyResolution": "Existing npm cache, offline mode"
+}

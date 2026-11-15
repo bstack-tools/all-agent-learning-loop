@@ -1,0 +1,24 @@
+---
+name: bstack-all-verify
+description: Prepare, verify and maintain an executable bstack ALL safeguard against a broken and corrected implementation, or establish a justified project verification workflow where one is missing.
+---
+
+Inspect actual project surfaces and existing verification commands. Identify how a user drives the affected feature and the observable result that proves it works. For a web interaction, dispatch the actual click through an existing browser or DOM harness; a build or source-string assertion is insufficient. For a CLI, invoke the command and inspect outputs and side effects. For an API, exercise the public route and state changes. Prefer existing tools, without adding infrastructure just to generate checks.
+
+Prepare the smallest independent regression check. It must fail on the original broken behaviour and pass on the corrected behaviour while an unrelated baseline remains green. Use a real historical broken commit where available, otherwise commit a representative fixture and label it `representative-fixture`. Don't label a committed synthetic fixture as historical evidence from a real agent failure; fixture commits still use representative-fixture.
+
+Use `bstack all schema --kind proposal --json` for the contract. The proposal includes new safeguard files, category, rationale, alternatives, maintenance cost, immutable/resolvable broken/fixed Git refs, an argv command, a separate unrelated baseline argv command and an exact expected-failure output substring. Give the failing assertion a unique literal message (for example CARD_INTERACTION_REQUIRED), and use exactly that literal as expectedFailure; explanatory prose will not match the actual output. The current engine exports bounded Git snapshots without dependencies; if the real project needs dependency provisioning or a browser service, arrange it manually under the host's permission model and report that the built-in verifier cannot reproduce it. Do not substitute a toy check and claim production verification.
+
+`bstack all verify <proposal-id> --plan --json` prints resolved commits, exact commands and a trust digest. Review before execution. `bstack all verify <proposal-id> --trust <digest> --json` explicitly authorises execution. Git snapshots isolate files; they are not a security sandbox. Repository scripts run with the user's OS permissions and might access network or other files. ALL never runs verification from a capture hook.
+
+Revise an ineffective unapproved draft with `bstack all propose --input <revised-file> --id <old-proposal-id>`; the old proposal is retired with explicit lineage, and verification/approval never transfer. Approved drafts cannot be revised.
+
+Inspect every result: unrelated baseline on both commits, safeguard failing on broken code with the expected assertion, corrected code passing, unchanged safeguard content and corrected baseline still passing. Timeouts, output overflow, setup failure, ineffective checks and unexpected exit codes reject verification. Logs survive temporary snapshot cleanup. Verification levels describe evidence, not ongoing effectiveness.
+
+After user approval of the exact proposal digest, `bstack all apply <proposal-id>` creates approved files only. It refuses tracked dirty work and an unverified HEAD. It never edits existing checks. Approved checks must run without ALL and should enter the repository's normal verification workflow through a separately reviewed change. Don't imply automatic CI registration.
+
+Maintenance: `bstack all audit --json` flags missing/changed files and stale work. Exercise the affected feature before deciding whether the safeguard drifted or the product regressed. An intentional requirement change needs evidence and review, not silent test weakening. Retire local records with a reason; removing executable safeguards remains a deliberate repository change. A prose intervention is guidance, not an executable guarantee.
+
+0.2: put a unique literal assertion message in the test (such as `SHIPPING_BOUNDARY_REQUIRED`) and set expectedFailure to exactly that string. A sentence describing the expected failure cannot establish detection. Include `integrationCommand` to run the normal project check against both snapshots. Inspect discovery first with `bstack all integration --file <check-path> --json`. Choose the same command a subsequent developer/agent will normally run; a file existing is not evidence it runs.
+
+`verification.provider` can request `macos-seatbelt` for an experimental macOS Node-only provider; it fails closed when unavailable and denies network/outside writes under a locally tested deprecated profile; reads outside snapshots remain allowed, so it is not confidential-data isolation. `process` remains unsandboxed. Review the actual provider and commands before authorisation; no provider is a reason to skip consent.

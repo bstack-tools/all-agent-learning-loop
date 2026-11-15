@@ -1,0 +1,20 @@
+{
+  "date": "2026-11-15T18:10:08.730188+00:00",
+  "repository": "https://github.com/bstack-tools/all-agent-learning-loop",
+  "branch": "main",
+  "verification": {
+    "command": "npm run verify",
+    "passed": true,
+    "tests": 65,
+    "replayScenarios": 14,
+    "log": "reports/publication-verification.txt"
+  },
+  "packageSmoke": "reports/package-smoke-020.json",
+  "readmeAssets": "Light and dark SVG artwork rasterised and visually inspected; no simulated UI screenshots",
+  "credentialReview": "No apparent credentials found; only synthetic redaction-test placeholders matched strong credential patterns",
+  "sourceHashesMatchPriorVerifiedImplementation": true,
+  "hostLimits": [
+    "Actual VS Code UI verification explicitly deferred by user",
+    "Trusted Codex native hook dispatch requires user host trust"
+  ]
+}

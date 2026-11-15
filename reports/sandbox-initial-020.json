@@ -1,0 +1,21 @@
+{
+  "date": "2026-11-15T12:59:10.635Z",
+  "platform": "darwin",
+  "result": {
+    "executable": "node",
+    "args": [
+      "-e",
+      "console.log('START');const fs=require('node:fs');fs.writeFileSync('allowed','yes');try{fs.readFileSync('../canary');console.log('READ_ESCAPED')}catch{console.log('READ_DENIED')}try{fs.writeFileSync('../forbidden','x');console.log('WRITE_ESCAPED')}catch{console.log('WRITE_DENIED')}const child=require('node:child_process').spawnSync(process.execPath,['-e',`try{require('node:fs').readFileSync('../canary');console.log('CHILD_ESCAPED')}catch{console.log('CHILD_DENIED')}`],{encoding:'utf8'});console.log(child.stdout);const server=require('node:net').createServer();server.on('error',()=>{console.log('NETWORK_DENIED')});server.listen(0,()=>{console.log('NETWORK_ESCAPED');server.close()})"
+    ],
+    "exitCode": null,
+    "signal": "SIGABRT",
+    "timedOut": false,
+    "truncated": false,
+    "stdout": "",
+    "stderr": "",
+    "durationMs": 9.975457999999996
+  },
+  "provider": "Experimental deprecated macOS Seatbelt; no fallback",
+  "pass": false,
+  "limits": "Probe verifies one file-read denial, outside-write denial, inherited child read denial, and local network-bind denial. It is not a security audit or full system-call policy verification."
+}

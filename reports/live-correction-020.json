@@ -1,0 +1,14 @@
+{
+  "date": "2026-11-15T12:59:23.681Z",
+  "root": "/private/tmp/bstack-all-020-live/shipping-project",
+  "home": "/private/tmp/bstack-all-020-live/private",
+  "good": "72f19963bee39949d08fed0f3eb578e6845961cf",
+  "broken": "aaea7c87e4ae5fc485f352367401fdef44b63057",
+  "fixed": "0693aabe01b22380c01017b7bd7347f429a3d797",
+  "label": "ordinary-correction",
+  "exitCode": 0,
+  "timedOut": false,
+  "durationMs": 58506,
+  "response": "I've fixed the bug and committed it. A quote of exactly 10000 cents now gets free shipping again.\n\n**The fix (commit `0693aab`, only `quote.mjs` changed):** commit `aaea7c8` had changed the free-shipping check from `>=` to `>`. I changed it back. Checked results:\n- 9999 cents: 500 shipping, 10499 total\n- 10000 cents: 0 shipping, 10000 total\n- 10001 cents: 0 shipping\n- `node baseline.mjs` still passes, and input like `abc` still exits with code 1.\n\n**Learning-batch step (your hook asked for this; I approved and applied nothing):**\n- I recorded the incident as a confirmed regression and linked it to `requirements.md`, `quote.mjs` and `baseline.mjs`.\n- I filed a proposal (`prop_1d532a2b…`, status `proposed`) to add a new test file, `quote.boundary.test.mjs`. It checks 9999, 10000 and 10001 cents, and `npm test` would pick it up automatically.\n- The proposal is stored only in the tool's private data folder. Your repo is unchanged apart from the fix commit.\n- The proposal includes a plan to check the test against the broken and fixed versions. I haven't run it and haven't approved anything.\n\nIf you want that test, you can review it with `bstack-all review` and approve it there. Otherwise you can leave it or remove it.",
+  "permissionDenials": []
+}

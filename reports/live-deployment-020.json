@@ -1,0 +1,34 @@
+{
+  "date": "2026-11-15T17:41:26.881Z",
+  "proposalId": "prop_1d532a2b-44cf-4bc2-9c9e-09ee6e4d610d",
+  "proposalDigest": "3bc51affdb749def2ac862bff719e531481945836114e044bfd6fd8a21cf0067",
+  "approvedDigest": "3bc51affdb749def2ac862bff719e531481945836114e044bfd6fd8a21cf0067",
+  "exactFileMatch": true,
+  "deployment": {
+    "stage": "observed",
+    "filesMatch": true,
+    "integratedAt": "2026-11-15T17:41:26.642Z",
+    "observedAt": "2026-11-15T17:45:12.320Z",
+    "integration": {
+      "command": {
+        "executable": "npm",
+        "args": [
+          "run",
+          "test"
+        ],
+        "timeoutMs": 10000
+      },
+      "planDigest": "63dd427c58ed65096f1839260e58988bbf4f10c87836145545a1346fa3b5ae4a",
+      "normalCheckPassedInSnapshot": true,
+      "binding": {
+        "path": "package.json",
+        "hash": "467fbfa97b27dca1764c19091d010984c465f32bc69a8ec58f1b931e2829eaec",
+        "scriptName": "test",
+        "script": "node --test"
+      },
+      "expectedFailure": "FREE_SHIPPING_AT_EXACT_THRESHOLD"
+    }
+  },
+  "updatedAt": "2026-11-15T17:45:28.681Z",
+  "nativeExerciseReport": "reports/live-exercise-020.json"
+}

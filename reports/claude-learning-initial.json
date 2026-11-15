@@ -1,0 +1,47 @@
+{
+  "date": "2026-11-15T12:29:03.875Z",
+  "version": "2.1.325 (Claude Code)",
+  "method": "Actual Claude host semantic handoff over a replayed candidate in a disposable fixture. Existing authentication/allowance, local settings, normal tool allowlist, no verification/approval/application authorised.",
+  "exitCode": 0,
+  "timedOut": false,
+  "errorClass": null,
+  "durationMs": 29934,
+  "events": [
+    {
+      "event": "PostToolUse",
+      "count": 3
+    },
+    {
+      "event": "SessionEnd",
+      "count": 1
+    },
+    {
+      "event": "SessionStart",
+      "count": 1
+    },
+    {
+      "event": "Stop",
+      "count": 1
+    },
+    {
+      "event": "UserPromptSubmit",
+      "count": 2
+    }
+  ],
+  "batches": [
+    {
+      "id": "batch_5e6e7622-27f6-408f-acf0-9559fd016beb",
+      "status": "leased",
+      "candidate_ids": "[\"inc_d78c8671-325d-419f-b397-1586c6dc1360\"]"
+    }
+  ],
+  "incidents": [
+    {
+      "id": "inc_d78c8671-325d-419f-b397-1586c6dc1360",
+      "status": "candidate",
+      "analysis": null
+    }
+  ],
+  "proposals": [],
+  "limitation": "Replay-origin candidate, actual semantic host execution if records show completion. Does not establish correction classification accuracy, live Stop continuation, Codex or VS Code compatibility."
+}

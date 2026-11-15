@@ -1,0 +1,57 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+
+> @bstack/all@0.2.0 test
+> node --disable-warning=ExperimentalWarning --test --test-concurrency=1 tests/*.test.mjs
+
+✔ schema validation rejects malformed observations and contradictory transitions (2.004667ms)
+✔ semantic confirmation requires evidence, narrow scope and acknowledged uncertainty (104.842375ms)
+✔ a changed preference can be dismissed but cannot establish permanent learning (105.059292ms)
+✔ capture stores only selected excerpts and redacts common secrets before truncating (91.741ms)
+✔ all supported payload events normalise; Codex failures use PostToolUse (89.253958ms)
+✔ traversal, symlink and sensitive proposal paths are rejected (98.800583ms)
+✔ malicious captured text does not execute commands or expand authority (93.208542ms)
+✔ installation is idempotent, quotes paths and restores original config bytes (300.087833ms)
+✔ uninstall preserves later unrelated hook/config edits and user-owned skills (284.825666ms)
+✔ installer refuses malformed configurations, unsupported hosts and conflicting skills before edits (276.008167ms)
+✔ dry-run does not write host files; locks recover a dead owner and block live owners (206.65425ms)
+✔ CLI supports normal enrolment, review, pause, resume, errors and uninstallation (1767.825833ms)
+✔ explicit history import is scoped, versioned, idempotent and never a live-host claim (685.472666ms)
+✔ consolidation is scoped and preserves explicit merge history without inventing recurrence (116.160916ms)
+✔ privacy deletion removes this repository local records and preserves files (370.2425ms)
+✔ re-init followed by uninstall preserves config changes made after original installation (194.387875ms)
+✔ verification rejects a safeguard that changes historical implementation inputs (507.729416ms)
+✔ all semantic and proposal metadata is checked for secrets before storage (195.155667ms)
+✔ queue filtering cannot starve a repository and transactional capacity enforces its configured bound (150.895333ms)
+✔ stale apply locks recover and partially applied exact files resume without overwrite (606.420584ms)
+✔ hard timeout returns even when a detached grandchild holds output pipes (209.468916ms)
+✔ deleting a repository cleans every worktree private backup and disables all hooks (309.03275ms)
+✔ automatic handoff includes a usable exact CLI prefix for custom roots and state (175.772833ms)
+✔ inbox consumption cannot lose a concurrent producer observation (161.135834ms)
+✔ inbox rollback after primary commit replays idempotently and preserves records (86.1285ms)
+✔ observation writes and candidate generation are idempotent, not recurrences (131.959916ms)
+✔ repository identity isolates same-name clones and shares Git worktree history (535.651667ms)
+✔ transient verification failures stay unconfirmed and exploratory commands do not create candidates (99.132125ms)
+✔ bounded inbox recovers malformed records and duplicate replay (96.260625ms)
+✔ Stop analysis is bounded, leased, backoff aware, and recursion safe (94.292209ms)
+✔ prompt fallback, pause controls and task background work are respected (148.849792ms)
+✔ schema migration from v1 preserves data and future versions are rejected (107.579791ms)
+✔ capture fails open on malformed/oversized events without touching repositories (261.008ms)
+✔ concurrent process capture persists each observation once with durable queue recovery (204.830334ms)
+✔ retention removes expired excerpts while preserving lineage and explicit recurrence idempotency (78.906083ms)
+✔ unfinished prompt-offered batch gets one Stop continuation and cannot loop (80.051833ms)
+✔ complete incident → proposed → approved → verified loop records real broken/fixed execution (549.913542ms)
+✔ ineffective historical check that passes broken code cannot be approved (666.865125ms)
+✔ existing tests cannot be weakened and sensitive configuration is never automatic apply (225.240084ms)
+✔ apply refuses dirty tracked work and preserves it (674.274542ms)
+✔ timeout and excessive output reject execution and bound stored evidence (2231.456416ms)
+✔ cross-agent continuity retrieves verified checks, suppresses repeats, detects drift (614.297667ms)
+✔ draft revisions preserve lineage, reset verification and never transfer approval (480.484125ms)
+✔ review can dismiss or investigate an unapproved proposal and retire its draft (193.597083ms)
+ℹ tests 44
+ℹ suites 0
+ℹ pass 44
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15004.321917

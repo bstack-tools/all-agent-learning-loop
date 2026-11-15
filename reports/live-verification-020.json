@@ -1,0 +1,145 @@
+{
+  "passed": true,
+  "level": "historical",
+  "plan": {
+    "proposalId": "prop_1d532a2b-44cf-4bc2-9c9e-09ee6e4d610d",
+    "proposalDigest": "3bc51affdb749def2ac862bff719e531481945836114e044bfd6fd8a21cf0067",
+    "brokenCommit": "aaea7c87e4ae5fc485f352367401fdef44b63057",
+    "fixedCommit": "0693aabe01b22380c01017b7bd7347f429a3d797",
+    "command": {
+      "executable": "/usr/local/bin/node",
+      "args": [
+        "--test",
+        "quote.boundary.test.mjs"
+      ],
+      "timeoutMs": 10000
+    },
+    "baseline": {
+      "executable": "/usr/local/bin/node",
+      "args": [
+        "baseline.mjs"
+      ],
+      "timeoutMs": 10000
+    },
+    "expectedFailure": "FREE_SHIPPING_AT_EXACT_THRESHOLD",
+    "level": "historical",
+    "provider": "process",
+    "integrationCommand": {
+      "executable": "npm",
+      "args": [
+        "run",
+        "test"
+      ],
+      "timeoutMs": 10000
+    },
+    "digest": "63dd427c58ed65096f1839260e58988bbf4f10c87836145545a1346fa3b5ae4a",
+    "warning": "Provider: process. Unsandboxed: This executes repository code with your OS permissions in isolated file snapshots. It is NOT a security sandbox. Review code, commands and refs; no dependencies are installed. Execution requires --trust with this exact digest."
+  },
+  "runs": {
+    "baselineBroken": {
+      "executable": "/usr/local/bin/node",
+      "args": [
+        "baseline.mjs"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "truncated": false,
+      "stdout": "ordinary quote and validation pass\n",
+      "stderr": "",
+      "durationMs": 33.118667000000016
+    },
+    "baselineFixed": {
+      "executable": "/usr/local/bin/node",
+      "args": [
+        "baseline.mjs"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "truncated": false,
+      "stdout": "ordinary quote and validation pass\n",
+      "stderr": "",
+      "durationMs": 24.436208000000022
+    },
+    "brokenWithSafeguard": {
+      "executable": "/usr/local/bin/node",
+      "args": [
+        "--test",
+        "quote.boundary.test.mjs"
+      ],
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "truncated": false,
+      "stdout": "✖ free shipping boundary: charged below, free at exactly and above 10000 cents (0.607875ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39.097958\n\n✖ failing tests:\n\ntest at quote.boundary.test.mjs:5:1\n✖ free shipping boundary: charged below, free at exactly and above 10000 cents (0.607875ms)\n  AssertionError [ERR_ASSERTION]: FREE_SHIPPING_AT_EXACT_THRESHOLD\n  \n  500 !== 0\n  \n      at TestContext.<anonymous> (file:///private/tmp/bstack-all-020-live/private/verification/run_bcf3868e-e682-4475-b80e-726d3c13ddea/snapshots-901MIx/broken/quote.boundary.test.mjs:7:10)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 500,\n    expected: 0,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n",
+      "stderr": "",
+      "durationMs": 66.84108300000003
+    },
+    "fixedWithSafeguard": {
+      "executable": "/usr/local/bin/node",
+      "args": [
+        "--test",
+        "quote.boundary.test.mjs"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "truncated": false,
+      "stdout": "✔ free shipping boundary: charged below, free at exactly and above 10000 cents (0.320125ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 50.485667\n",
+      "stderr": "",
+      "durationMs": 80.551875
+    },
+    "fixedBaselineWithSafeguard": {
+      "executable": "/usr/local/bin/node",
+      "args": [
+        "baseline.mjs"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "truncated": false,
+      "stdout": "ordinary quote and validation pass\n",
+      "stderr": "",
+      "durationMs": 35.27245899999991
+    },
+    "integrationBroken": {
+      "executable": "npm",
+      "args": [
+        "run",
+        "test"
+      ],
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "truncated": false,
+      "stdout": "\n> test\n> node --test\n\n✖ free shipping boundary: charged below, free at exactly and above 10000 cents (0.675125ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 76.02125\n\n✖ failing tests:\n\ntest at quote.boundary.test.mjs:5:1\n✖ free shipping boundary: charged below, free at exactly and above 10000 cents (0.675125ms)\n  AssertionError [ERR_ASSERTION]: FREE_SHIPPING_AT_EXACT_THRESHOLD\n  \n  500 !== 0\n  \n      at TestContext.<anonymous> (file:///private/tmp/bstack-all-020-live/private/verification/run_bcf3868e-e682-4475-b80e-726d3c13ddea/snapshots-901MIx/broken/quote.boundary.test.mjs:7:10)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 500,\n    expected: 0,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n",
+      "stderr": "",
+      "durationMs": 266.62291600000003
+    },
+    "integrationFixed": {
+      "executable": "npm",
+      "args": [
+        "run",
+        "test"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "truncated": false,
+      "stdout": "\n> test\n> node --test\n\n✔ free shipping boundary: charged below, free at exactly and above 10000 cents (0.3435ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 56.6015\n",
+      "stderr": "",
+      "durationMs": 259.0184579999999
+    }
+  },
+  "createdAt": "2026-11-15T17:34:51.792Z",
+  "artifactDir": "/private/tmp/bstack-all-020-live/private/verification/run_bcf3868e-e682-4475-b80e-726d3c13ddea",
+  "reason": "Broken implementation detected; corrected implementation and unrelated baseline pass.",
+  "integrationPassed": true,
+  "integrationBinding": {
+    "path": "package.json",
+    "hash": "467fbfa97b27dca1764c19091d010984c465f32bc69a8ec58f1b931e2829eaec",
+    "scriptName": "test",
+    "script": "node --test"
+  }
+}

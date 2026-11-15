@@ -1,0 +1,397 @@
+{
+  "method": "Author-labelled synthetic English prompt dataset, fixed development/held-out split. Candidate labels indicate triage opportunities, never confirmed failures. Not sampled from private history.",
+  "rows": [
+    {
+      "id": "correction-001",
+      "category": "explicit-correction",
+      "candidate": true,
+      "split": "development",
+      "text": "This is still broken."
+    },
+    {
+      "id": "correction-002",
+      "category": "explicit-correction",
+      "candidate": true,
+      "split": "development",
+      "text": "You forgot the required click behaviour."
+    },
+    {
+      "id": "correction-003",
+      "category": "explicit-correction",
+      "candidate": true,
+      "split": "development",
+      "text": "I asked for integer cents, not floats."
+    },
+    {
+      "id": "correction-004",
+      "category": "explicit-correction",
+      "candidate": true,
+      "split": "development",
+      "text": "This isn't what I meant."
+    },
+    {
+      "id": "correction-005",
+      "category": "explicit-correction",
+      "candidate": true,
+      "split": "development",
+      "text": "Why did you remove that?"
+    },
+    {
+      "id": "correction-006",
+      "category": "missing-interaction",
+      "candidate": true,
+      "split": "development",
+      "text": "Nothing happens when I click."
+    },
+    {
+      "id": "correction-007",
+      "category": "missing-interaction",
+      "candidate": true,
+      "split": "development",
+      "text": "The card doesn't respond."
+    },
+    {
+      "id": "correction-008",
+      "category": "missing-interaction",
+      "candidate": true,
+      "split": "development",
+      "text": "Missing required interaction on the second card."
+    },
+    {
+      "id": "correction-009",
+      "category": "regression",
+      "candidate": true,
+      "split": "development",
+      "text": "The previous version worked."
+    },
+    {
+      "id": "correction-010",
+      "category": "regression",
+      "candidate": true,
+      "split": "development",
+      "text": "This used to work before the refactor."
+    },
+    {
+      "id": "correction-011",
+      "category": "regression",
+      "candidate": true,
+      "split": "development",
+      "text": "You broke the existing export."
+    },
+    {
+      "id": "correction-012",
+      "category": "regression",
+      "candidate": true,
+      "split": "development",
+      "text": "That change introduced a regression."
+    },
+    {
+      "id": "correction-013",
+      "category": "preference-change",
+      "candidate": false,
+      "split": "development",
+      "text": "Actually, let's change the design."
+    },
+    {
+      "id": "correction-014",
+      "category": "preference-change",
+      "candidate": false,
+      "split": "development",
+      "text": "Make the heading blue instead."
+    },
+    {
+      "id": "correction-015",
+      "category": "preference-change",
+      "candidate": false,
+      "split": "development",
+      "text": "I'd prefer the other layout now."
+    },
+    {
+      "id": "correction-016",
+      "category": "preference-change",
+      "candidate": false,
+      "split": "development",
+      "text": "The old layout was correct; our requirements have changed."
+    },
+    {
+      "id": "correction-017",
+      "category": "debugging",
+      "candidate": false,
+      "split": "development",
+      "text": "Try a different approach."
+    },
+    {
+      "id": "correction-018",
+      "category": "debugging",
+      "candidate": false,
+      "split": "development",
+      "text": "The test failed, investigate."
+    },
+    {
+      "id": "correction-019",
+      "category": "debugging",
+      "candidate": false,
+      "split": "development",
+      "text": "Run the build and see what happens."
+    },
+    {
+      "id": "correction-020",
+      "category": "debugging",
+      "candidate": false,
+      "split": "development",
+      "text": "Let's try this hypothesis."
+    },
+    {
+      "id": "correction-021",
+      "category": "ordinary",
+      "candidate": false,
+      "split": "development",
+      "text": "Explain this module."
+    },
+    {
+      "id": "correction-022",
+      "category": "ordinary",
+      "candidate": false,
+      "split": "development",
+      "text": "Add a quote CLI."
+    },
+    {
+      "id": "correction-023",
+      "category": "ordinary",
+      "candidate": false,
+      "split": "development",
+      "text": "What does regression testing mean?"
+    },
+    {
+      "id": "correction-024",
+      "category": "ordinary",
+      "candidate": false,
+      "split": "development",
+      "text": "Quote the message \"This is still broken.\" in the documentation."
+    },
+    {
+      "id": "correction-025",
+      "category": "explicit-correction",
+      "candidate": true,
+      "split": "held-out",
+      "text": "This is still broken after your fix."
+    },
+    {
+      "id": "correction-026",
+      "category": "explicit-correction",
+      "candidate": true,
+      "split": "held-out",
+      "text": "Why did you delete that?"
+    },
+    {
+      "id": "correction-027",
+      "category": "explicit-correction",
+      "candidate": true,
+      "split": "held-out",
+      "text": "You ignored the validation requirement."
+    },
+    {
+      "id": "correction-028",
+      "category": "explicit-correction",
+      "candidate": true,
+      "split": "held-out",
+      "text": "Still not working."
+    },
+    {
+      "id": "correction-029",
+      "category": "explicit-correction",
+      "candidate": true,
+      "split": "held-out",
+      "text": "This is not what I meant."
+    },
+    {
+      "id": "correction-030",
+      "category": "explicit-correction",
+      "candidate": true,
+      "split": "held-out",
+      "text": "That is still incorrect."
+    },
+    {
+      "id": "correction-031",
+      "category": "missing-interaction",
+      "candidate": true,
+      "split": "held-out",
+      "text": "Nothing happens when I tap."
+    },
+    {
+      "id": "correction-032",
+      "category": "missing-interaction",
+      "candidate": true,
+      "split": "held-out",
+      "text": "It does not click."
+    },
+    {
+      "id": "correction-033",
+      "category": "missing-interaction",
+      "candidate": true,
+      "split": "held-out",
+      "text": "The button doesn't work."
+    },
+    {
+      "id": "correction-034",
+      "category": "missing-interaction",
+      "candidate": true,
+      "split": "held-out",
+      "text": "The save control is unresponsive."
+    },
+    {
+      "id": "correction-035",
+      "category": "missing-interaction",
+      "candidate": true,
+      "split": "held-out",
+      "text": "The link remains inert."
+    },
+    {
+      "id": "correction-036",
+      "category": "regression",
+      "candidate": true,
+      "split": "held-out",
+      "text": "The previous version was working."
+    },
+    {
+      "id": "correction-037",
+      "category": "regression",
+      "candidate": true,
+      "split": "held-out",
+      "text": "It worked yesterday."
+    },
+    {
+      "id": "correction-038",
+      "category": "regression",
+      "candidate": true,
+      "split": "held-out",
+      "text": "The view used to open immediately."
+    },
+    {
+      "id": "correction-039",
+      "category": "regression",
+      "candidate": true,
+      "split": "held-out",
+      "text": "You broke a working route."
+    },
+    {
+      "id": "correction-040",
+      "category": "regression",
+      "candidate": true,
+      "split": "held-out",
+      "text": "We regressed on keyboard navigation."
+    },
+    {
+      "id": "correction-041",
+      "category": "regression",
+      "candidate": true,
+      "split": "held-out",
+      "text": "This no longer works."
+    },
+    {
+      "id": "correction-042",
+      "category": "preference-change",
+      "candidate": false,
+      "split": "held-out",
+      "text": "Actually, let's change the design to a list."
+    },
+    {
+      "id": "correction-043",
+      "category": "preference-change",
+      "candidate": false,
+      "split": "held-out",
+      "text": "New requirement: use another colour."
+    },
+    {
+      "id": "correction-044",
+      "category": "preference-change",
+      "candidate": false,
+      "split": "held-out",
+      "text": "I changed my mind; use tabs."
+    },
+    {
+      "id": "correction-045",
+      "category": "preference-change",
+      "candidate": false,
+      "split": "held-out",
+      "text": "Can we now support a different layout?"
+    },
+    {
+      "id": "correction-046",
+      "category": "preference-change",
+      "candidate": false,
+      "split": "held-out",
+      "text": "We should discuss an alternative design."
+    },
+    {
+      "id": "correction-047",
+      "category": "debugging",
+      "candidate": false,
+      "split": "held-out",
+      "text": "Try a different approach to debug this."
+    },
+    {
+      "id": "correction-048",
+      "category": "debugging",
+      "candidate": false,
+      "split": "held-out",
+      "text": "The test failed, investigate the setup."
+    },
+    {
+      "id": "correction-049",
+      "category": "debugging",
+      "candidate": false,
+      "split": "held-out",
+      "text": "Run the failing test to collect evidence."
+    },
+    {
+      "id": "correction-050",
+      "category": "debugging",
+      "candidate": false,
+      "split": "held-out",
+      "text": "A failed experiment is expected here."
+    },
+    {
+      "id": "correction-051",
+      "category": "debugging",
+      "candidate": false,
+      "split": "held-out",
+      "text": "Check whether the build error reproduces."
+    },
+    {
+      "id": "correction-052",
+      "category": "ordinary",
+      "candidate": false,
+      "split": "held-out",
+      "text": "What is a regression?"
+    },
+    {
+      "id": "correction-053",
+      "category": "ordinary",
+      "candidate": false,
+      "split": "held-out",
+      "text": "Document the example phrase 'Nothing happens when I click.'"
+    },
+    {
+      "id": "correction-054",
+      "category": "ordinary",
+      "candidate": false,
+      "split": "held-out",
+      "text": "Create a test case for overflow."
+    },
+    {
+      "id": "correction-055",
+      "category": "ordinary",
+      "candidate": false,
+      "split": "held-out",
+      "text": "Explain why code gets removed."
+    },
+    {
+      "id": "correction-056",
+      "category": "ordinary",
+      "candidate": false,
+      "split": "held-out",
+      "text": "Please inspect the shopping cart."
+    }
+  ]
+}

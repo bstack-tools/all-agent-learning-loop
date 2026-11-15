@@ -1,0 +1,47 @@
+{
+  "date": "2026-11-15T12:36:36.547Z",
+  "artifact": "bstack-all-0.1.0.tgz",
+  "sha256": "58800f37311d90c3793272428f7bceb02f0952aa24fe87e3a13996be2eb646d0",
+  "softwareTests": {
+    "passed": 44,
+    "failed": 0
+  },
+  "deterministicScenarios": {
+    "passed": 14,
+    "total": 14
+  },
+  "realBrowserFixturePassed": true,
+  "liveClaudeBatchCompleted": true,
+  "liveClaudeProposalVerified": false,
+  "hookProcessP95Ms": 78.78095800000006,
+  "promptBoundaryP95Ms": 83.96558300000015,
+  "packageSmokePassed": true,
+  "independentFinalDeltaTestsPassed": 19,
+  "sourceHashes": {
+    "src/adapters.ts": "06d869e1d7d85ec2d6c7cb917f2cb363eb7d5d7b76aa6bcfbc45985324f0024a",
+    "src/capture.ts": "4d4e108abf84c552401490be41dd21de1c759c8beac55c1a261c768709dec62e",
+    "src/cli.ts": "90ef7a38f0db0ceb309da5705cae4e35320d6c3627f00df80125f6d3b50ebc9f",
+    "src/domain.ts": "0b160688d97c78c1ea53291b39de63513f1c60930b9f06696ecfda64ff806352",
+    "src/engine.ts": "a7a9ded06f1361104d573f7c6566eb4673fcee8d1d972af1a05bdfca5a58e249",
+    "src/hook.ts": "dee88b6a00c7336eb516d1b8138a84785f5876d4d0e383fbc1467f928bf6129b",
+    "src/importer.ts": "c144928c3c0c8810790be83d39bac21888adeadb1a7f0ef5eb15960949167e6f",
+    "src/installer.ts": "590fadbc2c3fbceeca3a64e2dca0e3f7638a55ccff7f73fb1c0e9756cf2748f3",
+    "src/privacy.ts": "8943374d737dea910f91c0cb998a4f73b8882ca7806ffb0bda5dda269e8aa543",
+    "src/queue.ts": "0cef1766654f9cbb0f41b139a67f523834c966fa504e500f9a49fe8df7061b91",
+    "src/repository.ts": "21f83eca7c31022818b09904dc276cf472a11afd4bcfc704d00e7fb8d84b24f3",
+    "src/security.ts": "745132535f8beeda1673f9ffd9fdaf8f427a8ae4779a4ef5b15616d62769921a",
+    "src/storage.ts": "b8a77d9aa9f78ae01ec1b8b4642839e7fa7649fbea88060fc246418fc6e7a8ce",
+    "src/verification.ts": "be9dcef784876a78337a76add9a0932041fecd644dd0fb41b854383a41352e1e",
+    "package.json": "9d1e65c9a729db265db228ccb0098d1516ec5eafc33bfa174a0857954712fa96",
+    "package-lock.json": "0e60cf5fba1ce14e227a50ab9a9aa4c84e7a52867c4b666b1d0a28111b58e649",
+    "skills/bstack-all-learn/SKILL.md": "e3546dfe40ebb7d95fe690420a049218d89f90f1e3a84ef580d9b8199de2e9e6",
+    "skills/bstack-all-verify/SKILL.md": "fdf7a77e5c63dc76eecfcd830430b7249541dc63bdaad579d469956e23d65031"
+  },
+  "limitations": [
+    "Trusted Codex dispatch not established",
+    "Actual VS Code sessions not driven",
+    "Live generated proposal remains unverified and needs literal failure marker revision",
+    "No semantic accuracy, competitive or longitudinal effectiveness study",
+    "Verification is file isolation, not a security sandbox"
+  ]
+}

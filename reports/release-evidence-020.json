@@ -1,0 +1,107 @@
+{
+  "date": "2026-11-15T13:27:23.805Z",
+  "version": "0.2.0",
+  "artifact": "bstack-all-0.2.0.tgz",
+  "sha256": "444c2b176f40ef6c87980a0acc89e8de2afc912690f05b4b69b7857581d143cb",
+  "software": {
+    "passed": 65,
+    "failed": 0,
+    "replayScenarios": 14
+  },
+  "detectionHeldOut": {
+    "samples": 32,
+    "tp": 13,
+    "fp": 0,
+    "tn": 15,
+    "fn": 4,
+    "precision": 1,
+    "recall": 0.7647058823529411,
+    "falsePositiveRate": 0,
+    "misses": [
+      "correction-030",
+      "correction-034",
+      "correction-035",
+      "correction-041"
+    ],
+    "falsePositives": []
+  },
+  "hookP95Ms": 88.40654199999972,
+  "promptP95Ms": 115.31012499999997,
+  "populatedHookP95Ms": 85.70449999999983,
+  "sandboxProbePassed": true,
+  "sandboxLimit": "outside reads allowed; deprecated experimental network/outside-write policy",
+  "packageSmoke": {
+    "date": "2026-11-15T18:09:44.786Z",
+    "artifact": "bstack-all-0.2.0.tgz",
+    "sha256": "444c2b176f40ef6c87980a0acc89e8de2afc912690f05b4b69b7857581d143cb",
+    "bytes": 123083,
+    "installed": true,
+    "binExecuted": true,
+    "initialisedHosts": [
+      "claude-code",
+      "codex"
+    ],
+    "controlledHookCapture": true,
+    "reviewCandidates": 1,
+    "pauseResume": true,
+    "uninstalled": true,
+    "limitation": "Local tarball installation and native-shaped direct hook invocation; does not establish real host trust or VS Code dispatch",
+    "dependencyResolution": "Existing npm cache, offline mode"
+  },
+  "live": {
+    "origin": "Actual Claude CLI development and native ordinary-correction dispatch; no replay/manual observation insertion",
+    "nativeCandidateCaptured": true,
+    "semanticBatchCompleted": true,
+    "generatedProposals": 1,
+    "verified": true,
+    "applied": true,
+    "approvalBoundary": "User separately approved and applied the exact test; no additional files/config/dependencies or commits/push",
+    "integrationVerifiedInSnapshots": true,
+    "verificationReport": "reports/live-verification-020.json",
+    "integrated": true,
+    "applicationReport": "reports/live-application-020.json",
+    "deploymentReport": "reports/live-deployment-020.json",
+    "observed": true,
+    "recurrenceDetected": true,
+    "controlledRecurrences": 1,
+    "sourceRestored": true,
+    "incidentAfterRecurrence": "reopened",
+    "exerciseReport": "reports/live-exercise-020.json",
+    "captureLimit": "First unconstrained native normal-check session passed, but its shell command was not attributable by the conservative recognizer; a later standalone npm run test session produced the observed receipt. See reports/live-exercise-020-initial.json."
+  },
+  "blocked": [
+    "Actual VS Code UI verification explicitly deferred by user",
+    "Trusted Codex native hook dispatch requires user host trust"
+  ],
+  "independentTargetedTestsPassed": 39,
+  "maintainedLocalDocLinks": 16,
+  "sourceHashes": {
+    "src/adapters.ts": "e09743c0c72407a04ad039550608ac4091d1bbe4af50df2473ba93806544c054",
+    "src/capture.ts": "35455859238cb6bd98057c79e03e00dd0b8afc74fe2e86c12dcd81a18c226896",
+    "src/changes.ts": "eb298ab216cbba98561c4951a3ef64734353f6449d8928bbd42214726841ed6b",
+    "src/cli.ts": "2829fb8e4155ef7c88940164b187814bab05737b5ab503746f551d3ebd071822",
+    "src/domain.ts": "2104f0fbc54f493e2c1f67dfdfe65207df69237215157f9e0b05b50f007810d0",
+    "src/engine.ts": "430fdd2c9fb10e116af5fdf88374215b7f8ba62ce3e367a600a484875343ae9f",
+    "src/health.ts": "77951b6da44020986ba89a4e45037a2512cada57a5b361f9937646204a479641",
+    "src/hook.ts": "0ee12fb1ddc9678cf4995084afedde41d3a342952a0c7f357a1d856757d3a331",
+    "src/importer.ts": "c144928c3c0c8810790be83d39bac21888adeadb1a7f0ef5eb15960949167e6f",
+    "src/installer.ts": "590fadbc2c3fbceeca3a64e2dca0e3f7638a55ccff7f73fb1c0e9756cf2748f3",
+    "src/integration.ts": "f82277a5bf95dda49a667fdac627e42fa69e6a1bdb06518769c2feafb6220582",
+    "src/namespace.ts": "9ae2461d1429c2d928411c6c0d2a675c38c444c085213ccccd304bca3f64ba6f",
+    "src/privacy.ts": "c7a26a42514a0d54b694fbc1ad79664a69e9017858eecbd38d8943bba408f711",
+    "src/queue.ts": "931d247cc38caa9b03a9e4839aa374d32b903555f818ad83506d92b4734c11a3",
+    "src/repository.ts": "21f83eca7c31022818b09904dc276cf472a11afd4bcfc704d00e7fb8d84b24f3",
+    "src/review.ts": "9b582a3a2a3c76d814e6bf822929839de6ccccd15af61b65f771a9a194bd58b7",
+    "src/sandbox.ts": "d6bcc87955e33b73cf326b8452f5fe298f2471a4d60cd03f533d7665b6d00369",
+    "src/security.ts": "1d86296844741ee89e76e7803105da0b6b4b0b8f206a4dfc5b8c1dc49c1f0062",
+    "src/standalone.ts": "ee1ad40fd7f37972360de3f81e4752df6419a33719cb2b4b50a9affcd7f1b7b0",
+    "src/storage.ts": "4b7ebd61153b84d0dcd392c5a2514397bfe46deabac95ee7892e0b2688f3687f",
+    "src/verification.ts": "6bc3e4682bafd946197a769d2559d1647d37578cf21d66397c415c4ef67058f6"
+  },
+  "updatedAt": "2026-11-15T18:09:44.786Z",
+  "artifactRefresh": {
+    "reason": "Public documentation, source-install instructions, package repository metadata and supporting project files prepared for initial GitHub push",
+    "previousSha256": "4f93b227227f09e50371eebd836f0f837e7cf96626a136252d3b31be0bab22e3",
+    "productionSourcesUnchanged": true
+  }
+}

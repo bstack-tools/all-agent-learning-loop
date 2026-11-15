@@ -1,0 +1,144 @@
+{
+  "date": "2026-11-15T18:09:25.344Z",
+  "method": "Author-labelled synthetic English prompt dataset, fixed development/held-out split. Candidate labels indicate triage opportunities, never confirmed failures. Not sampled from private history.",
+  "semanticRequestsDuringEvaluation": 0,
+  "heldOut": {
+    "baseline": {
+      "samples": 32,
+      "tp": 6,
+      "fp": 1,
+      "tn": 14,
+      "fn": 11,
+      "precision": 0.8571428571428571,
+      "recall": 0.35294117647058826,
+      "falsePositiveRate": 0.06666666666666667,
+      "misses": [
+        "correction-026",
+        "correction-028",
+        "correction-029",
+        "correction-030",
+        "correction-031",
+        "correction-034",
+        "correction-035",
+        "correction-036",
+        "correction-037",
+        "correction-038",
+        "correction-041"
+      ],
+      "falsePositives": [
+        "correction-052"
+      ]
+    },
+    "current": {
+      "samples": 32,
+      "tp": 13,
+      "fp": 0,
+      "tn": 15,
+      "fn": 4,
+      "precision": 1,
+      "recall": 0.7647058823529411,
+      "falsePositiveRate": 0,
+      "misses": [
+        "correction-030",
+        "correction-034",
+        "correction-035",
+        "correction-041"
+      ],
+      "falsePositives": []
+    }
+  },
+  "categories": {
+    "explicit-correction": {
+      "samples": 6,
+      "tp": 5,
+      "fp": 0,
+      "tn": 0,
+      "fn": 1,
+      "precision": 1,
+      "recall": 0.8333333333333334,
+      "falsePositiveRate": null,
+      "misses": [
+        "correction-030"
+      ],
+      "falsePositives": []
+    },
+    "missing-interaction": {
+      "samples": 5,
+      "tp": 3,
+      "fp": 0,
+      "tn": 0,
+      "fn": 2,
+      "precision": 1,
+      "recall": 0.6,
+      "falsePositiveRate": null,
+      "misses": [
+        "correction-034",
+        "correction-035"
+      ],
+      "falsePositives": []
+    },
+    "regression": {
+      "samples": 6,
+      "tp": 5,
+      "fp": 0,
+      "tn": 0,
+      "fn": 1,
+      "precision": 1,
+      "recall": 0.8333333333333334,
+      "falsePositiveRate": null,
+      "misses": [
+        "correction-041"
+      ],
+      "falsePositives": []
+    },
+    "preference-change": {
+      "samples": 5,
+      "tp": 0,
+      "fp": 0,
+      "tn": 5,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "falsePositiveRate": 0,
+      "misses": [],
+      "falsePositives": []
+    },
+    "debugging": {
+      "samples": 5,
+      "tp": 0,
+      "fp": 0,
+      "tn": 5,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "falsePositiveRate": 0,
+      "misses": [],
+      "falsePositives": []
+    },
+    "ordinary": {
+      "samples": 5,
+      "tp": 0,
+      "fp": 0,
+      "tn": 5,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "falsePositiveRate": 0,
+      "misses": [],
+      "falsePositives": []
+    }
+  },
+  "development": {
+    "samples": 24,
+    "tp": 12,
+    "fp": 0,
+    "tn": 12,
+    "fn": 0,
+    "precision": 1,
+    "recall": 1,
+    "falsePositiveRate": 0,
+    "misses": [],
+    "falsePositives": []
+  },
+  "limits": "Small synthetic English dataset; held-out labels were not used to tune subsequent rules. Semantic confirmation and real-world accuracy are unmeasured. Known missed phrases remain in the report."
+}

@@ -1,0 +1,23 @@
+{
+  "date": "2026-11-15T13:22:01.788Z",
+  "fixture": {
+    "proposals": 100,
+    "filesPerSafeguard": 10,
+    "bytesPerFile": 65000,
+    "source": "Synthetic seeded metadata/content for latency only; no assertion these were real verified safeguards",
+    "totalStoredContentBytes": 65000000
+  },
+  "method": "Unrelated prompts must score bounded metadata before loading full files; no repository files are read for unrelated indexed records",
+  "inProcess": {
+    "samples": 30,
+    "p50Ms": 9.408500000000004,
+    "p95Ms": 12.342707999999902,
+    "maxMs": 13.138333000000102
+  },
+  "wholeHook": {
+    "samples": 30,
+    "p50Ms": 57.88499999999999,
+    "p95Ms": 85.70449999999983,
+    "maxMs": 93.024584
+  }
+}

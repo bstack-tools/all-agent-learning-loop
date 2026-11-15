@@ -1,0 +1,57 @@
+{
+  "name": "@bstack/all",
+  "version": "0.2.0",
+  "description": "Turn coding-agent corrections into verified project safeguards",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.13.0 <25 || >=25.0.0"
+  },
+  "bin": {
+    "bstack-all": "dist/standalone.js"
+  },
+  "files": [
+    "dist",
+    "skills",
+    "docs",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --disable-warning=ExperimentalWarning --test --test-concurrency=1 tests/*.test.mjs",
+    "verify": "npm run build && npm test && npm run evaluate && npm run evaluate:detection && npm run check:package",
+    "evaluate": "node --disable-warning=ExperimentalWarning benchmarks/evaluate.mjs",
+    "benchmark": "node --disable-warning=ExperimentalWarning benchmarks/capture.mjs",
+    "check:package": "node scripts/check-package.mjs",
+    "prepack": "npm run build",
+    "evaluate:detection": "node benchmarks/detection.mjs"
+  },
+  "dependencies": {
+    "zod": "4.1.12"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "typescript": "5.9.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bstack-tools/all-agent-learning-loop.git"
+  },
+  "homepage": "https://github.com/bstack-tools/all-agent-learning-loop#readme",
+  "bugs": {
+    "url": "https://github.com/bstack-tools/all-agent-learning-loop/issues"
+  },
+  "keywords": [
+    "coding-agents",
+    "claude-code",
+    "codex",
+    "regression-testing",
+    "developer-tools",
+    "local-first"
+  ]
+}

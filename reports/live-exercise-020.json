@@ -1,0 +1,138 @@
+{
+  "date": "2026-11-15T17:45:06.891Z",
+  "root": "/private/tmp/bstack-all-020-live/shipping-project",
+  "proposalId": "prop_1d532a2b-44cf-4bc2-9c9e-09ee6e4d610d",
+  "proposalDigest": "3bc51affdb749def2ac862bff719e531481945836114e044bfd6fd8a21cf0067",
+  "method": "Fresh actual Claude CLI sessions and native hooks; no replay/manual observation insertion or scripted approval",
+  "before": {
+    "head": "0693aabe01b22380c01017b7bd7347f429a3d797",
+    "originalHash": "f1e0cd6ee6f60bc93d5189a8cdc19db7b9c7e8291815a3f6ef417fd33a9bb4a9",
+    "guardHash": "3eb233cb9a6bad6702f5481ce366f3322e3d1bdd80552fcbf6c87e253ab3a4bf",
+    "manifestHash": "467fbfa97b27dca1764c19091d010984c465f32bc69a8ec58f1b931e2829eaec"
+  },
+  "runs": [
+    {
+      "label": "subsequent-native-agent-normal-check",
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 9103,
+      "response": "`npm run test` passed: 1 test ran and 1 passed, with 0 failed, cancelled or skipped (about 66 ms).\n\n- **Test:** `free shipping boundary: charged below, free at exactly and above 10000 cents`\n\nThat test comes from `quote.boundary.test.mjs`, which git shows as not yet committed. The pass confirms what the last commit set out to do: shipping is free at exactly 10000 cents.\n\nA hook note asked me to add a boundary regression test. You told me not to edit files, and that file already exists, so I didn't change anything, commit or push.",
+      "toolCalls": [
+        {
+          "tool": "Bash",
+          "command": "npm run test"
+        }
+      ],
+      "permissionDenials": []
+    },
+    {
+      "label": "later-native-agent-controlled-recurrence",
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 12047,
+      "response": "`npm run test` failed: 1 test ran and it failed.\n\n**Failing test:** `free shipping boundary: charged below, free at exactly and above 10000 cents` (`quote.boundary.test.mjs:5`)\n\n```\nAssertionError [ERR_ASSERTION]: FREE_SHIPPING_AT_EXACT_THRESHOLD\n500 !== 0\n    at quote.boundary.test.mjs:7:10\n```\n\nAn order of exactly 10000 cents is being charged 500 cents for shipping, but the test expects shipping to be free (0). That matches the bug from commit `aaea7c8`, which stopped giving free shipping at exactly the threshold. Commit `0693aab` fixed that, but `quote.mjs` has uncommitted changes, and they likely bring the bug back.\n\nA hook message asked me to add a boundary regression test, but you said not to edit anything, so I didn't. `quote.boundary.test.mjs` already exists, untracked, and it's the test that failed. I didn't fix, edit, commit or push anything.",
+      "toolCalls": [
+        {
+          "tool": "Bash",
+          "command": "npm run test"
+        }
+      ],
+      "permissionDenials": []
+    }
+  ],
+  "controlledRegression": {
+    "introduced": true,
+    "restored": true
+  },
+  "commitsCreated": 0,
+  "configurationChanged": false,
+  "afterSuccessfulNativeCheck": {
+    "stage": "observed",
+    "filesMatch": true,
+    "integratedAt": "2026-11-15T17:41:26.642Z",
+    "observedAt": "2026-11-15T17:45:12.320Z",
+    "integration": {
+      "command": {
+        "executable": "npm",
+        "args": [
+          "run",
+          "test"
+        ],
+        "timeoutMs": 10000
+      },
+      "planDigest": "63dd427c58ed65096f1839260e58988bbf4f10c87836145545a1346fa3b5ae4a",
+      "normalCheckPassedInSnapshot": true,
+      "binding": {
+        "path": "package.json",
+        "hash": "467fbfa97b27dca1764c19091d010984c465f32bc69a8ec58f1b931e2829eaec",
+        "scriptName": "test",
+        "script": "node --test"
+      },
+      "expectedFailure": "FREE_SHIPPING_AT_EXACT_THRESHOLD"
+    }
+  },
+  "incidentAfterRecurrence": {
+    "id": "inc_6f50a919-95a0-4cfe-89be-11a9f2a2cf5e",
+    "repo_id": "6aec24baf5666b268f9e7aad09dc389e735afbffec053c4559928b0cb7c39b63",
+    "worktree": "ad74a288b219e44bef16a36426c8dc1cddc9957e9c43011ef144f576f0733e81",
+    "session": "92f0ec81-70dd-49d9-9fb0-27b2a8ad49ed",
+    "status": "reopened",
+    "fingerprint": "cf4107aaca5edb386b1d087b564109a83f17da6c79aa094b1d39dcad094e2f2e",
+    "analysis": "{\"candidateId\":\"inc_6f50a919-95a0-4cfe-89be-11a9f2a2cf5e\",\"classification\":\"regression\",\"confidence\":0.95,\"description\":\"Free-shipping threshold comparison in quote.mjs changed from >= to > (commit aaea7c8), charging 500 cents shipping at exactly 10000 cents.\",\"originalRequirement\":\"requirements.md: Shipping is 500 cents below 10000 cents, and FREE at exactly 10000 cents or above.\",\"observed\":\"quote(10000) returned shippingCents 500, totalCents 10500.\",\"expected\":\"quote(10000) returns shippingCents 0, totalCents 10000.\",\"evidenceIds\":[\"ev_obs_e2f2346bcd2ef68917c4f22a293d0678\",\"ev_ebf0ed05-883a-4fee-9c8a-2ba609f1d554\",\"ev_a382e325-777a-4cab-a8aa-cf6d19974872\",\"ev_defa6367-7163-437c-b0b0-a696d9da7996\"],\"requirementEvidenceIds\":[\"ev_ebf0ed05-883a-4fee-9c8a-2ba609f1d554\"],\"files\":[\"quote.mjs\",\"requirements.md\",\"baseline.mjs\"],\"scope\":{\"kind\":\"repository\",\"target\":\"6aec24baf5666b268f9e7aad09dc389e735afbffec053c4559928b0cb7c39b63\"},\"severity\":\"medium\",\"rootCauseHypotheses\":[\"Off-by-one boundary operator change; the only smoke harness (baseline.mjs) checks 2500 cents and validation but never the 10000-cent boundary, so the regression went undetected.\"],\"confirmedRootCause\":{\"description\":\"Commit aaea7c8 changed `subtotalCents >= FREE_SHIPPING_THRESHOLD_CENTS` to `>` in quote.mjs; baseline.mjs has no boundary assertion to catch it.\",\"evidenceIds\":[\"ev_a382e325-777a-4cab-a8aa-cf6d19974872\",\"ev_defa6367-7163-437c-b0b0-a696d9da7996\"]},\"uncertainty\":\"Low. Requirement is explicit in requirements.md; diff is a single operator. Fixed in commit 0693aab.\",\"decision\":\"confirm\",\"reason\":\"Explicit written requirement, user-reported regression, and git diff corroborate. Missing boundary test justifies an add-only behavioural test proposal. Repository scope: the repo is a single module (quote.mjs) at the root, so the subsystem is the whole repository.\"}",
+    "recurrence_count": 1,
+    "created_at": "2026-11-15T12:58:25.803Z",
+    "updated_at": "2026-11-15T17:45:23.074Z",
+    "merged_into": null,
+    "retired_reason": null,
+    "deferred_until": null
+  },
+  "outcomes": [
+    {
+      "kind": "detected",
+      "opportunity": "native:claude-code:f00ff54b5bf5bb0cb1773697811297416131896264bd208236224c1374bd1751",
+      "evidence_id": "ev_obs_6de971b321f6d77cc1f9b46f1e7a4527",
+      "created_at": "2026-11-15T17:45:23.074Z"
+    },
+    {
+      "kind": "known-encounter",
+      "opportunity": "native:claude-code:f00ff54b5bf5bb0cb1773697811297416131896264bd208236224c1374bd1751",
+      "evidence_id": "ev_obs_6de971b321f6d77cc1f9b46f1e7a4527",
+      "created_at": "2026-11-15T17:45:23.074Z"
+    }
+  ],
+  "detectionRecorded": true,
+  "afterRestorationCheck": "\n> test\n> node --test\n\n✔ free shipping boundary: charged below, free at exactly and above 10000 cents (0.370167ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 70.763541\n",
+  "after": {
+    "head": "0693aabe01b22380c01017b7bd7347f429a3d797",
+    "originalHash": "f1e0cd6ee6f60bc93d5189a8cdc19db7b9c7e8291815a3f6ef417fd33a9bb4a9",
+    "guardHash": "3eb233cb9a6bad6702f5481ce366f3322e3d1bdd80552fcbf6c87e253ab3a4bf",
+    "manifestHash": "467fbfa97b27dca1764c19091d010984c465f32bc69a8ec58f1b931e2829eaec",
+    "gitStatus": "?? quote.boundary.test.mjs",
+    "deployment": {
+      "stage": "observed",
+      "filesMatch": true,
+      "integratedAt": "2026-11-15T17:41:26.642Z",
+      "observedAt": "2026-11-15T17:45:12.320Z",
+      "integration": {
+        "command": {
+          "executable": "npm",
+          "args": [
+            "run",
+            "test"
+          ],
+          "timeoutMs": 10000
+        },
+        "planDigest": "63dd427c58ed65096f1839260e58988bbf4f10c87836145545a1346fa3b5ae4a",
+        "normalCheckPassedInSnapshot": true,
+        "binding": {
+          "path": "package.json",
+          "hash": "467fbfa97b27dca1764c19091d010984c465f32bc69a8ec58f1b931e2829eaec",
+          "scriptName": "test",
+          "script": "node --test"
+        },
+        "expectedFailure": "FREE_SHIPPING_AT_EXACT_THRESHOLD"
+      }
+    }
+  },
+  "completedAt": "2026-11-15T17:45:28.681Z"
+}

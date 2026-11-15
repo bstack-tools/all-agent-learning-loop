@@ -1,0 +1,15 @@
+node_modules/
+dist/
+*.tgz
+.DS_Store
+*.sqlite*
+*.db*
+.bstack-all-local/
+.env
+.env.*
+!.env.example
+*.log
+.claude/
+.codex/
+.agents/
+coverage/

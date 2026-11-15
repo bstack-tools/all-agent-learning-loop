@@ -1,0 +1,29 @@
+{
+  "date": "2026-11-15T11:31:14.731Z",
+  "version": "2.1.325 (Claude Code)",
+  "method": "Actual installed Claude -p in a temporary enrolled repository with local-only settings, no tools/MCP/session persistence; normal host permissions retained. This one harmless prompt may consume existing subscription allowance.",
+  "exitCode": 0,
+  "timedOut": false,
+  "responseMarkerSeen": true,
+  "errorClass": null,
+  "events": [
+    {
+      "event": "SessionEnd",
+      "count": 1
+    },
+    {
+      "event": "SessionStart",
+      "count": 1
+    },
+    {
+      "event": "Stop",
+      "count": 1
+    },
+    {
+      "event": "UserPromptSubmit",
+      "count": 1
+    }
+  ],
+  "durationMs": 3623,
+  "limitation": "CLI smoke only. This does not exercise semantic learning, tool events, Stop continuation, or the actual VS Code extension."
+}

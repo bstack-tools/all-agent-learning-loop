@@ -1,0 +1,28 @@
+{
+  "date": "2026-11-15T12:28:53.220Z",
+  "node": "v24.13.0",
+  "platform": "darwin",
+  "arch": "arm64",
+  "machine": "development machine; no claim of representative user population",
+  "method": "Sequential synthetic supported events, WAL SQLite, 20 warmup captures excluded; process measurement includes Node startup and excludes host startup. Analysis/model/verification never run in capture.",
+  "warmCapture": {
+    "samples": 200,
+    "p50Ms": 0.9433329999999387,
+    "p95Ms": 3.692291999999952,
+    "maxMs": 18.93587500000001
+  },
+  "wholeHookProcess": {
+    "samples": 60,
+    "p50Ms": 60.722875000000386,
+    "p95Ms": 78.78095800000006,
+    "maxMs": 93.3045830000001
+  },
+  "promptBoundaryProcess": {
+    "samples": 50,
+    "p50Ms": 63.69750000000022,
+    "p95Ms": 83.96558300000015,
+    "maxMs": 129.2318749999995
+  },
+  "targetP95Ms": 150,
+  "targetMet": true
+}

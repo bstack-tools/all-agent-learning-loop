@@ -1,0 +1,17 @@
+{
+  "date": "2026-11-15T12:35:18.547Z",
+  "artifact": "bstack-all-0.1.0.tgz",
+  "sha256": "58800f37311d90c3793272428f7bceb02f0952aa24fe87e3a13996be2eb646d0",
+  "bytes": 80569,
+  "installed": true,
+  "binExecuted": true,
+  "initialisedHosts": [
+    "claude-code",
+    "codex"
+  ],
+  "controlledHookCapture": true,
+  "reviewCandidates": 1,
+  "pauseResume": true,
+  "uninstalled": true,
+  "limitation": "Local tarball installation and native-shaped direct hook invocation; does not establish real host trust or VS Code dispatch"
+}
