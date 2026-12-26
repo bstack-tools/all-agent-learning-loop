@@ -86,7 +86,7 @@ export function render({command,value,review}:View):string {
       return [v.paused?`ALL is paused in ${basename(v.repository.root)}. Run: bstack-all resume`:`ALL is on in ${basename(v.repository.root)}.`,'',...waiting(review??{})].join('\n');
     case 'lessons': {
       const all=value as Data[];
-      return all.length?['Your agent is reminded of these when a prompt touches the same thing:',...all.flatMap((l,i)=>['',`${i+1}. ${wrap(safe(l.failure),'   ').trimStart()}`,wrap(`Keep it fixed: ${safe(l.prevention)}`,'   '),`   Kept ${l.kept}`]),'','To drop one: bstack-all forget NUMBER'].join('\n'):'No lessons kept yet. They appear here once you confirm a fix in bstack-all review.';
+      return all.length?['Your agent is reminded of these when a prompt touches the same thing:',...all.flatMap((l,i)=>['',`${i+1}. ${wrap(safe(l.failure),'   ').trimStart()}`,wrap(`Keep it fixed: ${safe(l.prevention)}`,'   '),`   Kept on ${new Date(l.kept).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}`]),'','To drop one: bstack-all forget NUMBER'].join('\n'):'No lessons kept yet. They appear here once you confirm a fix in bstack-all review.';
     }
     case 'pause':case 'resume':
       return v.paused?'Paused. ALL will not notice corrections here until you run: bstack-all resume':'ALL is on again.';

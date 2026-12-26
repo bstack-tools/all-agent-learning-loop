@@ -15,10 +15,9 @@ Each candidate has an `id` that starts with `inc_`. If `nextOffset` is a number,
 
 ## 2. Record it, or dismiss it
 
-**It was a real correction.** Record it, **even if you have already fixed the problem and added a test**. The fix lives in the code. The lesson is what reminds the next session why it matters. Send the JSON on standard input:
+**It was a real correction.** Record it, **even if you have already fixed the problem and added a test**. The fix lives in the code. The lesson is what reminds the next session why it matters. With your file-writing tool, write this JSON to a new file in the system's temporary folder, outside the project:
 
-```sh
-PREFIX lesson INCIDENT_ID --input - --json <<'JSON'
+```json
 {
   "failure": "The card lost its click handler when sale prices were added.",
   "expectedBehaviour": "Clicking a card calls onOpen with the product id.",
@@ -31,8 +30,9 @@ PREFIX lesson INCIDENT_ID --input - --json <<'JSON'
     "result": "improved"
   }
 }
-JSON
 ```
+
+Then run `PREFIX lesson INCIDENT_ID --input FILE --json`.
 
 - `failure`: one sentence that names the thing that broke. Later prompts are matched against these words, so say "card click handler", not "the feature".
 - `done`: include it only if the work is finished. Copy real output into `evidence`. `result` is `improved`, `already-addressed` (something already covered it), `inconclusive` or `unsuccessful`. Be honest: the developer reads this and decides.
@@ -44,13 +44,7 @@ JSON
 
 ## Report a result later
 
-When the developer gives you a task with a `rec_` ID and you have finished it, send only what you would have put in `done`:
-
-```sh
-PREFIX report REC_ID --input - --json <<'JSON'
-{"summary": "...", "evidence": "...", "limitations": "...", "result": "improved"}
-JSON
-```
+When the developer gives you a task with a `rec_` ID and you have finished it, write only the four fields from `done` (`summary`, `evidence`, `limitations`, `result`) to a temporary file, and run `PREFIX report REC_ID --input FILE --json`.
 
 Without a hook in this session, `PREFIX` is just `bstack-all`.
 

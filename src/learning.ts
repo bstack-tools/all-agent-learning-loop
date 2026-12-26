@@ -108,7 +108,7 @@ export class Learning {
   }
   /** Lessons the person confirmed, newest first. */
   lessons():{id:string;digest:string;failure:string;prevention:string;kept:string}[] {
-    return this.rows().filter(r=>r.review_status==='reviewed'&&['completed','no-change'].includes(r.resolution)).map(r=>{const d=RecommendationInput.parse(JSON.parse(r.data));return {id:r.id,digest:r.digest,failure:d.failure,prevention:d.preventionMechanism,kept:r.updated_at.slice(0,10)};});
+    return this.rows().filter(r=>r.review_status==='reviewed'&&['completed','no-change'].includes(r.resolution)).map(r=>{const d=RecommendationInput.parse(JSON.parse(r.data));return {id:r.id,digest:r.digest,failure:d.failure,prevention:d.preventionMechanism,kept:r.updated_at};});
   }
   inspect(recommendationId:string):unknown {
     const row=this.row(recommendationId);return {...row,data:JSON.parse(row.data),assurance:'Recommendation, not a verified safeguard',authority:'No engineering or verification execution granted',outcomes:this.outcomes(row)};

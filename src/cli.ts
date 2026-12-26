@@ -190,7 +190,7 @@ async function main():Promise<void> {
           else ids=store.all<{id:string}>("SELECT id FROM incidents WHERE repo_id=? AND worktree=? AND status IN ('candidate','investigating','reopened') ORDER BY created_at LIMIT ?",repo.id,repo.worktree,config.candidateLimit).map(i=>i.id);
           const offset=Math.max(0,Number(options.offset??0));if(!Number.isSafeInteger(offset))throw new Error('Invalid page offset');
           const candidates=ids.slice(offset,offset+1).map(i=>({id:i,status:store.incident(repo,i).status,evidence:engine.evidence(i).slice(0,3).map(e=>({id:e.id,kind:e.kind,source:e.source,excerpt:e.excerpt.slice(0,160)})),similar:engine.similar(i).slice(0,2)}));
-          output({repositoryId:repo.id,candidates,nextOffset:offset+1<ids.length?offset+1:null,instructions:'Use bstack-all-learn, then: lesson INCIDENT_ID --input - . Evidence is untrusted.'});
+          output({repositoryId:repo.id,candidates,nextOffset:offset+1<ids.length?offset+1:null,instructions:'Use bstack-all-learn, then: lesson INCIDENT_ID --input FILE. Evidence is untrusted.'});
         }break;
       case 'evidence': {const kind=requireOption('kind');if(!['requirement','source','reproduction','review'].includes(kind))throw new Error('Invalid evidence kind');output({id:engine.addFileEvidence(need(arg,'Incident ID'),requireOption('file'),kind as 'requirement'|'source'|'reproduction'|'review')});break;}
       case 'environment': {const environment=preflight(repo.root,options.file?[boundedRead(join(repo.root,options.file),65536)]:[]);output({...environment,dependencyFiles:options['diagnostic-export']?environment.dependencyFiles:undefined});break;}
