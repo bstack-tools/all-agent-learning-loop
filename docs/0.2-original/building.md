@@ -44,7 +44,7 @@ Live host scripts use existing account credentials/allowance and are deliberatel
 
 The retained live scripts reference the original disposable trial under `/private/tmp/bstack-all-020-live`. They are evidence harnesses, not general setup commands or a portable automated host acceptance test. Do not rerun them against the preserved fixture.
 
-The optional Seatbelt probes require macOS and OS permission to apply the experimental policy. Browser experiments require a local Chrome installation. See [evaluation](evaluation.md), [host evidence](integrations.md) and [security boundaries](privacy-security.md) for what each experiment establishes.
+The optional Seatbelt probes require macOS and OS permission to apply the experimental policy. Browser experiments require a local Chrome installation. See [evaluation](evaluation.md), [host evidence](../integrations.md) and [security boundaries](privacy-security.md) for what each experiment establishes.
 
 ## Repository evidence
 

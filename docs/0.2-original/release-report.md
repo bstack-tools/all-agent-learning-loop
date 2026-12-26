@@ -1,6 +1,6 @@
 # bstack ALL 0.2 delivery report
 
-The first tagged distribution is [v0.2.0-rc.1](releases/v0.2.0-rc.1.md). The evidence below records the 0.2 development cycle; release-specific software, package and upgrade receipts are under `reports/` with the `0.2.0-rc.1` suffix.
+The first tagged distribution is [v0.2.0-rc.1](../releases/v0.2.0-rc.1.md). The evidence below records the 0.2 development cycle; release-specific software, package and upgrade receipts are under `reports/` with the `0.2.0-rc.1` suffix.
 
 Status: **daily-use release candidate with explicitly blocked live stages**, not a completed VS Code daily-driver validation. The 0.1 architecture and relevant regressions are preserved. No unrelated bstack product was implemented. The user's 0.2 brief governs this cycle.
 
@@ -36,7 +36,7 @@ bstack-all namespace install --bin-dir "$HOME/.local/bin"
 bstack all review
 ```
 
-0.2 is not published to npm; the tarball is the local install artifact. Use the same custom `--data` directory if applicable. Schema 2/3→4 migration is transactional and preserves old records/digests. Run init for each enrolled worktree before restarting hooks, preserving user settings and adapter selection. Backup private state with all sessions stopped if rollback matters; 0.1 cannot open schema 4. [Full migration/namespace ownership procedure](migration-0.2.md).
+0.2 is not published to npm; the tarball is the local install artifact. Use the same custom `--data` directory if applicable. Schema 2/3→4 migration is transactional and preserves old records/digests. Run init for each enrolled worktree before restarting hooks, preserving user settings and adapter selection. Backup private state with all sessions stopped if rollback matters; 0.1 cannot open schema 4. [Full migration/namespace ownership procedure](../migration-0.2.md).
 
 ## Actual live development and exact consent boundary
 
@@ -69,7 +69,7 @@ The current immutable proposal digest is `3bc51affdb749def2ac862bff719e531481945
 | Actual official VS Code sessions | User explicitly requested these be recorded blocked; extensions installed, UI not driven |
 | Cross-agent continuity | 0.1/new software replay retained; no live Codex/extension continuity claim |
 
-[Exact remaining host/UI procedure and evidence checklist](integrations.md). Configuration, discovery, native dispatch and every subsequent stage are kept separate. CLI evidence is not extension compatibility.
+[Exact remaining host/UI procedure and evidence checklist](../integrations.md). Configuration, discovery, native dispatch and every subsequent stage are kept separate. CLI evidence is not extension compatibility.
 
 ## Actual software, benchmark and usability evidence
 
@@ -109,4 +109,4 @@ The full controlled Claude CLI lifecycle is demonstrated: native capture, automa
 
 Highest-priority next work: collect genuine trusted Codex and extension stages; validate additional language/CI bindings; evaluate indirect/non-English corrections and real semantic false learning; measure review burden and longitudinal recurrence opportunities. The optional provider deliberately stops short of confidential-data isolation.
 
-[Architecture](architecture.md), [workflow](workflow.md), [privacy/security](privacy-security.md), [evaluation](evaluation.md), [third-party notices](../THIRD_PARTY_NOTICES.md). Selective MIT pstack skill adaptation retains its recorded upstream revision and licence; new runtime changes are independent.
+[Architecture](architecture.md), [workflow](workflow.md), [privacy/security](privacy-security.md), [evaluation](evaluation.md), [third-party notices](../../THIRD_PARTY_NOTICES.md). Selective MIT pstack skill adaptation retains its recorded upstream revision and licence; new runtime changes are independent.
