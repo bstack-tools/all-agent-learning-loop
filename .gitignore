@@ -19,3 +19,7 @@ coverage/
 
 # Local unpublished extension artifact.
 *.vsix
+
+# Written by `npm run verify` and the local evaluation scripts.
+reports/corrective-021/
+reports/learning-030/
