@@ -65,9 +65,8 @@ test('deleting a repository cleans every worktree private backup and disables al
 test('automatic handoff includes a usable exact CLI prefix for custom roots and state',t=>{
   const ctx=temp(t);incident(ctx);const batch=ctx.engine.claimBatch('host');
   assert(batch.context.includes(ctx.home));assert(batch.context.includes(ctx.root));assert(batch.context.includes("'--data'"));
-  // Execute the offered read command after extracting its instruction line.
-  const line=batch.context.split('\n').find(l=>l.startsWith('At this task boundary'));
-  const cmd=line.slice(line.indexOf('and run ')+8,line.indexOf(' --json.')+7);
+  // Execute the offered read command exactly as offered, on its own line.
+  const cmd=batch.context.split('\n').find(l=>l.endsWith(' --json')&&l.includes(` learn --batch ${batch.id}`));
   const result=JSON.parse(execFileSync('/bin/sh',['-c',cmd],{encoding:'utf8'}));assert.equal(result.repositoryId,ctx.repo.id);assert.equal(result.candidates.length,1);
 });
 
