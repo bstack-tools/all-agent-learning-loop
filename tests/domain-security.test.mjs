@@ -1,3 +1,4 @@
+import {hash} from '../dist/domain.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { symlinkSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -17,7 +18,7 @@ test('semantic confirmation requires evidence, narrow scope and acknowledged unc
   for(const extra of [{confidence:0.5},{scope:{kind:'global',target:'all'}},{classification:'preference'},{requirementEvidenceIds:[]},{originalRequirement:''}])assert.throws(()=>validateAnalysis({...d,...extra}));
   assert.throws(()=>ctx.engine.analyse({...d,evidenceIds:['invented'],requirementEvidenceIds:['invented']}));
   assert.throws(()=>ctx.engine.analyse({...d,confirmedRootCause:{description:'Agent laziness',evidenceIds:[d.evidenceIds[0]]}}));
-  assert.equal(ctx.engine.analyse(d).status,'confirmed');assert.equal(ctx.engine.analyse(d).status,'confirmed');
+  assert.equal(ctx.engine.analyse(d).status,'investigating');assert.throws(()=>ctx.engine.confirmAnalysis(i.id,'wrong'));ctx.engine.confirmAnalysis(i.id,hash(ctx.store.incident(ctx.repo,i.id).analysis));assert.equal(ctx.engine.analyse(d).status,'confirmed');
 });
 test('a changed preference can be dismissed but cannot establish permanent learning',t=>{
   const ctx=temp(t),i=incident(ctx,'I asked for blue; now I prefer green');const d=decision(ctx,i,{classification:'requirement-change',decision:'dismiss',scope:{kind:'task',target:'fixture-session'}});
@@ -38,7 +39,7 @@ test('all supported payload events normalise; Codex failures use PostToolUse',t=
     const o=normalise(agent,{session_id:'s',cwd:ctx.root,hook_event_name:event},ctx.repo);assert.equal(o.hostEvent,event);assert.equal(o.agent,agent);
   }
   const failed=normalise('codex',{session_id:'s',cwd:ctx.root,hook_event_name:'PostToolUse',tool_name:'Bash',tool_use_id:'t',tool_input:{command:'npm test'},tool_response:'Process exited with code 1\nTest failed'},ctx.repo);
-  assert.equal(failed.type,'tool-failure');assert.equal(failed.signal,'verification-failure');
+  assert.equal(failed.executionStatus,'unknown');assert.equal(failed.signal,'none');assert.equal(failed.exitCode,undefined);
   const ordinary=normalise('claude-code',{session_id:'s',cwd:ctx.root,hook_event_name:'PostToolUseFailure',tool_input:{command:'rg no-such-match'},error:'Exit code 1'},ctx.repo);assert.equal(ordinary.signal,'none');
   assert.throws(()=>normalise('codex',{session_id:'s',cwd:ctx.root,hook_event_name:'PostToolUseFailure'},ctx.repo));
   assert.throws(()=>normalise('codex',{session_id:'s',cwd:ctx.base,hook_event_name:'Stop'},ctx.repo));

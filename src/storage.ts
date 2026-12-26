@@ -1,5 +1,5 @@
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
-import { chmodSync, existsSync } from 'node:fs';
+import { chmodSync, existsSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { Config, States, hash, id, now, type Observation, type State } from './domain.js';
 import { atomicWrite, noSymlinks, privateDir } from './security.js';
@@ -21,8 +21,8 @@ export class Store {
   }
   migrate(): void {
     const version = Number(this.one<{user_version:number}>('PRAGMA user_version')?.user_version);
-    if (version > 4) throw new Error('Database schema is newer than this ALL version; upgrade ALL');
-    if (version === 4) return;
+    if (version > 6) throw new Error('Database schema is newer than this ALL version; upgrade ALL');
+    if (version === 6) return;
     this.tx(() => {
       const current = Number(this.one<{user_version:number}>('PRAGMA user_version')?.user_version);
       if (current < 1) this.db.exec(`
@@ -53,6 +53,18 @@ export class Store {
         INSERT OR IGNORE INTO retrieval_index SELECT p.id,p.repo_id,substr(json_extract(p.data,'$.title')||' '||coalesce(json_extract(i.analysis,'$.description'),'')||' '||coalesce(json_extract(i.analysis,'$.files'),''),1,5000),coalesce(json_extract(i.analysis,'$.scope'),'{}') FROM proposals p JOIN incidents i ON i.id=p.incident_id WHERE p.status='verified';
         PRAGMA user_version=4;
       `);
+      if(current<5)this.db.exec(`
+        CREATE TABLE staged_history(id TEXT PRIMARY KEY,repo_id TEXT NOT NULL REFERENCES repositories(id),worktree TEXT NOT NULL,agent TEXT NOT NULL,source_timestamp TEXT,ingested_at TEXT NOT NULL,data TEXT NOT NULL,consent TEXT NOT NULL);
+        CREATE TABLE context_usage(repo_id TEXT NOT NULL REFERENCES repositories(id),worktree TEXT NOT NULL,scope TEXT NOT NULL,used_chars INTEGER NOT NULL,PRIMARY KEY(repo_id,worktree,scope));
+        CREATE TABLE work_claims(candidate_id TEXT PRIMARY KEY REFERENCES incidents(id),batch_id TEXT NOT NULL REFERENCES batches(id),session TEXT NOT NULL,state TEXT NOT NULL,evidence_fingerprint TEXT NOT NULL,attempts INTEGER NOT NULL,updated_at TEXT NOT NULL,expires_at TEXT NOT NULL);
+        PRAGMA user_version=5;
+      `);
+      if(current<6)this.db.exec(`
+        CREATE TABLE recommendations(id TEXT PRIMARY KEY,repo_id TEXT NOT NULL REFERENCES repositories(id),worktree TEXT NOT NULL,incident_id TEXT NOT NULL REFERENCES incidents(id),data TEXT NOT NULL,digest TEXT NOT NULL,review_status TEXT NOT NULL CHECK(review_status IN ('provisional','reviewed')),resolution TEXT NOT NULL CHECK(resolution IN ('open','accepted','deferred','dismissed','completed','no-change')),deferred_until TEXT,created_at TEXT NOT NULL,updated_at TEXT NOT NULL,UNIQUE(incident_id));
+        CREATE TABLE learning_outcomes(id TEXT PRIMARY KEY,recommendation_id TEXT NOT NULL REFERENCES recommendations(id),repo_id TEXT NOT NULL REFERENCES repositories(id),data TEXT NOT NULL,digest TEXT NOT NULL,reviewed_digest TEXT,created_at TEXT NOT NULL);
+        CREATE TABLE learning_notifications(repo_id TEXT NOT NULL REFERENCES repositories(id),worktree TEXT NOT NULL,channel TEXT NOT NULL,item_id TEXT NOT NULL,fingerprint TEXT NOT NULL,created_at TEXT NOT NULL,PRIMARY KEY(repo_id,worktree,channel,item_id));
+        PRAGMA user_version=6;
+      `);
     });
   }
   run(sql:string, ...args:SQLInputValue[]): void { this.db.prepare(sql).run(...args); }
@@ -68,6 +80,7 @@ export class Store {
     this.run('INSERT INTO audit VALUES(?,?,?,?,?,?)',id('audit'),repoId,entity,action,JSON.stringify(detail),now());
   }
   enrol(repo:Repository):void {
+    const marker=join(this.home,'deleted',repo.id);noSymlinks(marker);rmSync(marker,{force:true});
     this.tx(()=>{
       this.run('INSERT OR IGNORE INTO repositories VALUES(?,?,?)',repo.id,repo.commonDir,now());
       this.run('INSERT INTO enrolments(repo_id,worktree,root,config,enabled) VALUES(?,?,?,?,1) ON CONFLICT(repo_id,worktree) DO UPDATE SET enabled=1,root=excluded.root',repo.id,repo.worktree,repo.root,JSON.stringify(Config.parse({})));

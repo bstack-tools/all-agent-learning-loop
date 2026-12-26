@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { hash, Observation, type Agent } from './domain.js';
-import type { Repository } from './repository.js';
+import { assertSourceScope, type Repository } from './repository.js';
 import { inside, redact, shellQuote } from './security.js';
 import { realpathSync } from 'node:fs';
 const Payload=z.object({
@@ -16,7 +16,11 @@ export const supportedEvents:Record<Exclude<Agent,'manual'>,readonly string[]>={
 };
 const eventMap:Record<string,Observation['type']>={SessionStart:'session-start',UserPromptSubmit:'prompt',PostToolUse:'tool-result',PostToolUseFailure:'tool-failure',Stop:'turn-end',SessionEnd:'session-end',PreCompact:'compact',PostCompact:'compact',SubagentStop:'subagent'};
 export function correctionSignal(prompt:string):Observation['signal'] {
-  if (/^(?:what (?:is|does)|explain|document the example|quote the message)\b/i.test(prompt))return 'none';
+  // Exclusions apply only to requests containing no independent correction.
+  const feedback=prompt.replace(/```[\s\S]*?```|"[^"\n]*"|“[^”\n]*”/g,'');
+  if(/(?:你(?:漏掉|忘了|弄错)|请修复|仍然(?:错误|不工作)|还是不行|不应该|corrige|no funciona|ça ne marche|funktioniert nicht)/iu.test(feedback))return 'correction';
+  if(/\b(?:no[,!]|that is wrong|please fix (?:it|this)|must (?:still |include |return )|backward compatib|should (?:still|have)|you changed|needs to (?:still|include)|expected .+ (?:but|instead))\b/i.test(feedback))return 'correction';
+  if (/^(?:what (?:is|does)|document the example|quote the message)\b/i.test(prompt)&&! /\b(?:i asked|you forgot|please fix|still broken)\b/i.test(feedback))return 'none';
   if (/\b(?:example (?:phrase|message)|detect the phrase|quote the (?:text|message))\b/i.test(prompt)) return 'none';
   if (/\b(?:previous version (?:worked|was working)|worked (?:before|yesterday)|used to (?:work|open|respond))\b/i.test(prompt))return 'regression';
   if (/\b(?:this is still broken|nothing happens when i (?:click|tap)|why did you (?:remove|delete|change) that|this (?:isn't|is not) what i meant|still not working|you removed (?:the|required))\b/i.test(prompt))return 'correction';
@@ -29,8 +33,9 @@ export function normalise(agent:Exclude<Agent,'manual'>,input:unknown,repo:Repos
   if (!supportedEvents[agent].includes(p.hook_event_name)) throw new Error(`Unsupported ${agent} event ${p.hook_event_name}`);
   const cwd=realpathSync(p.cwd);
   if (!inside(repo.root,cwd)) throw new Error('Hook cwd is outside enrolled worktree');
+  assertSourceScope(repo,cwd);
   const prompt=p.prompt??'';
-  let signal:Observation['signal']='none'; let excerpt='';let capturedCommand:string|undefined,exitCode:number|null|undefined; let type=eventMap[p.hook_event_name]!;
+  let signal:Observation['signal']='none'; let excerpt='';let capturedCommand:string|undefined,exitCode:number|null|undefined; let executionStatus:Observation['executionStatus']='unknown',executionProvenance:Observation['executionProvenance']='none'; let type=eventMap[p.hook_event_name]!;
   if (type==='prompt') {signal=correctionSignal(prompt);if(signal!=='none') excerpt=redact(prompt,2048);}
   if (type==='tool-result'||type==='tool-failure') {
     const toolInput=typeof p.tool_input==='object'&&p.tool_input!==null ? p.tool_input as Record<string,unknown>:{};
@@ -40,13 +45,17 @@ export function normalise(agent:Exclude<Agent,'manual'>,input:unknown,repo:Repos
     const body=p.error??response;
     const result=typeof p.tool_response==='object'&&p.tool_response!==null?p.tool_response as Record<string,unknown>:{};
     const code=result.exit_code??result.exitCode;
-    const matched=/\b(?:exit(?:ed with)? code|process exited with code)[: ]+(\d+)\b/i.exec(body);
-    exitCode=typeof code==='number'?code:matched?Number(matched[1]):undefined;
-    if(exitCode===undefined&&typeof result.stderr==='string'&&typeof result.stdout==='string'&&result.interrupted===false&&!p.error)exitCode=0;
-    if(p.is_interrupt||result.interrupted===true||result.is_error===true)exitCode=null;
+    // The response body is evidence, never a completion-status envelope.
+    const interrupted=p.is_interrupt||result.interrupted===true;
+    const codes=[result.exit_code,result.exitCode].filter(c=>c!==undefined);
+    const contradictory=codes.some(c=>typeof c!=='number'||!Number.isInteger(c))||codes.length>1&&codes[0]!==codes[1];
+    const knownCode=typeof code==='number'&&Number.isInteger(code);
+    const failed=type==='tool-failure'||!!p.error||result.is_error===true||codes.some(c=>typeof c==='number'&&c!==0);
+    executionStatus=interrupted?'interrupted':contradictory?'ambiguous':failed?'host-failure':knownCode&&code===0?'host-success':'unknown';
+    executionProvenance=knownCode||failed||interrupted?'structured-host-report':typeof p.tool_response==='string'?'untrusted-body':'none';
+    exitCode=interrupted||contradictory?null:failed?(knownCode&&code!==0?code:null):knownCode?code:undefined;
     if(/^(?:npm (?:test|run (?:test|verify|check)(?::[\w-]+)?)|node --test(?: [\w./*-]+)?)$/.test(command))capturedCommand=redact(command,1000);
-    const failed=!p.is_interrupt&&(type==='tool-failure'||(typeof code==='number'&&code!==0)||/\b(?:exit(?:ed with)? code|process exited with code)[: ]+[1-9]\d*\b/i.test(body));
-    if (failed) type='tool-failure';
+    if(failed)type='tool-failure';
     // ALL's own commands never feed its analysis loop. Do not save arbitrary shell output.
     if (failed && /\b(test|vitest|jest|pytest|tsc|lint|build|check|verify)\b/i.test(command) && !/\bbstack(?:\s+all|-all)\b|dist\/(?:cli|hook|standalone)\.js/.test(command)) {
       signal='verification-failure'; excerpt=redact(`${command.slice(0,500)}\n${body.slice(0,16000)}`,2048);
@@ -56,5 +65,5 @@ export function normalise(agent:Exclude<Agent,'manual'>,input:unknown,repo:Repos
   const fingerprint=hash(JSON.stringify([agent,repo.id,repo.worktree,p.session_id,p.turn_id??null,p.hook_event_name,p.tool_use_id??null,hash(redact(prompt||excerpt)),p.hook_event_name==='Stop'?p.stop_hook_active??false:null]));
   return Observation.parse({schemaVersion:1,adapterVersion:'2',id:`obs_${fingerprint.slice(0,32)}`,agent,agentVersion:p.agent_version??null,
     repoId:repo.id,worktree:repo.worktree,cwd,branch:repo.branch,session:p.session_id,turn:p.turn_id??null,timestamp,type,hostEvent:p.hook_event_name,
-    fingerprint,excerpt,signal,source,...(capturedCommand?{command:capturedCommand}:{}),...(exitCode===undefined?{}:{exitCode}),sensitivity:'redacted-local',stopActive:p.stop_hook_active??false,tool:p.tool_name??null});
+    fingerprint,excerpt,signal,source,executionStatus,executionProvenance,...(capturedCommand?{command:capturedCommand}:{}),...(exitCode===undefined?{}:{exitCode}),sensitivity:'redacted-local',stopActive:p.stop_hook_active??false,tool:p.tool_name??null});
 }

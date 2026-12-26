@@ -1,0 +1,29 @@
+{
+  "name": "bstack-all-companion",
+  "displayName": "bstack ALL Learning Companion",
+  "description": "Review local engineering lessons and copy suggested tasks; no automatic application.",
+  "version": "0.3.0",
+  "publisher": "bstack-local",
+  "license": "MIT",
+  "engines": {"vscode": "^1.99.0"},
+  "categories": ["Other"],
+  "main": "./extension.cjs",
+  "activationEvents": ["onStartupFinished"],
+  "capabilities": {"untrustedWorkspaces": {"supported": false}, "virtualWorkspaces": false},
+  "contributes": {
+    "commands": [
+      {"command": "bstackAll.review", "title": "ALL: Review Learning"},
+      {"command": "bstackAll.status", "title": "ALL: Workspace and Hook Health"},
+      {"command": "bstackAll.pause", "title": "ALL: Pause Learning"},
+      {"command": "bstackAll.resume", "title": "ALL: Resume Learning"}
+    ],
+    "configuration": {
+      "title": "bstack ALL",
+      "properties": {
+        "bstackAll.nodePath": {"type": "string", "default": "/usr/local/bin/node", "scope": "machine", "description": "Absolute path to Node.js 24.13+ (set in User Settings)."},
+        "bstackAll.dataDirectory": {"type": "string", "default": "", "scope": "machine", "description": "Optional existing absolute private ALL state directory outside the workspace (User Settings)."},
+        "bstackAll.notifications": {"type": "boolean", "default": true, "scope": "window", "description": "Show batched learning suggestions at editor focus/save boundaries."}
+      }
+    }
+  }
+}

@@ -1,3 +1,15 @@
+# 0.3.0 — Learning companion (local, unpublished)
+
+- Adds provisional evidence-backed recommendations, a primary review queue and explicit ordinary-agent task handoffs without execution authority.
+- Adds reviewed external engineering outcomes, exact receipt bindings, distinct fixture/historical evidence levels, recovery controls and scoped lesson retrieval.
+- Adds deterministic bounded prompt-hook notices and a thin native VS Code interface/local VSIX with no automatic application or private extension APIs.
+- Preserves unconditional application denial, restricted history, earlier receipts and all adverse corrective evidence. Migrates private state additively to schema 6.
+- Adds sanitised audit dogfood, scripted daily workflows and independent falsification reports; preserves initial 0.3 findings and failed host setup attempts. Native trusted official-extension acceptance remains pending.
+
+# 0.2.1-rc.1 — correctness recovery candidate (unpublished)
+
+Policy-4 historical detection evidence, unconditional ALL application denial after independent future-condition preservation bypass, implicit/scoped context accounting; attributable Node safeguard checks, refusal of automatic existing-file edits, invalidatable enforcement inputs and legacy revalidation; structured execution status; durable fallback capture and candidate-owned scheduling; operator semantic-review gate; restricted historical staging; aggregate context budgets; resumable review and stale refresh; installed locked Node environment copies. See docs/corrective-021/RELEASE.md for evidence and unresolved restrictions. No production-readiness claim.
+
 # Changelog
 
 ## 0.2.0-rc.1 — 2026-11-16

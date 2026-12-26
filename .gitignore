@@ -13,3 +13,9 @@ dist/
 .codex/
 .agents/
 coverage/
+
+# Synthetic historical schema fixtures, never user state.
+!fixtures/corrective-021/schema-*.sqlite
+
+# Local unpublished extension artifact.
+*.vsix

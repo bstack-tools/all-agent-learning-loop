@@ -1,53 +1,22 @@
-# Building and testing
-
-ALL uses Node.js 24.13 or later, npm and Git. macOS arm64 is the tested primary environment. A strict TypeScript build emits the CLI and hook entrypoints into `dist/`.
-
-## Build from a checkout
+# Build, test and package 0.3.0
 
 ```sh
-git clone https://github.com/bstack-tools/all-agent-learning-loop.git
-cd all-agent-learning-loop
 npm ci --ignore-scripts
 npm run build
-node dist/standalone.js --help
-```
-
-Dependencies are locked. There is one npm runtime dependency, Zod; SQLite is built into Node. The project does not require a separate database, model server or paid API key.
-
-## Software verification
-
-```sh
 npm run verify
+BSTACK_ALL_REPORT_DIR=reports/learning-030 node --disable-warning=ExperimentalWarning scripts/corrective-evaluate.mjs
+npm pack --ignore-scripts
+npm run package:extension
+node scripts/package-smoke.mjs reports/learning-030/package-smoke.json
+node scripts/upgrade-smoke.mjs reports/learning-030/upgrade-smoke.json
 ```
 
-This builds the package, runs the software tests, replays fourteen deterministic scenarios, evaluates the labelled correction dataset and checks the npm package contents. Fixtures simulate approval only inside disposable tests. They do not authorise any real proposal or prove that a live host dispatched an event.
+Use Node 24.13+ and Git. Tests/evaluations use disposable projects/private state. Package smoke tests install into temporary prefixes and invoke replay-shaped hooks; they do not establish trusted host/extension dispatch. For an offline registry environment, set `BSTACK_ALL_SMOKE_ZOD_TGZ` to a reviewed local tarball of pinned Zod 4.1.12. Receipts distinguish that provisioning from registry availability. No dependency lifecycle scripts are needed.
 
-The [CI workflow](https://github.com/bstack-tools/all-agent-learning-loop/blob/main/.github/workflows/ci.yml) runs this command on macOS with Node 24.13.0. Credentialed host experiments are excluded.
+`npm run verify` compiles strict TypeScript, runs existing/new tests, fourteen advanced representative scenarios, detector development evaluation, six ordinary companion workflows and npm package checks. New report destinations are `reports/learning-030/`; old corrective reports remain unchanged. `scripts/corrective-evaluate.mjs` keeps its historical default for reproducibility; use the explicit report override above for new runs.
 
-## Build an installable package
+`package:extension` builds a standard local VSIX ZIP containing the thin native interface, current core, skills and pinned Zod. It uses Python's standard ZIP library rather than fetching a packager. No publication or account access occurs. `unzip -t` verifies archive structure; isolated core-protocol and API-mock tests do not certify actual VS Code UI. The failed isolated VS Code CLI installation attempts and exact manual procedure remain in the release evidence.
 
-```sh
-npm pack
-npm install --global ./bstack-all-0.2.0-rc.1.tgz
-bstack-all --version
-```
+Original positive-defect audit fixtures remain under `reports/corrective-021/original`; their passing is not safety evidence. Existing historical application-dependent test bodies stay explicitly skipped with the prior ledger. New application-denial tests remain active. Archived schema-2/4 producer fixtures and reconstructed schema-1/3 paths retain byte-preservation assertions; schema-5-to-6 is additionally covered.
 
-The package contains `dist/`, skills, documentation and licence notices. Tests, fixtures, raw reports and private databases are excluded. Built files and tarballs are ignored by Git.
-
-`node scripts/package-smoke.mjs` packs and installs into a temporary prefix, then checks the installed binary and owned configuration removal. It may need npm registry access or cached dependencies. It does not establish native host trust.
-
-`node scripts/upgrade-smoke.mjs` additionally requires the retained 0.1.0 tarball in the checkout; that historical local artifact is not committed. Its recorded result is retained under `reports/`.
-
-## Host and OS experiments
-
-Live host scripts use existing account credentials/allowance and are deliberately outside `npm run verify` and CI. They create disposable projects, but still execute a real agent. Read each script before running it and obtain explicit user verification and application decisions when required. Never script trust UI responses or infer approval.
-
-The retained live scripts reference the original disposable trial under `/private/tmp/bstack-all-020-live`. They are evidence harnesses, not general setup commands or a portable automated host acceptance test. Do not rerun them against the preserved fixture.
-
-The optional Seatbelt probes require macOS and OS permission to apply the experimental policy. Browser experiments require a local Chrome installation. See [evaluation](evaluation.md), [host evidence](integrations.md) and [security boundaries](privacy-security.md) for what each experiment establishes.
-
-## Repository evidence
-
-`reports/` contains recorded synthetic evaluations and controlled disposable-trial results, including unsuccessful attempts. It is development evidence, not runtime state. Reports can contain fixture paths and opaque IDs. Never add live private project history, authentication material or account configuration to it.
-
-The [release report](release-report.md) separates software tests, replays, actual host evidence and unmeasured outcomes. Rebuilding an artifact changes its checksum; use the receipt for the specific artifact being distributed.
+See [migration](learning-030/MIGRATION.md), [host gate](learning-030/HOST-VALIDATION.md) and [release report](learning-030/RELEASE.md). Do not run a benchmark that writes to an old report location when preparing new evidence. Do not commit, push or publish without separate authorisation.

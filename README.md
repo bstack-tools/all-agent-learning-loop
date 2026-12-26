@@ -1,194 +1,69 @@
-<div align="center">
+# bstack ALL 0.3.0 — Learning Companion
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/hero-dark.svg">
-  <img src="docs/media/readme/hero-light.svg" width="100%" alt="bstack ALL — Turn corrections into checks. Agent Learning Loop for coding agents.">
-</picture>
+ALL remembers engineering corrections, preserves evidence and offers concise recommendations inside your existing coding-agent workflow. Keep using Claude Code or Codex normally. Review useful suggestions, authorise any engineering work through your agent's ordinary permissions, and record the evidence afterwards.
 
-**ALL turns significant coding-agent corrections into verified project safeguards.**<br>
-Keep coding in your existing agent. Review the lesson, verify the proposed check, and decide what becomes part of your project.
+**Local engineering candidate, unpublished. ALL application remains disabled for every proposal, approval and legacy resume path. A recommendation grants no execution authority.** Historical experiments cannot establish arbitrary future safeguard preservation, current enforcement or prevention. Native official-extension dispatch still requires the [manual host validation](docs/learning-030/HOST-VALIDATION.md); core/replay tests are not proof of extension compatibility.
 
-[**Download prerelease**](https://github.com/bstack-tools/all-agent-learning-loop/releases/tag/v0.2.0-rc.1) &nbsp;·&nbsp; [**Get started**](#get-started) &nbsp;·&nbsp; [**See a real example**](#a-boundary-bug-becomes-a-regression-test)
+## Install locally
 
-[![Node.js 24.13+](https://img.shields.io/badge/Node.js-24.13%2B-397548?style=flat)](package.json)
-[![MIT license](https://img.shields.io/badge/license-MIT-397548?style=flat)](LICENSE)
-[![Release candidate](https://img.shields.io/badge/status-release_candidate-b66d26?style=flat)](docs/release-report.md)
-
-<sub>Local capture · Your existing coding-agent session · Explicit approval</sub>
-
-</div>
-
-<br>
-
-## A correction should leave something useful behind
-
-You fix an edge case, explain a requirement again, or restore behaviour that worked yesterday. The current session moves on. A later session can still make the same mistake.
-
-ALL — **Agent Learning Loop** — connects that correction to the original requirement, the failure, and a proposed safeguard. A regression test is one possible result. Small validation and verification changes are also supported when they can be reviewed and checked safely.
-
-The goal is a useful improvement in your repository, with evidence that it catches the original failure. You decide whether it belongs there.
-
-> **Current status: 0.2.0-rc.1 prerelease.** A complete controlled lifecycle has run through the actual Claude Code CLI, including a later recurrence caught by the applied test. Trusted Codex hook dispatch and both official VS Code integrations remain **unverified and blocked on host/UI trust checks**. macOS is the tested platform. [Compatibility](docs/integrations.md) · [Release evidence](docs/release-report.md)
-
-## Code. Correct. Review. Keep.
-
-```mermaid
-flowchart LR
-    A[Code and correct normally] --> B[ALL captures a candidate]
-    B --> C[Your agent examines evidence]
-    C --> D[Review a proposed safeguard]
-    D --> E[Authorise broken/fixed verification]
-    E --> F[Approve exact contents and apply]
-    F --> G[Run through normal project checks]
-```
-
-**1 · Code normally.** Initialise ALL once in a repository and use your coding agent as usual. Selected corrections and verification failures can become local candidates.
-
-**2 · Examine the evidence.** At a supported boundary, ALL asks your existing agent to inspect a bounded batch. A candidate can be dismissed, investigated, or confirmed against an established requirement. Capturing a correction does not automatically create a rule.
-
-**3 · Review and verify.** Run `bstack-all review`. Inspect the evidence, exact changes, commands and execution risks. Authorise verification against the actual broken and corrected states.
-
-**4 · Keep the safeguard.** After successful verification, separately approve the exact contents for application. ALL checks whether the safeguard is integrated into the project's normal verification and can record later native check observations.
-
-No separate API key is required. Agent-assisted analysis uses your existing coding-agent session and can consume its usage allowance.
-
-## A boundary bug becomes a regression test
-
-A shipping quote must charge 500 cents below 10000 cents and give free shipping at exactly 10000 cents or above. A comparison changes from `>=` to `>`, and the exact threshold breaks.
-
-The ordinary correction is specific:
-
-> The previous version worked. I explicitly required free shipping at exactly 10000 cents; the quote now charges shipping at that boundary.
-
-In the live Claude trial, ALL captured that correction, requested analysis, and the agent generated a test covering both sides of the boundary:
-
-```js
-assert.equal(quote(9999).shippingCents, 500);
-assert.equal(quote(10000).shippingCents, 0, 'FREE_SHIPPING_AT_EXACT_THRESHOLD');
-assert.equal(quote(10000).totalCents, 10000, 'FREE_SHIPPING_AT_EXACT_THRESHOLD');
-assert.equal(quote(10001).shippingCents, 0);
-```
-
-After the user's separate verification and application decisions, the generated test:
-
-- Failed on the actual broken commit and passed on the corrected commit.
-- Ran through the existing `npm run test` command without configuration or dependency changes.
-- Passed in a fresh Claude session, producing a native observation receipt.
-- Detected a deliberately reintroduced regression in a later session. The product source was then restored.
-
-This was one controlled live trial. It demonstrates detection of that recurrence; long-term failure reduction and productivity gains have not been measured. [Full trial and limitations](docs/release-report.md#actual-live-development-and-exact-consent-boundary)
-
-## Install
-
-Requires **Node.js 24.13 or later**, npm and Git. The package is distributed through GitHub Releases and is not yet published to the npm registry.
-
-### Download the prerelease
-
-Download `bstack-all-0.2.0-rc.1.tgz` and `SHA256SUMS` from the [release page](https://github.com/bstack-tools/all-agent-learning-loop/releases/tag/v0.2.0-rc.1), or run:
+Use Node.js 24.13+ (Node 24.13 is tested). From this source directory:
 
 ```sh
-curl -fLO https://github.com/bstack-tools/all-agent-learning-loop/releases/download/v0.2.0-rc.1/bstack-all-0.2.0-rc.1.tgz
-curl -fLO https://github.com/bstack-tools/all-agent-learning-loop/releases/download/v0.2.0-rc.1/SHA256SUMS
-shasum -a 256 -c SHA256SUMS
-npm install --global ./bstack-all-0.2.0-rc.1.tgz
-bstack-all --version
-```
-
-### Build from source
-
-```sh
-git clone https://github.com/bstack-tools/all-agent-learning-loop.git
-cd all-agent-learning-loop
-git checkout v0.2.0-rc.1
 npm ci --ignore-scripts
 npm run build
-npm pack
-npm install --global ./bstack-all-0.2.0-rc.1.tgz
-bstack-all --version
+npm run verify
+npm pack --ignore-scripts
+npm install --global --ignore-scripts ./bstack-all-0.3.0.tgz
 ```
 
-The executable is **`bstack-all`**. ALL is an independent bstack product. An optional ownership-safe dispatcher enables `bstack all`; it is not required. [Namespace setup and migration](docs/migration-0.2.md)
+The package pins Zod 4.1.12. A registry/cache connection is required if it is unavailable locally. Installation never needs dependency lifecycle scripts. No global installation was performed for this release; package smoke tests use isolated temporary prefixes.
 
-## Get started
-
-### 1. Enable a project
+In the project you want ALL to remember:
 
 ```sh
-cd /path/to/your/project
-bstack-all init --agents claude-code --dry-run
-bstack-all init --agents claude-code
+bstack-all init --agents claude-code,codex
 bstack-all doctor
-```
-
-Init merges project hook definitions and installs two focused skills while preserving unrelated configuration. It does not edit `AGENTS.md` or `CLAUDE.md`. Restart your coding-agent session and review the host's normal trust prompts.
-
-`--agents codex` installs the Codex adapter; its trusted live dispatch remains unverified. `--agents manual` supports an explicit manual workflow. [Host setup and verification steps](docs/integrations.md)
-
-### 2. Continue your work
-
-Use ordinary coding and correction prompts. ALL's capture is local and bounded; supported host boundaries request semantic analysis through the current agent. Unsupported boundaries leave work pending. You can inspect it with:
-
-```sh
-bstack-all status
 bstack-all review --json
 ```
 
-### 3. Review what should last
+`init` explicitly edits only owned workspace hook/skill files and enrols private state outside the repository. Inspect its `--dry-run` first if desired. Use `--agents manual` when native integration is unavailable. Trust hooks using each host's supported controls, then restart the agent session. Configuration alone does not establish hook health or host trust. No hook trust is changed by ALL.
+
+For the native interface, install `bstack-all-companion-0.3.0.vsix` through VS Code's **Extensions: Install from VSIX**. Set `bstackAll.nodePath` in **User Settings** to the absolute output of `which node`. Set `bstackAll.dataDirectory` only if you use a custom private core state location. The extension bundles the same core and pinned Zod, requires a trusted local workspace and never installs hooks, executes engineering tasks, accesses another extension's private state or applies safeguards. [Extension instructions](docs/learning-030/VS-CODE.md) are also included inside the VSIX.
+
+Before upgrading existing state, read the [schema-6 migration guide](docs/learning-030/MIGRATION.md). Stop cooperative writers and take a consistent backup if rollback matters. Re-init owned skills/hooks explicitly to update instructions. Existing historical receipts and restricted data remain intact; older binaries refuse the newer schema.
+
+## Daily learning
+
+At appropriate task boundaries, existing native hooks offer bounded candidate analysis to your coding agent. It may record a **provisional recommendation** with supporting evidence, expected behaviour, scope, hypotheses, prevention mechanism, rationale, uncertainty, maintenance burden and next action. You need not confirm each uncertain candidate. Failed/ignored analysis remains visible and recoverable.
+
+Use **ALL: Review Learning** in VS Code or `bstack-all review --json` as the primary queue. It includes candidates, investigations, actionable recommendations, completed learning, history, pending consequential decisions and unsupported operations. Results are paged; `--offset N` reads the next page. Low-level diagnostics and historical verification remain available.
+
+A useful recommendation can be copied/opened as plain task text. Paste it into the official agent session and explicitly authorise the engineering task there. ALL does not dispatch it. The agent implements and tests it through normal repository permissions and review. Acceptance in ALL records an operator assertion; it neither executes work nor confirms semantic truth.
+
+The agent can attach relevant reviewed files/logs and record an engineering outcome. Supplied evidence remains labelled supplied until exact operator review. Completed learning requires retained reviewed evidence. Documentation/workflow lessons, missing commits, unsupported dependencies and projects without tests do not need an advanced intervention proposal. Existing adequate protection can resolve as **no new intervention needed**.
+
+The native interface uses VS Code information messages at startup/focus/save boundaries. The core also offers notifications through supported prompt-hook additional context. Text is rendered deterministically without model calls. Related suggestions are batched; unchanged/zero-findings messages are suppressed. Pause, deferral and agent context/analysis budgets remain enforced. Notifications cannot guarantee host delivery or compliance.
 
 ```sh
-bstack-all review
-```
-
-In an interactive terminal, you make **two separate decisions**:
-
-| Decision | What it authorises |
-| --- | --- |
-| Type `verify` | Execute the displayed immutable plan against broken and corrected snapshots. |
-| After successful results, type `approve` | Approve the exact verified contents and apply them. |
-
-Empty answers deny. Piped input cannot grant interactive consent. There is no `--yes` bypass. Low-level commands remain available for agent-mediated review and diagnostics with the same explicit user authorisation. [Detailed workflow](docs/workflow.md)
-
-## See what is actually enforced
-
-A file on disk does not establish that a test runs. ALL distinguishes:
-
-**Proposed → Verified → Applied → Integrated → Observed in a later check**
-
-Normal-check integration requires a matching declaration and evidence that the normal command detects the broken state and passes the correction. The current integration adapter supports declared npm test/check/verify scripts and supported Node test discovery. Other runners need adapter work. Unrecognised compound shell commands may not produce observation receipts.
-
-```sh
-bstack-all integration --file path/to/regression.test.mjs --json
-bstack-all metrics
-bstack-all audit
-```
-
-## Your project, your controls
-
-- **Local capture.** No telemetry or model call occurs in deterministic capture. Private state lives outside Git under `${XDG_DATA_HOME:-$HOME/.local/share}/bstack-all` by default.
-- **Existing agent account.** Semantic work follows your host agent's provider and permission model. It is not necessarily local-model execution.
-- **Reviewed execution.** Default verification runs repository code with your OS permissions. Temporary Git snapshots isolate files; they are not a security sandbox.
-- **Controlled changes.** Existing-file edits require exact original hashes and reviewed diffs. Conflicting work is refused. Broad automatic refactoring and dependency changes are excluded.
-
-The optional experimental macOS Seatbelt provider restricts tested network and outside-write operations; **outside reads remain allowed**. See [privacy and execution boundaries](docs/privacy-security.md) before authorising verification.
-
-```sh
+bstack-all learn --text 'You forgot the required interaction'
+bstack-all learn --json
+bstack-all schema --kind recommendation --json
+bstack-all recommend --input recommendation.json --json
+bstack-all recommendation REC_ID task --offset 0 --json
 bstack-all pause
 bstack-all resume
-bstack-all privacy
-bstack-all uninstall
 ```
 
-Uninstall removes owned integration, preserves user changes, and retains approved project safeguards and local history. Data deletion is a separate explicit operation.
+Exact operator review/resolution commands require current digests and reasons. The [workflow guide](docs/workflow.md) shows the full sequence and evidence levels. Only existing evidence/provenance-gated semantic confirmation can promote an incident into confirmed knowledge. Reviewed recommendations and completed external engineering are separate statuses.
 
-## Open source
+## Evidence and limits
 
-ALL is [MIT licensed](LICENSE), written in strict TypeScript, and uses Node's built-in SQLite. Zod is its sole npm runtime dependency. It has no daemon or separate database service.
+Evidence levels distinguish provisional model suggestions, supplied engineering evidence, operator-reviewed external evidence, independently executed representative fixtures and independently executed historical experiments. A supplied test log is not a reproduced experiment. A fixture is not the original failure history. Historical verification stays optional and requires explicit authorisation of exact snapshot commands. ALL never automatically installs dependencies or authorises repository work.
 
-```sh
-npm ci --ignore-scripts
-npm run verify
-```
+The corrective cycle's original audit, two failed candidates, adverse reproductions and restricted third-candidate verdict remain under `reports/corrective-021/` and [corrective documentation](docs/corrective-021/RELEASE.md). The [0.3.0 release report](docs/learning-030/RELEASE.md), [dogfood report](docs/learning-030/DOGFOOD.md), [workflow evaluation](docs/learning-030/EVALUATION.md) and independent reports distinguish software evidence from native UI/host results. First-candidate 0.3 findings are retained too.
 
-[Build and test](docs/building.md) · [Contribute](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Security policy](SECURITY.md) · [Report a bug](https://github.com/bstack-tools/all-agent-learning-loop/issues)
+Capture uses SQLite plus a bounded private immutable-event fallback; this is not a universal zero-loss guarantee. Repository/worktree isolation, evidence provenance, retention, staged historical imports, semantic uncertainty and shared agent output budgets remain in force. Operator assertions do not authenticate human identity against same-user code. The process verifier is not a confidential-data sandbox. See [SECURITY.md](SECURITY.md).
 
-[Architecture](docs/architecture.md) · [Evaluation](docs/evaluation.md) · [Troubleshooting](docs/troubleshooting.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+No production readiness, reduced recurrence, productivity improvement or superiority over existing products is established. Real trusted official-extension workflows, real human effort and longitudinal comparisons remain separate acceptance gates.
+
+Uninstall owned integration with `bstack-all uninstall`; private data and existing safeguards are retained. Use the explicit core privacy deletion workflow to remove repository data. Nothing is committed, pushed or published by installation or this release preparation.

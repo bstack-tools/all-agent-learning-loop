@@ -1,6 +1,8 @@
 import { chmodSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { spoolObservation, drainSpool, deleteSpooledRepository } from './spool.js';
+import { recordHealth } from './health.js';
 import { Engine } from './engine.js';
 import { observeEnforcement } from './integration.js';
 import { Observation } from './domain.js';
@@ -27,41 +29,42 @@ function transaction<T>(db:DatabaseSync,fn:()=>T):T {
   db.exec('BEGIN IMMEDIATE');try{const result=fn();db.exec('COMMIT');return result;}catch(e){db.exec('ROLLBACK');throw e;}
 }
 export function queueObservation(home:string,input:Observation,limit=1000):boolean {
-  const event=Observation.parse(input);let db:DatabaseSync|undefined;
+  const event=Observation.parse(input);if(existsSync(join(home,'deleted',event.repoId)))return false;let db:DatabaseSync|undefined;
   try {
     db=inbox(home);const queue=db;
     return transaction(queue,()=>{
       if(queue.prepare('SELECT id FROM pending WHERE id=?').get(event.id))return true;
       const count=(queue.prepare('SELECT COUNT(*) n FROM pending').get() as {n:number}).n;
       if(count>=limit)return false;
-      queue.prepare('INSERT INTO pending VALUES(?,?,?,?,?)').run(event.id,event.repoId,event.worktree,JSON.stringify(event),event.timestamp);return true;
+      queue.prepare('INSERT INTO pending VALUES(?,?,?,?,?)').run(event.id,event.repoId,event.worktree,JSON.stringify(event),event.timestamp);if(existsSync(join(home,'deleted',event.repoId))){queue.prepare('DELETE FROM pending WHERE id=?').run(event.id);return false;}return true;
     });
-  }catch(e){if(/busy|locked|SQLITE_BUSY|SQLITE_LOCKED/i.test(e instanceof Error?e.message:String(e)))return false;throw e;}
+  }catch(e){if(/busy|locked|SQLITE_BUSY|SQLITE_LOCKED/i.test(e instanceof Error?e.message:String(e)))return spoolObservation(home,event,limit);throw e;}
   finally{db?.close();}
 }
 export function drainQueue(store:Store,repo:Repository,limit=100,budgetMs=Infinity):number {
-  if(!existsSync(join(store.home,'queue.sqlite'))||store.config(repo).paused)return 0;
-  const queue=inbox(store.home);
+  if(store.config(repo).paused)return 0;
+  const started=performance.now();let count=drainSpool(store,repo,limit,budgetMs);
+  if(!existsSync(join(store.home,'queue.sqlite'))||count>=limit)return count;
+  let queue:DatabaseSync|undefined;
   try {
-    return transaction(queue,()=>{
-      const rows=queue.prepare('SELECT id,data FROM pending WHERE repo_id=? AND worktree=? ORDER BY created_at,id LIMIT ?').all(repo.id,repo.worktree,limit) as unknown as Queued[];
-      let count=0;const started=performance.now();
-      for(const row of rows) {
-        if(performance.now()-started>=budgetMs)break;
-        const parsed=Observation.safeParse((()=>{try{return JSON.parse(row.data) as unknown;}catch{return null;}})());
-        if(parsed.success&&parsed.data.repoId===repo.id&&parsed.data.worktree===repo.worktree) {
-          // If a crash follows this commit, queue rollback replays the exact same ID.
-          // Main-store uniqueness makes that retry safe without two-DB transactions.
-          store.tx(()=>store.insertObservation(parsed.data));
-          observeEnforcement(new Engine(store,repo),parsed.data);count++;
-        }
-        queue.prepare('DELETE FROM pending WHERE id=?').run(row.id);
-      }
-      return count;
-    });
-  }finally{queue.close();}
+    queue=inbox(store.home);
+    // Do not hold the inbox writer lock while committing to the primary store.
+    const rows=queue.prepare('SELECT id,data FROM pending WHERE repo_id=? AND worktree=? ORDER BY created_at,id LIMIT ?').all(repo.id,repo.worktree,limit-count) as unknown as Queued[];
+    for(const row of rows) {
+      if(performance.now()-started>=budgetMs)break;
+      const parsed=Observation.safeParse((()=>{try{return JSON.parse(row.data) as unknown;}catch{return null;}})());
+      if(!parsed.success){recordHealth(store.home,'capture-rejected',repo.id);queue.prepare('DELETE FROM pending WHERE id=?').run(row.id);continue;}
+      const obs=parsed.data;
+      if(obs.repoId!==repo.id||obs.worktree!==repo.worktree)throw new Error('Inbox scope mismatch');
+      store.tx(()=>store.insertObservation(obs));observeEnforcement(new Engine(store,repo),obs);
+      queue.prepare('DELETE FROM pending WHERE id=?').run(row.id);count++;
+    }
+  }catch(e){if(!/busy|locked/i.test(String(e)))throw e;}
+  finally{queue?.close();}
+  return count;
 }
 export function deleteQueuedRepository(home:string,repoId:string):number {
-  if(!existsSync(join(home,'queue.sqlite')))return 0;
-  const queue=inbox(home);try{return transaction(queue,()=>Number(queue.prepare('DELETE FROM pending WHERE repo_id=?').run(repoId).changes));}finally{queue.close();}
+  const spooled=deleteSpooledRepository(home,repoId);
+  if(!existsSync(join(home,'queue.sqlite')))return spooled;
+  const queue=inbox(home);try{return spooled+transaction(queue,()=>Number(queue.prepare('DELETE FROM pending WHERE repo_id=?').run(repoId).changes));}finally{queue.close();}
 }

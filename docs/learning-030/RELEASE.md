@@ -1,0 +1,45 @@
+# bstack ALL 0.3.0 — Learning Companion Release
+
+20 November 2026, Asia/Singapore. **Local, unpublished engineering candidate.** The implementation, installable npm archive and native VS Code VSIX are delivered with narrow tested guarantees. Actual trusted official-agent extension acceptance remains pending. No commit, push, publication, live user database migration or host trust change occurred.
+
+The product's primary workflow is now capture → provisional recommendation → separately authorised ordinary-agent engineering → retained reviewed evidence → completed learning/no-change. Advanced historical detection remains optional. ALL application stays disabled for every proposal category, verified/approved record and legacy resume path. No new automatic permission, generic execution command, indirect application route, integrated/observed/prevented receipt or restricted-history release is introduced. Sampled historical checks are never claimed to prove arbitrary future preservation.
+
+## Delivered behaviour
+
+The first-class recommendation model retains incident identity, concise failure, evidence handles, expected behaviour, scope, tentative root causes, prevention mechanism, rationale, uncertainty, maintenance burden and next engineering action. Review and resolution status are separate. A provisional suggestion requires no immediate operator confirmation; consequential semantic confirmation retains the original provenance/evidence/exact-review gate. Recommendation review and acceptance do not confirm incident truth.
+
+One primary paginated CLI/native review queue prioritises actionable suggestions and exposes candidates, investigations, completed learning, history, pending decisions and unsupported operations. Detailed legacy diagnostics and historical execution remain opt-in. Ignored/accepted/deferred work remains recoverable. Expired evidence permits non-promoting dismissal/deferral/reopening while blocking unsupported promotion/completion. Existing adequate protection can resolve with reviewed no-change evidence, without redundant safeguards.
+
+Copy/open produces plain task text. The developer authorises the normal coding agent's task separately through its existing permissions and review workflow. ALL neither dispatches the task nor executes its commands/files. Acceptance records a cooperative operator assertion only. Host compliance and same-user human identity cannot be guaranteed.
+
+Supplied outcomes bind recommendation digest, linked evidence fingerprints and optional exact historical-engine receipt hash. Supplied logs, reviewed external evidence, independently reproduced fixtures and independently reproduced historical experiments remain distinct. Replaced/tampered/missing evidence loses applicable assurance. Outcome records do not duplicate evidence excerpts. No result grants prevention/current-enforcement/future-preservation credit.
+
+The thin native extension consumes the bundled existing core. It provides enrolment/pause status, configured hook integrity and capture diagnostics with origin uncertainty, pending counts, native notifications, paginated recommendation/evidence/history inspection, plain task copy/open, review/dismiss/defer/reopen/resolve and optional historical-evidence inspection. Trusted local workspaces and user/default executable settings are required. There is no generic command, verification/application button, automatic hook installation, agent dispatch or private extension-state access.
+
+Native VS Code information messages and existing prompt-hook additional context provide deterministic notifications at supported boundaries. Related actions batch, unchanged/zero-findings messages suppress, and pause/deferral/shared agent budgets remain effective. Native human inspection is explicit, per-response paged and separate from automatic agent context accounting. No extra model call renders notifications.
+
+## Evidence and independent review
+
+The parent final `npm run verify` records **150 tests: 133 passed, 17 explicit historical application-dependent skips, 0 failures**, plus 14/14 advanced representative scenarios, detector-development evaluation, ordinary workflow evaluation and package manifest checks. The old skipped bodies and ledger remain preserved; they are not passing safety evidence. New tests cover actual worker/UI-mock flows, ordinary learning without Git/tests, approval separation, reviewed outcomes, no-change, scope/history restrictions, budget recovery, retention, tampering, receipt levels/bindings, migration/deletion and mixed advanced/primary review.
+
+Independent review reproduced four new defects despite green tests: altered recommendation data retrieved as reviewed; retention blocking disposition; fixture evidence overstated as historical; and advanced diagnostic payload crowding primary review out of the smallest budget. `CANDIDATE-1-FAIL.md` and `CANDIDATE-2-FAIL.md`, exact probes and snapshots remain retained. All were corrected and independently retested. The final scoped verdict is PASS for tested narrow interfaces and application restriction. Its frozen full run is **149 total:132 passed,17 skipped,0 failed**, plus the separately added L19 regression **1/1 passed**; these are reported as distinct independent runs. All 81 independently rebuilt runtime files match. See `reports/learning-030/independent/FINAL-SCOPED-REVIEW.md`.
+
+The [workflow evaluation](EVALUATION.md) has five suggestions across six scripted daily cases, three completed learning records, two unresolved suggestions and two useful fixture improvements. Twelve scripted operator learning decisions are measured separately from correction messages and normal engineering authorisations; real human clicks/time and hosted-agent tokens remain unmeasured. Actual hook stdout and session-reserved characters are recorded without double-counting batch/session reservations. No hosted model was called by the evaluation.
+
+The [dogfood report](DOGFOOD.md) covers eight explicitly authorised sanitised audit/corrective incidents: five reviewed no-change outcomes, three unresolved risks, zero redundant safeguards. Raw private conversations and restricted imports were not used.
+
+Fresh durability evaluation recovers 24/24 logical events exactly once under normal/dual-writer-lock subprocess tests. Normal p95 73.2 ms; locked p95 317.0 ms under this machine/load. Independent lock probes additionally recover 4/4. This is bounded tested recovery, not universal zero loss. The unchanged synthetic detector hold-out retains 19 TP/1 FP/3 FN/17 TN (95% precision,86.4% recall); it is not real population or semantic relevance accuracy.
+
+## Installation, migration and packaging
+
+Use the local `bstack-all-0.3.0.tgz` and `bstack-all-companion-0.3.0.vsix`. Artifact hashes, package contents and installed smoke/upgrade identities are recorded under `reports/learning-030/`. Packaging is local only. The npm archive excludes reports, fixtures, private databases and installed node_modules. The VSIX intentionally bundles only the same core, skills, documentation and pinned Zod dependency; it bundles no private state or Node executable.
+
+Schema 6 additively preserves earlier receipts, approvals, proposal bytes, observations, configuration and restricted history. Tests include archived schema-2/4 and reconstructed schema-1/3 migration paths, plus schema-5-to-6. Installed smoke tests use temporary prefixes and explicitly provided local Zod 4.1.12 tarball with lifecycle scripts disabled; this does not claim a fresh registry download succeeded. Upgrade tests include actual 0.1 and corrective 0.2.1 local tarballs. Read [migration](MIGRATION.md) before changing live state. Re-init owned skills explicitly, then restart/trust hooks through normal host controls.
+
+## Pending acceptance and limits
+
+Actual native VS Code desktop interaction and trusted Claude Code/Codex official-extension dispatch, semantic handoff and completed learning have not been run here. The installed extension manifests, API documentation, core worker tests and native API mocks do not substitute for that evidence. Isolated VSIX CLI installation failed on host file-watcher limits; a direct-Node fallback failed on internal module-resolution assumptions. Both failed attempts remain retained. The exact [developer-operated procedure and evidence ledger](HOST-VALIDATION.md) is provided.
+
+Blinded recommendation relevance, real human burden, broader ordinary-project portability, hosted-agent reasoning/context costs and longitudinal recurrence/productivity/comparative effects remain unmeasured. Operator assertions are not authenticated human identity; same-user code can rewrite state; the process verifier is not confidential isolation. Historical provider analysis, confirmed root causes, arbitrary executable causal/preservation claims and ALL application remain unsupported. Earlier corrective limitations/adverse evidence stay authoritative.
+
+This release makes advanced verification unnecessary for ordinary useful learning while retaining enforceable boundaries. It is not a production-readiness or universal-preservation claim.

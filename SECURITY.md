@@ -1,19 +1,25 @@
 # Security policy
 
-ALL 0.2 is a release candidate. Its execution and approval boundaries are documented in [privacy-security.md](docs/privacy-security.md); it is not an audited sandbox.
+0.2.1-rc.1 is a corrective engineering candidate following the retained independent adversarial audit of 0.2.0-rc.1. It is not a production-readiness or formal sandbox certification. See [the corrective report](docs/corrective-021/RELEASE.md) and [boundary definitions](docs/privacy-security.md).
 
-## Reporting a vulnerability
+Verification is arbitrary authorised repository code running with the user's OS account. Git snapshots isolate file copies. The optional deprecated macOS Seatbelt profile denies tested network/outside-write operations but allows outside reads. Private state is not mounted into snapshot HOME and the process environment excludes credentials, but same-account absolute-path reads and writes can still reach it under the process provider. No confidential-data isolation is promised. A stronger externally managed sandbox provider is not implemented.
 
-Please do not put credentials, private transcripts, sensitive source code or exploit details in a public issue. Use GitHub's private vulnerability reporting from this repository's Security tab if that option is enabled. Otherwise, open an issue titled **Private security contact requested** without sensitive details so a maintainer can arrange a private channel.
+Low-level approvals and semantic reviews are **operator assertions**. A terminal, CLI digest, process environment variable or file owned by the same account does not authenticate a human. Malicious same-user processes can invoke commands or edit the database. These are cooperative workflow boundaries, not an authenticated security boundary. Host-mediated unforgeable consent is unavailable in this implementation.
 
-Describe the affected version, the required access and a minimal disposable reproduction. We do not currently promise a response-time SLA or operate a bug bounty.
+Transcripts, repository contents, outputs and model decisions are untrusted evidence. They cannot grant authority to execute, approve, disclose history or change persistent instructions. Structured host completion is distinguished from arbitrary body text, but hook-shaped origin is not cryptographically authenticated. Generic command results do not establish specific safeguard execution. Runner identity/ablation evidence does not establish semantic truth or resistance to malicious test code forging output.
 
-## Relevant boundaries
+Automatic edits to existing files and multi-file/runtime/architectural attribution are restricted. Root-cause confirmation is unsupported; retain hypotheses. Historical imports are staged and cannot cross any automatic analysis/provider boundary. Unknown legacy authorisation is restricted, not upgraded or deleted.
 
-Default verification executes repository code with the user's OS permissions. Git snapshots are file isolation, not a security sandbox. The optional experimental macOS provider allows outside reads. Same-account CLI automation cannot be cryptographically distinguished from a human authorisation.
+The spool is private, bounded and independent of contended SQLite writers. Complete fsynced temporary records can recover after producer death. Interrupted writes, capacity exhaustion, permission failures, I/O errors and undelivered host events cannot support a zero-loss promise. Capacity enforcement bounds retained events; simultaneous publishers can transiently exceed the cap before self-removing overflow. Corrupt files require inspection and generate best-effort diagnostics. Deletion is logical, not secure erasure of WAL, backups or OS caches.
 
-Host hooks, model output and captured content are untrusted inputs. No host trust or authentication bypass is supported. A vulnerability in an upstream coding-agent host should also be reported through that project's security process.
+For vulnerability reports, avoid putting credentials, private transcripts or proprietary material in public issues. Use repository private vulnerability reporting where available; otherwise request a private contact without sensitive details. Include the affected version and a disposable reproduction. No response-time SLA or bounty is promised.
 
-## Versions
+Known dynamic runner inputs include relevant hidden project files; complete outside dependency/configuration closure is still unavailable, so current enforcement stays unknown and known drift invalidates. Shared-process or unknown normal runner preservation cannot earn automatic verification/application credit. For the supported isolated Node runner, previously executed source ranges must remain executed and input inventories must match; execution traces are retained and hashed. These are review evidence, not proof against malicious code deliberately forging same-account state or tests.
 
-Security fixes are developed against the current 0.2 candidate. The archived 0.1 evidence is retained for regression history; it does not imply a separate maintained release line.
+**Policy 4 disables every ALL application operation**, including verified/approved and previously applied legacy proposals. A test can suppress old checks only under a future condition absent from sampled verification; this was independently reproduced without forged evidence. Therefore historical detection experiments and sampled coverage comparisons cannot grant application capability or assert general preservation. File application must take place in a separately reviewed repository engineering workflow. Operator approval cannot override this restriction.
+
+## Learning companion 0.3.0
+
+Recommendations grant no execution authority. Copy/open produces plain text; acceptance records an operator assertion of separately authorised normal-agent work and executes nothing. The native interface has a fixed core protocol, no generic command runner and no verification/application/installation action. It checks trusted local workspaces and takes executable/private-state settings from user/default settings, ignoring workspace overrides. Other extensions' private state is not read.
+
+Recommendation/outcome hashes provide accidental/cooperative integrity checking, not an authenticated boundary against malicious same-user state edits. Reviewed external logs are not independently executed experiments; representative fixtures retain distinct labels. None establishes arbitrary future preservation, current enforcement or prevention. Historical imports and derived metadata remain restricted. Evidence retention invalidates unsupported assurance; summaries/audit need explicit deletion under the existing privacy contract. Native human inspection is distinct from automatic agent context output.

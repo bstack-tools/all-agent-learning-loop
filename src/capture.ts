@@ -6,6 +6,7 @@ export { queueObservation, drainQueue } from './queue.js';
 import { Config, Observation, hash, id, now, type Agent } from './domain.js';
 import { normalise } from './adapters.js';
 import { observeEnforcement } from './integration.js';
+import { Learning } from './learning.js';
 import { Engine } from './engine.js';
 import type { Repository } from './repository.js';
 import { Store } from './storage.js';
@@ -13,6 +14,7 @@ import { boundedRead } from './security.js';
 export interface CaptureResult { captured:boolean; queued:boolean; output:unknown|null;skipped?:'paused'|'inbox-full-or-busy' }
 export function capture(home:string,repo:Repository,agent:Exclude<Agent,'manual'>,payload:unknown):CaptureResult {
   const start=performance.now();
+  if(existsSync(join(home,'deleted',repo.id)))return {captured:false,queued:false,output:null,skipped:'paused'};
   const control=join(home,'control',`${repo.worktree}.json`);
   const offline=existsSync(control)?Config.parse(JSON.parse(boundedRead(control,16384))):Config.parse({});
   if(offline.paused)return {captured:false,queued:false,output:null,skipped:'paused'};
@@ -21,8 +23,8 @@ export function capture(home:string,repo:Repository,agent:Exclude<Agent,'manual'
   try {
     store=new Store(home,true);
     const config=store.config(repo);if(config.paused)return {captured:false,queued:false,output:null,skipped:'paused'};
-    store.tx(()=>{store!.insertObservation(obs);});
-    const engine=new Engine(store,repo);observeEnforcement(engine,obs);let output:unknown|null=null;
+    store.tx(()=>{if(!existsSync(join(home,'deleted',repo.id)))store!.insertObservation(obs);});
+    const engine=new Engine(store,repo);if(obs.type==='session-end')engine.releaseSession(obs.session);observeEnforcement(engine,obs);let output:unknown|null=null;
     if(['session-start','prompt','turn-end'].includes(obs.type)) {
       drainQueue(store,repo,25,20);engine.process(100);
       const active=payload as Record<string,unknown>;
@@ -33,10 +35,11 @@ export function capture(home:string,repo:Repository,agent:Exclude<Agent,'manual'
         output=obs.type==='turn-end'?{decision:'block',reason:batch.context}:{hookSpecificOutput:{hookEventName:obs.hostEvent,additionalContext:batch.context}};
       } else if(obs.type==='prompt') {
         const query=typeof active.prompt==='string'?active.prompt:'';
-        const context=engine.deliver(query,obs.session,Math.min(config.contextChars,2000));
+        const context=new Learning(engine).deliver(obs.session)||new Learning(engine).deliverKnowledge(query,obs.session,Math.min(config.contextChars,2000))||engine.deliver(query,obs.session,Math.min(config.contextChars,2000));
         if(context)output={hookSpecificOutput:{hookEventName:obs.hostEvent,additionalContext:context}};
       }
     }
+    if(output&&JSON.stringify(output).length>config.contextChars)output=null;
     store.run('INSERT INTO metrics VALUES(?,?,?,?,?)',id('metric'),repo.id,'hook-ms',performance.now()-start,now());
     // Bound instrumentation growth; retention is explicit and also performed during audit.
     store.run("DELETE FROM metrics WHERE repo_id=? AND name='hook-ms' AND id NOT IN (SELECT id FROM metrics WHERE repo_id=? AND name='hook-ms' ORDER BY created_at DESC LIMIT 1000)",repo.id,repo.id);
