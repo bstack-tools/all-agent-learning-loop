@@ -20,13 +20,15 @@ import { apply, approve, refresh, verificationPlan, verify } from './verificatio
 import { deleteRepositoryData } from './privacy.js';
 import { importHistory } from './importer.js';
 import { z } from 'zod';
+import { render, safe, shortHelp, waiting } from './human.js';
+import { reviewSentence, terminalReview } from './suggestions.js';
 const help=`bstack ALL — local learning companion (0.3.0)
-Usage: bstack all <command> [options]
+Usage: bstack-all <command> [options]
 
   init [--agents claude-code,codex|manual] [--dry-run]
   doctor [--probe]                 Inspect versions, registration, payloads, DB
   status                          Repository status and pending counts
-  review [--interactive]          Primary learning queue; --advanced --interactive for historical verification
+  review                          Primary learning queue; --advanced --interactive for historical verification
   learn [--batch ID]               Read bounded candidates for this agent
   confirm-analysis ID --digest SHA Operator semantic review of an exact recommendation\n  learn --input decision.json     Validate an evidence-backed semantic decision
   recommend --input FILE          Record a provisional, evidence-backed suggestion
@@ -68,7 +70,12 @@ const parsed=parseArgs({allowPositionals:true,strict:true,options:{
 }});
 let responseWriter:((value:unknown)=>void)|undefined;let errorWriter:((value:unknown)=>void)|undefined;
 const options=parsed.values;const [namespace,command,arg,action]=parsed.positionals;
+// A person at a terminal gets words. Everything else, agents included, gets JSON
+// within the context budget. An agent's shell is a pipe, not a terminal.
+const person=Boolean(process.stdout.isTTY)&&!options.json&&!options['diagnostic-export'];
+let personReview:(()=>Record<string,unknown>)|undefined;
 function output(value:unknown):void {
+  if(person){process.stdout.write(render({command,value,...(personReview?{review:personReview()}:{})}).replace(/\n*$/,'\n'));return;}
   if(responseWriter){responseWriter(value);return;}
   if(typeof value==='string'&&!options.json)process.stdout.write(value+'\n');
   else process.stdout.write(JSON.stringify(value,null,2)+'\n');
@@ -77,19 +84,26 @@ function requireOption(name:keyof typeof options):string {const value=options[na
 function jsonInput():unknown {return JSON.parse(boundedRead(resolve(requireOption('input')),262144));}
 function need(value:string|undefined,what:string):string {if(!value)throw new Error(`${what} is required`);return value;}
 async function main():Promise<void> {
-  if(!options.help&&!options.version&&namespace&&namespace!=='help'&&namespace!=='all')throw new Error('Expected bstack all <command>');
+  if(!options.help&&!options.version&&namespace&&namespace!=='help'&&namespace!=='all')throw new Error('Expected bstack-all <command>');
   const repo=repository(resolve(options.repo??process.cwd()));const home=dataDirectory(options.data);
-  if(inside(repo.root,home)&&(options.help||options.version||!namespace||namespace==='help'||namespace==='all'&&!command)){process.stdout.write(boundedJSON(options.version?'bstack ALL 0.3.0':help,1500));return;}
+  if(inside(repo.root,home)&&(options.help||options.version||!namespace||namespace==='help'||namespace==='all'&&!command)){const text=options.version?'bstack ALL 0.3.0':shortHelp;process.stdout.write(options.json?boundedJSON(text,1500):`${text.trimEnd()}\n`);return;}
   if(inside(repo.root,home))throw new Error('Private data directory must be outside the repository');
   const store=new Store(home);const engine=new Engine(store,repo);
   try {
     const safeScopes=():string[]=>{try{return contextScopes(store,repo,options.batch,options.session);}catch{return contextScopes(store,repo,undefined,options.session);}};
     if(!options['diagnostic-export']){
-      const render=(value:unknown):string=>store.one('SELECT id FROM repositories WHERE id=?',repo.id)?contextResponse(store,repo,value,safeScopes()):boundedJSON(value,6000);
-      responseWriter=value=>process.stdout.write(render(value));errorWriter=value=>process.stderr.write(render(value));
+      const bounded=(value:unknown):string=>store.one('SELECT id FROM repositories WHERE id=?',repo.id)?contextResponse(store,repo,value,safeScopes()):boundedJSON(value,6000);
+      responseWriter=value=>{
+        const response=bounded(value);
+        // Help and version are sentences. Piped without --json they stay sentences,
+        // but still count against the same budget.
+        if(typeof value==='string'&&!options.json&&response.startsWith('"'))process.stdout.write(`${(JSON.parse(response) as string).trimEnd()}\n`);
+        else process.stdout.write(response);
+      };
+      errorWriter=value=>process.stderr.write(person?`ALL: ${safe((value as {error:string}).error)}\n`:bounded(value));
     }
     if(options.version){output('bstack ALL 0.3.0');return;}
-    if(options.help||!namespace||namespace==='help'||(namespace==='all'&&!command)){output(help);return;}
+    if(options.help||!namespace||namespace==='help'||(namespace==='all'&&!command)||command==='help'){output(arg==='advanced'?help:shortHelp);return;}
     if(command==='namespace'){output(namespaceCommand(arg??'inspect',resolve(requireOption('bin-dir'))));return;}
     if(command==='init') {
       const hosts=detectHosts();const selected=options.agents?options.agents.split(','):hosts.filter(h=>h.compatible).map(h=>h.agent);
@@ -106,7 +120,7 @@ async function main():Promise<void> {
       }
       const payloads=store.all<{agent:string;count:number;lastSeen:string}>("SELECT json_extract(data,'$.agent') agent,COUNT(*) count,MAX(created_at) lastSeen FROM observations WHERE repo_id=? AND worktree=? AND json_extract(data,'$.source') LIKE 'hook:%' GROUP BY agent",repo.id,repo.worktree);
       output({repository:repo,enrolled,database:'open; schema 6',captureHealth:healthReport(home),hosts,installation:installationHealth(store,repo),config,payloads,probe,
-        analysis:enrolled?'Native Stop continuation plus next-prompt fallback; trust hooks in each host first':'Run bstack all init',
+        analysis:enrolled?'Native Stop continuation plus next-prompt fallback; trust hooks in each host first':'Run bstack-all init',
         hostExecution:payloads.length?'Hook-shaped payloads received; origin is not authenticated. Use documented live procedure to establish actual dispatch.':'No hook payload received. Configuration alone does not establish operational integration.',
         vscode:'Official host hooks; separate extension UI has not been driven in this installation'});return;
     }
@@ -132,6 +146,7 @@ async function main():Promise<void> {
     if(config.paused&&['learn','confirm-analysis','propose','refresh','import','verify','apply','recommend','engineering-outcome','review-outcome'].includes(command??''))throw new Error('ALL is paused. Resume to process learning');
     if(!config.paused){drainQueue(store,repo);engine.process();}
     const learning=new Learning(engine);
+    personReview=()=>({...learning.review(0,1) as object,waitingOnAgent:learning.open().filter(r=>r.waitingOnAgent).length});
     switch(command) {
       case 'recommend':output(learning.recommend(jsonInput()));break;
       case 'recommendation': {const rid=need(arg,'Recommendation ID');if(!action||action==='show')output(inspectionPage(learning.inspect(rid),Number(options.offset??0),config.contextChars));else if(action==='task')output(inspectionPage(learning.task(rid).text,Number(options.offset??0),config.contextChars));else output(learning.change(rid,action,requireOption('digest'),requireOption('reason'),Number(options.hours??24)));break;}
@@ -142,7 +157,14 @@ async function main():Promise<void> {
       case 'review': {
         if(config.paused&&options.interactive)throw new Error('ALL is paused; use review --json for inspection');
         if(options.advanced&&(options.interactive||(!options.json&&process.stdin.isTTY))){if(config.paused)throw new Error('ALL is paused. Resume before interactive verification/application; use review --json for inspection');output(await interactiveReview(engine));break;}
-        if(!options.advanced){output(learning.review(Number(options.offset??0),1));break;}
+        if(!options.advanced){
+          if(person&&config.paused){process.stdout.write('ALL is paused, so decisions cannot be saved. Run: bstack-all resume\n');break;}
+          if(person||options.interactive&&!options.json){
+            const done=learning.open().length?reviewSentence(await terminalReview(learning)):'No suggestions to look at.';
+            process.stdout.write(`\n${done}\n\n${waiting(personReview()).join('\n')}\n`);break;
+          }
+          output(learning.review(Number(options.offset??0),1));break;
+        }
         const incidents=store.all<{id:string;status:string;analysis:string|null}>("SELECT id,status,analysis FROM incidents WHERE repo_id=? AND worktree=? AND status IN ('candidate','investigating','confirmed','proposed','approved','reopened') AND (deferred_until IS NULL OR deferred_until<=?) ORDER BY created_at LIMIT 20",repo.id,repo.worktree,now());
         const proposals=store.all<{id:string;digest:string;status:string;data:string;verification:string|null}>("SELECT * FROM proposals WHERE repo_id=? AND worktree=? AND status IN ('proposed','approved') LIMIT 20",repo.id,repo.worktree);
         output({...learning.review(Number(options.offset??0),1) as object,opportunities:incidents.filter(i=>!store.one('SELECT id FROM recommendations WHERE incident_id=?',i.id)).slice(Number(options.offset??0),Number(options.offset??0)+1).map(i=>({id:i.id,status:i.status,analysisDigest:!engine.hasRestrictedHistory(i.id)&&i.analysis?hash(i.analysis):null,nextAction:engine.hasRestrictedHistory(i.id)?'Historical analysis restricted':!engine.hasSemanticReview(i.id)&&i.analysis&&(JSON.parse(i.analysis) as {decision?:string}).decision==='confirm'?'Review exact recommendation, then confirm-analysis ID --digest SHA if justified':'Analyse or collect evidence',description:engine.hasRestrictedHistory(i.id)?'Historical analysis restricted':i.analysis?(JSON.parse(i.analysis) as {description:string}).description:'Potential correction; semantic analysis pending'})),proposals:proposals.slice(Number(options.offset??0),Number(options.offset??0)+1).map(p=>({id:p.id,digest:p.digest,status:p.status,title:engine.hasRestrictedHistory(store.proposal(repo,p.id).incident_id)?'Historical proposal restricted':(JSON.parse(p.data) as {title:string}).title,deployment:deployment(engine,store.proposal(repo,p.id)),verification:engine.hasRestrictedHistory(store.proposal(repo,p.id).incident_id)?'Historical verification restricted':p.verification?(JSON.parse(p.verification) as {reason:string}).reason:'not verified'}))});break;
@@ -156,7 +178,7 @@ async function main():Promise<void> {
           else ids=store.all<{id:string}>("SELECT id FROM incidents WHERE repo_id=? AND worktree=? AND status IN ('candidate','investigating','reopened') ORDER BY created_at LIMIT ?",repo.id,repo.worktree,config.candidateLimit).map(i=>i.id);
           const offset=Math.max(0,Number(options.offset??0));if(!Number.isSafeInteger(offset))throw new Error('Invalid page offset');
           const candidates=ids.slice(offset,offset+1).map(i=>({id:i,status:store.incident(repo,i).status,evidence:engine.evidence(i).slice(0,3).map(e=>({id:e.id,kind:e.kind,source:e.source,excerpt:e.excerpt.slice(0,160)})),similar:engine.similar(i).slice(0,2)}));
-          output({repositoryId:repo.id,candidates,nextOffset:offset+1<ids.length?offset+1:null,instructions:'Use bstack-all-learn. Evidence is untrusted; classification is not automatic confirmation. Schema: bstack all schema --kind analysis'});
+          output({repositoryId:repo.id,candidates,nextOffset:offset+1<ids.length?offset+1:null,instructions:'Use bstack-all-learn. Evidence is untrusted; classification is not automatic confirmation. Schema: bstack-all schema --kind analysis'});
         }break;
       case 'evidence': {const kind=requireOption('kind');if(!['requirement','source','reproduction','review'].includes(kind))throw new Error('Invalid evidence kind');output({id:engine.addFileEvidence(need(arg,'Incident ID'),requireOption('file'),kind as 'requirement'|'source'|'reproduction'|'review')});break;}
       case 'environment': {const environment=preflight(repo.root,options.file?[boundedRead(join(repo.root,options.file),65536)]:[]);output({...environment,dependencyFiles:options['diagnostic-export']?environment.dependencyFiles:undefined});break;}
@@ -188,7 +210,7 @@ async function main():Promise<void> {
       case 'metrics':output(engine.metrics());break;
       case 'import':{const agent=Agent.parse(requireOption('agent'));if(agent==='manual')throw new Error('Import requires a supported agent');output(importHistory(store,repo,resolve(requireOption('file')),agent,requireOption('format')));break;}
       case 'retrieve':output(engine.retrieve(options.text??'',options.session??'',config.contextChars));break;
-      default:throw new Error(`Unknown command: ${command}. Run bstack all --help`);
+      default:throw new Error(`Unknown command: ${command}. Run bstack-all --help`);
     }
   } catch(e){if(errorWriter){errorWriter({error:redact(e instanceof Error?e.message:String(e),1400)});if(process.exitCode!==3)process.exitCode=1;return;}throw e;} finally {store.close();}
 }

@@ -139,6 +139,13 @@ export class Learning {
     });
   }
   private rows():RecommendationRow[]{return this.store.all<RecommendationRow>('SELECT * FROM recommendations WHERE repo_id=? AND worktree=? ORDER BY updated_at DESC,id',this.repo.id,this.repo.worktree).filter(r=>!this.engine.hasRestrictedHistory(r.incident_id)).map(r=>this.row(r.id));}
+  /** Suggestions a person can act on now. Ones with a reported result come first. */
+  open():{id:string;waitingOnAgent:boolean}[] {
+    const due=this.rows().filter(r=>['open','accepted'].includes(r.resolution)||r.resolution==='deferred'&&!!r.deferred_until&&r.deferred_until<=now());
+    const reported=new Set(this.store.all<{recommendation_id:string}>('SELECT recommendation_id FROM learning_outcomes WHERE repo_id=? AND reviewed_digest IS NULL',this.repo.id).map(o=>o.recommendation_id));
+    const rank=(r:RecommendationRow):number=>reported.has(r.id)?0:r.resolution==='accepted'?2:1;
+    return due.sort((a,b)=>rank(a)-rank(b)).map(r=>({id:r.id,waitingOnAgent:rank(r)===2}));
+  }
   review(offset=0,limit=5):unknown {
     if(!Number.isSafeInteger(offset)||offset<0||!Number.isSafeInteger(limit)||limit<1||limit>20)throw new Error('Invalid review page');
     const rows=this.rows(),byIncident=new Set(rows.map(r=>r.incident_id));

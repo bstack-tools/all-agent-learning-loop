@@ -89,7 +89,7 @@ export class Store {
   }
   config(repo:Repository):Config {
     const row=this.one<{config:string;enabled:number}>('SELECT config,enabled FROM enrolments WHERE repo_id=? AND worktree=?',repo.id,repo.worktree);
-    if (!row || !row.enabled) throw new Error('Repository/worktree is not enrolled. Run bstack all init');
+    if (!row || !row.enabled) throw new Error('Repository/worktree is not enrolled. Run bstack-all init');
     return Config.parse(JSON.parse(row.config));
   }
   setConfig(repo:Repository,value:unknown):Config {
