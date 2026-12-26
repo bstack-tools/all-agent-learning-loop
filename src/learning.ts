@@ -5,6 +5,7 @@ import { rejectSensitive, safePath, shellQuote } from './security.js';
 import { fileURLToPath } from 'node:url';
 import { availableContext, chargeContext, contextScopes, hookContextChars } from './context.js';
 import { verificationReusable } from './verification.js';
+import { relevance } from './relevance.js';
 
 const text=z.string().trim().min(1).max(1200);
 const refs=z.array(z.string().min(1).max(150)).min(1).max(12).refine(v=>new Set(v).size===v.length,'Duplicate evidence references');
@@ -18,6 +19,14 @@ export const LearningOutcomeInput=z.object({
   result:z.enum(['improved','already-addressed','inconclusive','unsuccessful']),
   limitations:text,verificationProposalId:z.string().min(1).max(150).optional()
 }).strict();
+/** What the agent did about it, with its own evidence. */
+export const ReportInput=z.object({summary:text,evidence:z.string().trim().min(1).max(4000),limitations:text,result:z.enum(['improved','already-addressed','inconclusive','unsuccessful']).default('improved')}).strict();
+/** Everything an agent knows about one correction, in one step. */
+export const LessonInput=z.object({
+  failure:text,expectedBehaviour:text,preventionMechanism:text,uncertainty:text,
+  nextAction:text.optional(),
+  done:ReportInput.optional()
+}).strict().refine(v=>v.done||v.nextAction,'Give done if the work is finished, or nextAction if it is not');
 export interface RecommendationRow {id:string;repo_id:string;worktree:string;incident_id:string;data:string;digest:string;review_status:'provisional'|'reviewed';resolution:'open'|'accepted'|'deferred'|'dismissed'|'completed'|'no-change';deferred_until:string|null;created_at:string;updated_at:string}
 interface OutcomeRow {id:string;recommendation_id:string;repo_id:string;data:string;digest:string;reviewed_digest:string|null;created_at:string}
 export function inspectionPage(value:unknown,offset:number,limit:number):{text:string;nextOffset:number|null} {
@@ -26,6 +35,8 @@ export function inspectionPage(value:unknown,offset:number,limit:number):{text:s
   while(end>offset&&JSON.stringify({text:source.slice(offset,end),nextOffset:end<source.length?end:null}).length+1>limit)end--;
   return {text:source.slice(offset,end),nextOffset:end<source.length?end:null};
 }
+
+export const finishedAlready='Nothing more: the agent fixed this when you corrected it.';
 
 // This service changes private learning records only. It never applies files or
 // executes a verification command. Review/accept are cooperative operator assertions.
@@ -70,6 +81,34 @@ export class Learning {
       this.store.run("UPDATE batches SET status='completed' WHERE repo_id=? AND worktree=? AND status='leased' AND NOT EXISTS(SELECT 1 FROM work_claims WHERE batch_id=batches.id AND state IN ('offered','accepted','in-progress'))",this.repo.id,this.repo.worktree);
       return {id:recommendationId,digest,reviewStatus:'provisional',resolution:'open'};
     });
+  }
+  /** Records a suggestion, and its result when the agent has already fixed the problem.
+   * The person still confirms it: this is the same supplied evidence as the separate commands. */
+  lesson(incidentId:string,value:unknown):{id:string;finished:boolean;tellTheUser:string} {
+    const input=LessonInput.parse(value);
+    return this.store.tx(()=>{
+      this.writable();rejectSensitive(input);this.incident(incidentId);
+      const already=this.store.one<RecommendationRow>('SELECT * FROM recommendations WHERE incident_id=?',incidentId);
+      const evidenceIds=already?RecommendationInput.parse(JSON.parse(already.data)).evidenceIds:this.engine.evidence(incidentId).filter(e=>e.excerpt!=='[expired by retention]').slice(0,12).map(e=>e.id);
+      const r=this.recommend({incidentId,evidenceIds,failure:input.failure,expectedBehaviour:input.expectedBehaviour,preventionMechanism:input.preventionMechanism,uncertainty:input.uncertainty,
+        nextAction:input.nextAction??finishedAlready,scope:{kind:'repository',target:this.repo.id},rootCauseHypotheses:[],rationale:'Recorded by the agent that worked on the correction',maintenanceBurden:'Not assessed'});
+      if(input.done)this.report(r.id,input.done);
+      return {id:r.id,finished:Boolean(input.done),tellTheUser:`ALL has ${input.done?'a lesson for you to confirm':'a suggestion for you'}. Run: bstack-all review`};
+    });
+  }
+  /** The result of a suggestion the person said yes to. */
+  report(recommendationId:string,value:unknown):{id:string;tellTheUser:string} {
+    const {evidence,...done}=ReportInput.parse(value);
+    return this.store.tx(()=>{
+      this.writable();rejectSensitive(done);const row=this.row(recommendationId);
+      if(!['open','accepted','deferred'].includes(row.resolution))throw new Error('This suggestion is already closed');
+      this.recordOutcome({...done,recommendationId,evidenceIds:[this.engine.addEvidence(row.incident_id,'review',evidence,'agent report')]});
+      return {id:recommendationId,tellTheUser:'ALL has a result for you to confirm. Run: bstack-all review'};
+    });
+  }
+  /** Lessons the person confirmed, newest first. */
+  lessons():{id:string;digest:string;failure:string;prevention:string;kept:string}[] {
+    return this.rows().filter(r=>r.review_status==='reviewed'&&['completed','no-change'].includes(r.resolution)).map(r=>{const d=RecommendationInput.parse(JSON.parse(r.data));return {id:r.id,digest:r.digest,failure:d.failure,prevention:d.preventionMechanism,kept:r.updated_at.slice(0,10)};});
   }
   inspect(recommendationId:string):unknown {
     const row=this.row(recommendationId);return {...row,data:JSON.parse(row.data),assurance:'Recommendation, not a verified safeguard',authority:'No engineering or verification execution granted',outcomes:this.outcomes(row)};
@@ -148,6 +187,11 @@ export class Learning {
     const rank=(r:RecommendationRow):number=>reported.has(r.id)?0:r.resolution==='accepted'?2:1;
     return due.sort((a,b)=>rank(a)-rank(b)).map(r=>({id:r.id,waitingOnAgent:rank(r)===2}));
   }
+  /** Corrections no agent has turned into a suggestion, oldest first. */
+  unread():{id:string;said:string}[] {
+    return this.store.all<{id:string}>("SELECT id FROM incidents WHERE repo_id=? AND worktree=? AND status IN ('candidate','reopened') AND (deferred_until IS NULL OR deferred_until<=?) AND id NOT IN (SELECT incident_id FROM recommendations) ORDER BY created_at",this.repo.id,this.repo.worktree,now())
+      .filter(i=>!this.engine.hasRestrictedHistory(i.id)).map(i=>({id:i.id,said:this.engine.evidence(i.id)[0]?.excerpt??'(no longer stored)'}));
+  }
   review(offset=0,limit=5):unknown {
     if(!Number.isSafeInteger(offset)||offset<0||!Number.isSafeInteger(limit)||limit<1||limit>20)throw new Error('Invalid review page');
     const rows=this.rows(),byIncident=new Set(rows.map(r=>r.incident_id));
@@ -198,10 +242,15 @@ export class Learning {
     });
   }
   retrieve(query:string,session=''):{id:string;text:string}[] {
-    const words=[...new Set(query.slice(0,2048).toLowerCase().match(/[a-z0-9_/-]{3,}/g)??[])].slice(0,32);
-    return this.rows().filter(r=>r.review_status==='reviewed'&&['completed','no-change'].includes(r.resolution)).filter(r=>{
-      try{const d=RecommendationInput.parse(JSON.parse(r.data));this.evidence(r.incident_id,d.evidenceIds);if(d.scope.kind==='task'&&d.scope.target!==session)return false;if(d.scope.kind==='subsystem'&&!words.some(w=>w.includes(d.scope.target)||d.scope.target.includes(w)))return false;}catch{return false;}
-      return (this.outcomes(r) as {retained:boolean;reviewed:boolean}[]).some(o=>o.retained&&o.reviewed)&&words.some(w=>r.data.toLowerCase().includes(w));
-    }).slice(0,3).map(r=>{const d=RecommendationInput.parse(JSON.parse(r.data));return {id:r.id,text:`Reviewed engineering lesson ${r.id}: ${sentence(d.failure,200)} Recommendation: ${sentence(d.preventionMechanism,250)} Scope: ${d.scope.kind} ${d.scope.target}. Evidence: reviewed external engineering, inspect ${r.id} for levels. Not a verified safeguard; no future-preservation claim.`};});
+    const prompt=query.slice(0,2048);
+    return this.rows().filter(r=>r.review_status==='reviewed'&&['completed','no-change'].includes(r.resolution)).map(r=>{
+      const d=RecommendationInput.parse(JSON.parse(r.data));
+      try{this.evidence(r.incident_id,d.evidenceIds);}catch{return null;}
+      if(d.scope.kind==='task'&&d.scope.target!==session)return null;
+      if(d.scope.kind==='subsystem'&&!prompt.toLowerCase().includes(d.scope.target.toLowerCase()))return null;
+      const score=relevance(prompt,d.failure,`${d.expectedBehaviour} ${d.preventionMechanism}`);
+      if(!score||!(this.outcomes(r) as {retained:boolean;reviewed:boolean}[]).some(o=>o.retained&&o.reviewed))return null;
+      return {id:r.id,score,text:`Reviewed engineering lesson ${r.id}: ${sentence(d.failure,200)} Expected: ${sentence(d.expectedBehaviour,200)} Recommendation: ${sentence(d.preventionMechanism,250)} The developer confirmed this earlier. Keep it working if your change touches it, and ignore it if it does not apply.`};
+    }).filter(x=>x!==null).sort((a,b)=>b.score-a.score).slice(0,3).map(({id,text})=>({id,text}));
   }
 }

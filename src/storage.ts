@@ -70,10 +70,14 @@ export class Store {
   run(sql:string, ...args:SQLInputValue[]): void { this.db.prepare(sql).run(...args); }
   one<T>(sql:string,...args:SQLInputValue[]): T | undefined { return this.db.prepare(sql).get(...args) as T|undefined; }
   all<T>(sql:string,...args:SQLInputValue[]): T[] { return this.db.prepare(sql).all(...args) as T[]; }
+  private depth=0;
+  /** One transaction. Called inside another, it joins it, so the whole thing succeeds or fails together. */
   tx<T>(fn:()=>T): T {
-    this.db.exec('BEGIN IMMEDIATE');
+    if(this.depth)return fn();
+    this.db.exec('BEGIN IMMEDIATE');this.depth++;
     try { const result=fn(); this.db.exec('COMMIT'); return result; }
     catch (e) { this.db.exec('ROLLBACK'); throw e; }
+    finally { this.depth--; }
   }
   close():void { this.db.close(); }
   audit(repoId:string,entity:string,action:string,detail:unknown):void {

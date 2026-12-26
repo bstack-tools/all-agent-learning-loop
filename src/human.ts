@@ -7,6 +7,7 @@ export const shortHelp=`bstack ALL 0.3.0: turns corrections you give a coding ag
   bstack-all init         connect ALL to Claude Code and Codex in this project
   bstack-all review       go through what ALL has noticed, and decide
   bstack-all status       see what is waiting
+  bstack-all lessons      see the lessons you have kept (forget N drops one)
   bstack-all learn --text "You forgot the click handler"
                           note a correction yourself
   bstack-all pause        stop noticing corrections (resume starts again)
@@ -49,7 +50,7 @@ export function waiting(review:Data):string[] {
   const doing=Number(review.waitingOnAgent??0),open=Number(review.pendingRecommendations??0)-doing,unread=(counts['unanalysed-candidate']??0)+(counts['unresolved-investigation']??0),kept=counts['completed-learning']??0;
   if(open)lines.push(`${plural(open,'suggestion')} for you to look at. Run: bstack-all review`);
   if(doing)lines.push(`${plural(doing,'suggestion')} you said yes to, with no result from your agent yet.`);
-  if(unread)lines.push(`${plural(unread,'correction')} your agent has not looked at yet. It does this by itself when it next finishes a turn here.`);
+  if(unread)lines.push(`${plural(unread,'correction')} your agent has not looked at yet. It is asked at the end of a turn here. Or run bstack-all review to clear any that were not corrections.`);
   if(counts['consequential-decision'])lines.push(`${plural(counts['consequential-decision'],'older record')} needing a closer look. Run: bstack-all review --advanced`);
   if(kept)lines.push(`${plural(kept,'lesson')} kept. Your agent is reminded of one when a prompt touches the same thing.`);
   return lines.length?lines:['Nothing waiting.'];
@@ -83,6 +84,10 @@ export function render({command,value,review}:View):string {
     }
     case 'status':
       return [v.paused?`ALL is paused in ${basename(v.repository.root)}. Run: bstack-all resume`:`ALL is on in ${basename(v.repository.root)}.`,'',...waiting(review??{})].join('\n');
+    case 'lessons': {
+      const all=value as Data[];
+      return all.length?['Your agent is reminded of these when a prompt touches the same thing:',...all.flatMap((l,i)=>['',`${i+1}. ${wrap(safe(l.failure),'   ').trimStart()}`,wrap(`Keep it fixed: ${safe(l.prevention)}`,'   '),`   Kept ${l.kept}`]),'','To drop one: bstack-all forget NUMBER'].join('\n'):'No lessons kept yet. They appear here once you confirm a fix in bstack-all review.';
+    }
     case 'pause':case 'resume':
       return v.paused?'Paused. ALL will not notice corrections here until you run: bstack-all resume':'ALL is on again.';
     case 'learn':
