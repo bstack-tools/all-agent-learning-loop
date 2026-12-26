@@ -1,7 +1,7 @@
 {
   "name": "@bstack/all",
   "version": "0.3.0",
-  "description": "Local learning companion for coding agents: evidence-backed recommendations without automatic application",
+  "description": "Turns corrections you give a coding agent into lessons it keeps. Local, for Claude Code and Codex.",
   "type": "module",
   "license": "MIT",
   "engines": {
@@ -13,7 +13,11 @@
   "files": [
     "dist",
     "skills",
-    "docs",
+    "docs/integrations.md",
+    "docs/workflow.md",
+    "docs/troubleshooting.md",
+    "docs/privacy-security.md",
+    "docs/learning-030/MIGRATION.md",
     "README.md",
     "LICENSE",
     "THIRD_PARTY_NOTICES.md",

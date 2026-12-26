@@ -29,6 +29,8 @@ export function inspectionPage(value:unknown,offset:number,limit:number):{text:s
 
 // This service changes private learning records only. It never applies files or
 // executes a verification command. Review/accept are cooperative operator assertions.
+const sentence=(text:string,max:number):string=>`${text.slice(0,max).trim().replace(/[.\s]+$/,'')}.`;
+
 export class Learning {
   constructor(readonly engine:Engine){}
   private get store(){return this.engine.store;}
@@ -200,6 +202,6 @@ export class Learning {
     return this.rows().filter(r=>r.review_status==='reviewed'&&['completed','no-change'].includes(r.resolution)).filter(r=>{
       try{const d=RecommendationInput.parse(JSON.parse(r.data));this.evidence(r.incident_id,d.evidenceIds);if(d.scope.kind==='task'&&d.scope.target!==session)return false;if(d.scope.kind==='subsystem'&&!words.some(w=>w.includes(d.scope.target)||d.scope.target.includes(w)))return false;}catch{return false;}
       return (this.outcomes(r) as {retained:boolean;reviewed:boolean}[]).some(o=>o.retained&&o.reviewed)&&words.some(w=>r.data.toLowerCase().includes(w));
-    }).slice(0,3).map(r=>{const d=RecommendationInput.parse(JSON.parse(r.data));return {id:r.id,text:`Reviewed engineering lesson ${r.id}: ${d.failure.slice(0,200)}. Recommendation: ${d.preventionMechanism.slice(0,250)}. Scope: ${d.scope.kind} ${d.scope.target}. Evidence: reviewed external engineering, inspect ${r.id} for levels. Not a verified safeguard; no future-preservation claim.`};});
+    }).slice(0,3).map(r=>{const d=RecommendationInput.parse(JSON.parse(r.data));return {id:r.id,text:`Reviewed engineering lesson ${r.id}: ${sentence(d.failure,200)} Recommendation: ${sentence(d.preventionMechanism,250)} Scope: ${d.scope.kind} ${d.scope.target}. Evidence: reviewed external engineering, inspect ${r.id} for levels. Not a verified safeguard; no future-preservation claim.`};});
   }
 }
