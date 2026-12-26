@@ -6,7 +6,9 @@ Start with `bstack-all doctor`. Lines marked `!!` need attention.
 | --- | --- |
 | "is connected, but has sent nothing yet" | Restart your agent session. In Codex, type `/hooks` and trust ALL. |
 | A correction was not noticed | ALL misses some. Note it yourself: `bstack-all learn --text "…"`. |
-| "your agent has not looked at yet" stays | Your agent may have ignored the request. Ask it: "use the bstack-all-learn skill to look at what is waiting". |
+| "your agent has not looked at yet" stays | Ask your agent: "use the bstack-all-learn skill to look at what is waiting". If it was never a correction, press `n` in `bstack-all review`. |
+| Your agent asks permission for ALL's commands | That is your agent's normal check. The commands save records outside your project and do not change your code. |
+| A reminder is no longer useful | `bstack-all lessons`, then `bstack-all forget` and its number. |
 | "Changed or missing" files | Run `bstack-all init` to put them back. |
 | "Interactive review requires a human terminal" | Run `bstack-all review` in a terminal window yourself, not through your agent or a pipe. |
 | "Could not save that" during review | The suggestion changed or its evidence expired. Run review again. |

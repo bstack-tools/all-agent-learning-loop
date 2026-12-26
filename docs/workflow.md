@@ -3,16 +3,29 @@
 ## For you
 
 1. **Correct your agent as usual.** ALL saves prompts that read like a correction, and failed test commands.
-2. **Your agent studies it.** When it starts a session or finishes a turn, ALL asks it to look at what was saved and record a suggestion. An agent can ignore this, so a correction may wait for a later session. `bstack-all status` shows what is waiting.
-3. **Run `bstack-all review`.** Press `y` to do it, `n` if it is not useful, `l` to see it again tomorrow, `q` to stop, or Enter to skip.
-4. **Paste the task that `y` prints into your agent.** ALL does not send it.
-5. **Run `bstack-all review` again** when your agent has reported back. Read the evidence and check the change. Press `y` to keep the lesson or `n` to reopen it.
+2. **Your agent writes it down.** When it finishes a turn, ALL asks it to record the lesson, or to suggest a change if the problem is not fixed yet. An agent can ignore this, so a correction may wait for a later turn. `bstack-all status` shows what is waiting.
+3. **Run `bstack-all review`.** For a finished lesson, read the evidence and check the change, then press `y` to keep it or `n` to reopen it.
+4. **For a suggested change**, press `y` to do it, `n` if it is not useful or `l` to see it again tomorrow. `y` copies a task to paste to your agent. ALL does not send it. Run review again when your agent has reported back.
+5. **For something that was never a correction**, press `n` to drop it.
+
+`bstack-all lessons` lists what you have kept, and `bstack-all forget 1` drops the first one.
 
 Review needs a real terminal. Piped input is refused, so a script or an agent cannot answer for you by accident. This is not a security boundary: any program running as you could still change ALL's records.
 
 The rest of this page is the detailed version, for agents, scripts and anyone changing ALL. In it, `review --json` is the queue that agents read, one item per page. Follow `nextOffset` for the next one.
 
-## The same steps as commands
+## What an agent runs
+
+| Step | Command |
+| --- | --- |
+| Read what was saved | `learn --batch ID --json` |
+| Record a lesson or a suggestion | `lesson INCIDENT_ID --input FILE --json` |
+| Report on a suggestion later | `report SUGGESTION_ID --input FILE --json` |
+| Dismiss something that was not a correction | `incident INCIDENT_ID dismiss --reason TEXT --json` |
+
+The `bstack-all-learn` skill shows the file format. `lesson` and `report` save the same records as the separate commands below, with the same limits: the evidence is the agent's own, and it counts only after you confirm it.
+
+## The separate commands
 
 1. The agent reads bounded `learn --batch ID --json`, related evidence and the installed bstack-all-learn skill. It writes `recommend --input FILE --json`. Provisional recommendations need no immediate operator confirmation. False candidates can use the existing semantic analysis dismissal; unresolved investigations remain visible.
 2. Inspect the recommendation/evidence. `recommendation ID show --offset N --json` and `task --offset N --json` return contiguous plain text pages. Copy/open task in VS Code is an explicit human action; plain text has no executable link or automatic agent dispatch.
