@@ -1,10 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {resolve} from 'node:path';
+import {mkdirSync} from 'node:fs';
+import {join,resolve} from 'node:path';
 import {render,safe,shortHelp,waiting} from '../dist/human.js';
 import {reviewSentence,reviewSuggestions} from '../dist/suggestions.js';
 import {Learning} from '../dist/learning.js';
+import {Engine} from '../dist/engine.js';
+import {repository} from '../dist/repository.js';
 import {temp,incident,cli} from './helpers.mjs';
 
 function suggestion(ctx,extra={},session='s') {
@@ -77,4 +80,17 @@ test('init, doctor and unknown shapes read as sentences',()=>{
   assert.match(doctor,/!!\s+ALL is not set up here/);assert.match(doctor,/Codex is not installed/);
   assert.equal(render({command:'metrics',value:{recurrenceRate:null,items:[],on:true}}),'recurrence rate: none\nitems: none\non: yes');
   assert.equal(reviewSentence({accepted:0,dismissed:0,later:0,kept:0,reopened:0,skipped:0}),'Nothing changed.');
+});
+
+test('the request to the agent fits the smallest limit with long paths, or leaves the correction waiting',t=>{
+  for(const [folders,sent] of [[5,true],[40,false]]) {
+    const ctx=temp(t),root=join(ctx.root,'nested-folder-name/'.repeat(folders));mkdirSync(root,{recursive:true});execFileSync('git',['init','-q',root]);
+    const repo=repository(root),here={repo,store:ctx.store,engine:new Engine(ctx.store,repo)};ctx.store.enrol(repo);ctx.store.setConfig(repo,{...ctx.store.config(repo),contextChars:1500});
+    incident(here,'You forgot the click handler');
+    const batch=here.engine.claimBatch('agent');
+    assert.equal(Boolean(batch),sent,`${repo.root.length} character path`);
+    if(batch){assert(batch.context.length<=1500);assert.equal(batch.context.split(repo.root).length,2,'the path appears once');}
+    assert.equal(ctx.store.all('SELECT id FROM batches').length,sent?1:0);
+    assert.equal(ctx.store.all('SELECT candidate_id FROM work_claims').length,sent?1:0);
+  }
 });
