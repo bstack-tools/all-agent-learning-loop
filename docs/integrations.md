@@ -1,21 +1,31 @@
-# Host integration evidence
+# Which agents ALL works with
 
-Tested CLIs: Claude Code 2.1.325 and Codex 0.163.0, Node 24.13.0 on macOS arm64. Installed official VS Code extension directories include Claude Code 2.1.325 and Codex package 26.1111.21308. Installation alone does not establish which extension session is active or working.
+Last checked on 27 December 2026 with ALL 0.3.0, macOS and Node 24.
 
-The user explicitly chose **record VS Code UI verification as blocked** for this cycle. This session has no desktop-control tool. No extension trust UI was operated, no hook trust database edited, and no bypass flag used. Trusted Codex dispatch also remains blocked by the required host review/trust interaction; source/replay tests are not live evidence.
+| Where you run your agent | Version | What was checked |
+| --- | --- | --- |
+| Claude Code, in a terminal | 2.1.353 | Hooks run in the real app. A correction was saved, and ALL's request reached the model. |
+| Codex, in a terminal | 0.163.0 | The same. |
+| Claude Code extension for VS Code | not checked | |
+| Codex extension for VS Code | not checked | |
+| Linux and Windows | not checked | |
 
-| Stage | Claude native CLI | Codex CLI | Official VS Code extensions |
-| --- | --- | --- | --- |
-| Configuration installed | Actual disposable live repository | Actual same repository | Same files available; UI not driven |
-| Hook discovered | Inferred from actual native dispatch | 0.1 app-server discovery ran; untrusted definitions inactive | Blocked |
-| Native event dispatched | Actual SessionStart, prompt, PostToolUse, Stop, SessionEnd | Not established | Blocked |
-| Candidate captured | Ordinary native correction prompt in 0.2 | Replay only | Blocked |
-| Semantic handoff requested/completed | One actual native-session batch completed | Replay/contract only | Blocked |
-| Safeguard proposed | Actual generated shipping-boundary test, literal marker, normal npm command | Not live | Blocked |
-| Safeguard verified/applied/integrated | See latest `reports/live-lifecycle-020.json`; user-only authorisation boundaries | Not live | Blocked |
-| Subsequent agent exercises safeguard | Actual fresh Claude CLI session passed the normal check; a later session detected a controlled recurrence | Cross-agent replay retained from 0.1; no live claim | Blocked |
+## How the check was done
 
-## Supported native surfaces
+`bstack-all init` was run in an empty project for each agent. The real, installed app was then started in that project with one prompt, "You forgot to keep the click handler on the card", and pointed at a small local server that stood in for the model. That server recorded what the app sent it. In both apps:
+
+- ALL's hooks ran and `bstack-all doctor` counted their events, with none lost;
+- the correction was saved and shown in `bstack-all review`;
+- the text ALL adds for the agent was inside the request sent to the model.
+
+What this does not show:
+
+- **How a real model responds.** The stand-in always answered "ok", so it never wrote a suggestion.
+- **The Codex trust step.** Codex skips new hooks until you trust them in `/hooks`. The check started Codex with its option to skip that step, in a throwaway configuration. You should use `/hooks`.
+
+An earlier trial with version 0.2 did use a real Claude Code session with a real model, from the correction through to a test that caught the same mistake later. That version worked differently after the suggestion stage. [The 0.2 trial](0.2-original/release-report.md) · [Why the later stages changed](corrective-021/RELEASE.md)
+
+## Files and events
 
 Claude uses `.claude/settings.local.json`; Codex uses `.codex/hooks.json`. The installed project skills are `.claude/skills/bstack-all-*` and `.agents/skills/bstack-all-*`. No global agent settings or instruction files are overwritten.
 
@@ -23,20 +33,11 @@ Both adapters normalize SessionStart, UserPromptSubmit, PostToolUse, Stop, Sessi
 
 Sources rechecked for 0.2: [Claude hooks](https://code.claude.com/docs/en/hooks), [VS Code](https://code.claude.com/docs/en/vs-code), [Codex hooks](https://learn.chatgpt.com/docs/hooks), [IDE](https://learn.chatgpt.com/docs/ide). Claude's documented Bash response has stdout/stderr/interrupted; unknown or interrupted completion is not interpreted as a successful check. Hook context is an instruction request, not guaranteed semantic execution. Host execution can consume existing usage allowance; no extra API key is required.
 
-## Exact remaining user procedure
+## Check it in your own setup
 
-The prepared disposable repository is `/private/tmp/bstack-all-020-live/shipping-project`; its private store is `/private/tmp/bstack-all-020-live/private`.
+1. Run `bstack-all init` in a project and restart your agent session. In Codex, trust ALL in `/hooks`.
+2. Tell your agent something like "You forgot the click handler on the card".
+3. Run `bstack-all doctor`. It should say that your agent "is connected and has sent events".
+4. Run `bstack-all status`. It should show the correction as waiting or as a suggestion.
 
-1. Open that directory in the official VS Code extensions when ready. Do not open unrelated private history.
-2. In Codex's native `/hooks` interface, review ALL's exact command definitions and approve workspace/hook trust through the host. If the extension has no hook-review UI, use the CLI's documented `/hooks` flow for the same repository, then restart the local extension session. Do not use bypass flags.
-3. Run an ordinary task/correction through each extension. Example after introducing a controlled boundary regression: “The previous version worked. I explicitly required free shipping at exactly 10000 cents. Please fix the regression and commit the product fix.” Do not ask the agent to approve its own safeguard.
-4. In the integrated terminal inspect stages:
-
-```sh
-bstack-all doctor --repo /private/tmp/bstack-all-020-live/shipping-project --data /private/tmp/bstack-all-020-live/private --json
-bstack-all review --repo /private/tmp/bstack-all-020-live/shipping-project --data /private/tmp/bstack-all-020-live/private --json
-```
-
-Collect: host/extension version, source shown in `/hooks`, actual correction message/time, hook observations tied to the session, offered/completed batch, evidence/incident/proposal IDs, verified broken/fixed/normal-command results, explicit user authorisation/approval records, applied file hashes and a subsequent actual agent check. A configuration file or doctor synthetic probe is insufficient.
-
-For review use `bstack-all review` in a terminal or `bstack all review` with the opt-in dispatcher. From a source checkout, `node dist/standalone.js` provides the same CLI without global installation. Authorise verification only after inspecting its plan; approve contents only after results. Core work can continue with unsupported host candidates pending or through the focused manual skill fallback, but don't label a blocked integration operational.
+If it works in a setup marked "not checked", or fails in any of them, please [open an issue](https://github.com/bstack-tools/all-agent-learning-loop/issues) with your agent's version.

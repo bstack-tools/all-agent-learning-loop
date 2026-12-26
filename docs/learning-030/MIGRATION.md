@@ -1,6 +1,6 @@
 # Installation and schema-6 migration
 
-20 November 2026, Asia/Singapore. Local release candidate only; no publication.
+Short version: copy your records folder (`~/.local/share/bstack-all`) if you may want to go back, install 0.3, then run `bstack-all init` again in each project and restart your agent session. The rest of this page is the detail.
 
 Use Node 24.13+ and the reviewed `bstack-all-0.3.0.tgz`. Install with dependency lifecycle scripts disabled. Zod 4.1.12 is pinned. If registry access is unavailable, provide a reviewed offline copy; smoke receipts identify that provisioning separately from registry availability.
 

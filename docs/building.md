@@ -1,4 +1,6 @@
-# Build, test and package 0.3.0
+# Build, test and package
+
+To check a change, run the first three commands. The rest prepare a release. The `reports/learning-030/` and `reports/corrective-021/` folders are created on your computer by these scripts and are not in the repository.
 
 ```sh
 npm ci --ignore-scripts

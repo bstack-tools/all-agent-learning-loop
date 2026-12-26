@@ -1,16 +1,34 @@
-# 0.3.0 — Learning companion (local, unpublished)
-
-- Adds provisional evidence-backed recommendations, a primary review queue and explicit ordinary-agent task handoffs without execution authority.
-- Adds reviewed external engineering outcomes, exact receipt bindings, distinct fixture/historical evidence levels, recovery controls and scoped lesson retrieval.
-- Adds deterministic bounded prompt-hook notices and a thin native VS Code interface/local VSIX with no automatic application or private extension APIs.
-- Preserves unconditional application denial, restricted history, earlier receipts and all adverse corrective evidence. Migrates private state additively to schema 6.
-- Adds sanitised audit dogfood, scripted daily workflows and independent falsification reports; preserves initial 0.3 findings and failed host setup attempts. Native trusted official-extension acceptance remains pending.
-
-# 0.2.1-rc.1 — correctness recovery candidate (unpublished)
-
-Policy-4 historical detection evidence, unconditional ALL application denial after independent future-condition preservation bypass, implicit/scoped context accounting; attributable Node safeguard checks, refusal of automatic existing-file edits, invalidatable enforcement inputs and legacy revalidation; structured execution status; durable fallback capture and candidate-owned scheduling; operator semantic-review gate; restricted historical staging; aggregate context budgets; resumable review and stale refresh; installed locked Node environment copies. See docs/corrective-021/RELEASE.md for evidence and unresolved restrictions. No production-readiness claim.
-
 # Changelog
+
+## 0.3.0
+
+ALL now keeps lessons instead of writing test files into your project. Your agent does the work, and you confirm the result.
+
+### New
+
+- **Suggestions.** Your agent studies a correction and records what went wrong, what should happen and how to keep it fixed.
+- **One-key review.** `bstack-all review` shows one suggestion at a time and takes y, n, l or q. Saying yes prints a task to paste to your agent.
+- **Results.** Your agent reports back with evidence, and you say whether it is fixed.
+- **Reminders.** A confirmed lesson is given to your agent when a later prompt touches the same thing.
+- **Plain text at a terminal.** `init`, `status`, `doctor` and the other everyday commands answer in words. Agents, scripts and `--json` still get JSON.
+- **A VS Code panel**, built from source. It has not been tried in a real VS Code window yet.
+
+### Changed
+
+- **ALL no longer writes safeguards into your project**, including ones approved in 0.2. A review found that a new test could switch off older checks in cases ALL had not tried, so passing its checks was not enough to call a file safe. [The full finding](docs/corrective-021/RELEASE.md)
+- Running a proposed test against old and new commits is now optional, under `bstack-all review --advanced --interactive`.
+- Imported chat history is stored but never sent to an agent.
+- The npm package contains only the guides you need to use ALL.
+
+### Fixed
+
+- Corrections are no longer lost when two agent sessions write at the same moment. They wait in a queue and are saved afterwards.
+- Work that an agent started looking at and dropped becomes available again.
+- Everything ALL adds to an agent's context now counts towards one limit per session.
+
+### Upgrading
+
+Run `bstack-all init` again in each project. The database is upgraded and 0.2 cannot open it afterwards. [Upgrade guide](docs/learning-030/MIGRATION.md)
 
 ## 0.2.0-rc.1 — 2026-11-16
 

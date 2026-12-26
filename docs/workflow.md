@@ -1,10 +1,18 @@
-# Daily learning workflow — 0.3.0
+# How the workflow works
 
-Use your existing coding agent normally. ALL captures supported corrections and failed-check signals into local evidence. Native hooks may offer a bounded analysis batch. This is advisory; absent host dispatch or ignored offers cannot be forced into completed learning.
+## For you
 
-`review --json` and **ALL: Review Learning** are the primary queue. One item per CLI/UI page keeps small context budgets useful. Follow `nextOffset`; completed/dismissed/deferred items remain in history. `review --advanced --interactive` explicitly opts into the old historical-verification terminal flow. Ordinary review executes no verification.
+1. **Correct your agent as usual.** ALL saves prompts that read like a correction, and failed test commands.
+2. **Your agent studies it.** When it starts a session or finishes a turn, ALL asks it to look at what was saved and record a suggestion. An agent can ignore this, so a correction may wait for a later session. `bstack-all status` shows what is waiting.
+3. **Run `bstack-all review`.** Press `y` to do it, `n` if it is not useful, `l` to see it again tomorrow, `q` to stop, or Enter to skip.
+4. **Paste the task that `y` prints into your agent.** ALL does not send it.
+5. **Run `bstack-all review` again** when your agent has reported back. Read the evidence and check the change. Press `y` to keep the lesson or `n` to reopen it.
 
-## Recommendation to ordinary engineering
+Review needs a real terminal. Piped input is refused, so a script or an agent cannot answer for you by accident. This is not a security boundary: any program running as you could still change ALL's records.
+
+The rest of this page is the detailed version, for agents, scripts and anyone changing ALL. In it, `review --json` is the queue that agents read, one item per page. Follow `nextOffset` for the next one.
+
+## The same steps as commands
 
 1. The agent reads bounded `learn --batch ID --json`, related evidence and the installed bstack-all-learn skill. It writes `recommend --input FILE --json`. Provisional recommendations need no immediate operator confirmation. False candidates can use the existing semantic analysis dismissal; unresolved investigations remain visible.
 2. Inspect the recommendation/evidence. `recommendation ID show --offset N --json` and `task --offset N --json` return contiguous plain text pages. Copy/open task in VS Code is an explicit human action; plain text has no executable link or automatic agent dispatch.

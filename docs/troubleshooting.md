@@ -1,4 +1,18 @@
-# Corrective troubleshooting
+# Troubleshooting
+
+Start with `bstack-all doctor`. Lines marked `!!` need attention.
+
+| What you see | What to do |
+| --- | --- |
+| "is connected, but has sent nothing yet" | Restart your agent session. In Codex, type `/hooks` and trust ALL. |
+| A correction was not noticed | ALL misses some. Note it yourself: `bstack-all learn --text "…"`. |
+| "your agent has not looked at yet" stays | Your agent may have ignored the request. Ask it: "use the bstack-all-learn skill to look at what is waiting". |
+| "Changed or missing" files | Run `bstack-all init` to put them back. |
+| "Interactive review requires a human terminal" | Run `bstack-all review` in a terminal window yourself, not through your agent or a pipe. |
+| "Could not save that" during review | The suggestion changed or its evidence expired. Run review again. |
+| 0.2 cannot open its records after an upgrade | 0.3 upgraded the database. Use 0.3, or restore your copy from before. |
+
+## Advanced
 
 - **Pending/investigating work:** `review` shows the next action. Agent confirmation is only a recommendation; exact operator semantic review is required before proposals. New evidence reopens scheduling eligibility; expired/abandoned claims recover with bounded backoff.
 - **Environment blocked:** `environment --json` explains missing installed locked dependencies or unsupported workspace/browser/service/build/native inputs. Do not install arbitrary dependencies or grant lifecycle scripts to manufacture a green result.

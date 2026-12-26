@@ -1,6 +1,6 @@
 # Security policy
 
-0.2.1-rc.1 is a corrective engineering candidate following the retained independent adversarial audit of 0.2.0-rc.1. It is not a production-readiness or formal sandbox certification. See [the corrective report](docs/corrective-021/RELEASE.md) and [boundary definitions](docs/privacy-security.md).
+Version 0.3.0 builds on 0.2.1-rc.1, a corrective engineering candidate following the retained independent adversarial audit of 0.2.0-rc.1. It is not a production-readiness or formal sandbox certification. See [the corrective report](docs/corrective-021/RELEASE.md) and [boundary definitions](docs/privacy-security.md).
 
 Verification is arbitrary authorised repository code running with the user's OS account. Git snapshots isolate file copies. The optional deprecated macOS Seatbelt profile denies tested network/outside-write operations but allows outside reads. Private state is not mounted into snapshot HOME and the process environment excludes credentials, but same-account absolute-path reads and writes can still reach it under the process provider. No confidential-data isolation is promised. A stronger externally managed sandbox provider is not implemented.
 
