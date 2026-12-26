@@ -8,7 +8,8 @@ Last checked on 27 December 2026 with ALL 0.3.0, macOS and Node 24.
 | Codex, in a terminal | 0.163.0 | Hooks run in the real app. A correction was saved, and ALL's request reached the model. |
 | Claude Code extension for VS Code | not checked | |
 | Codex extension for VS Code | not checked | |
-| Linux and Windows | not checked | |
+| Linux | | Automated tests pass on Ubuntu. Not checked with a real agent. |
+| Windows | not checked | |
 
 ## The whole loop, with a real model
 

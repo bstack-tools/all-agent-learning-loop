@@ -145,14 +145,15 @@ At a terminal you get plain text. Agents and scripts get JSON, kept short so tha
 
 ## What is tested
 
-ALL is an early release, tested on macOS.
+ALL is an early release, used mostly on macOS.
 
 | | State |
 | --- | --- |
 | Claude Code (terminal) | The whole loop, with a real model: correction, fix, lesson, and the reminder in a new session. |
 | Codex (terminal) | The hooks run in the real app and ALL's request reaches the model. A stand-in model was used, so the lesson step is not tried yet. |
 | Claude Code and Codex inside VS Code | Not tried yet |
-| Linux and Windows | Not tried yet |
+| Linux | Automated tests pass. Not tried with a real agent yet. |
+| Windows | Not tried yet |
 
 The Claude Code check was a single run on a small project. It shows that the loop works, not how often it helps. [How each check was done](docs/integrations.md)
 
