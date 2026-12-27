@@ -37,11 +37,17 @@ Still to check:
 
 An earlier trial with version 0.2 did use a real Claude Code session with a real model, from the correction through to a test that caught the same mistake later. That version worked differently after the suggestion stage. [The 0.2 trial](0.2-original/release-report.md) · [Why the later stages changed](corrective-021/RELEASE.md)
 
+## Codex and its sandbox
+
+Codex lets an agent write only inside the project, and ALL keeps its records outside it. So when Codex saves a lesson, or sets ALL up for you, it asks for permission with a reason such as "Save this lesson in ALL". If you let Codex review permissions automatically (`--approve-for-me`), it may decline. Then run `bstack-all init` yourself, or approve the request in a normal session.
+
+Checked on 27 December 2026 with ALL 1.1.0 and Codex 0.163.0 (interactive) and 0.180.0 (`codex exec`): the offer and setup after a yes, a wish noticed and saved, a vague yes refused, `I approve lesson 1` kept, a scripted approval refused, and the lesson followed in a new session. If you open two projects that are new to Codex at the same moment, Codex itself may skip the hooks in one of them. Restart that session.
+
 ## Files and events
 
 Claude uses `.claude/settings.local.json`; Codex uses `.codex/hooks.json`. The installed project skills are `.claude/skills/bstack-all-*` and `.agents/skills/bstack-all-*`. No instruction files are changed.
 
-`bstack-all setup` is separate and optional. It adds one SessionStart hook to your own settings, `~/.claude/settings.json` and `~/.codex/hooks.json` (or the folders in `CLAUDE_CONFIG_DIR` and `CODEX_HOME`), and leaves everything else in them alone. In a Git project without ALL, that hook has your agent ask whether you want it there. It asks at most twice if you never answer, and not again after a no. It stays quiet in worktrees, submodules, temporary folders, your home folder, CI and scripted `claude -p` runs. `bstack-all setup --off` removes it.
+`bstack-all setup` is separate and optional. It adds one SessionStart hook to your own settings, `~/.claude/settings.json` and `~/.codex/hooks.json` (or the folders in `CLAUDE_CONFIG_DIR` and `CODEX_HOME`), and leaves everything else in them alone. In a Git project without ALL, that hook has your agent ask whether you want it there. It asks at most twice if you never answer, and not again after a no. It stays quiet in worktrees, submodules, temporary folders, your home folder, CI and scripted runs (`claude -p`, `codex exec`). `bstack-all setup --off` removes it.
 
 Both adapters normalize SessionStart, UserPromptSubmit, PostToolUse, Stop, SessionEnd, PreCompact and SubagentStop. Claude additionally uses PostToolUseFailure; Codex has no separate failure event, so ALL notices a failing check there only when Codex reports its exit code as a field. A code that appears only in the output text is not trusted. Codex also registers PostCompact. Compaction/subagent coverage remains replay-tested, not live-tested. Unknown formats fail open and are diagnosed.
 

@@ -10,6 +10,7 @@
 
 ### Fixed
 
+- **In Codex, lessons are saved again.** Codex's sandbox blocked ALL from writing its records. Your agent now asks for permission, with the reason "Save this lesson in ALL".
 - `bstack-all --version` and `--help` work in a folder where Git does not.
 - A folder that is only called `.git` no longer stops ALL from working in the folders beside it.
 

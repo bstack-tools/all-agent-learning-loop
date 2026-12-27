@@ -12,7 +12,7 @@
 
 Review needs a real terminal. Piped input is refused, so a script or an agent cannot answer for you by accident.
 
-In the chat, ALL's own hook reads your message. The words must start it, and must name the lesson or suggestion. The number belongs to exactly the text you were shown: if that changes, the number stops working. There is no command that approves this way, what your agent writes does not count, and scripted `claude -p` sessions are refused. Your agent could show you the text wrongly, so ALL repeats what it kept, and `bstack-all forget` drops it.
+In the chat, ALL's own hook reads your message. The words must start it, and must name the lesson or suggestion. The number belongs to exactly the text you were shown: if that changes, the number stops working. There is no command that approves this way, what your agent writes does not count, and scripted sessions (`claude -p`, `codex exec`) and agents started by another agent are refused. Your agent could show you the text wrongly, so ALL repeats what it kept, and `bstack-all forget` drops it.
 
 Neither is a security boundary: any program running as you could still change ALL's records.
 
