@@ -129,6 +129,8 @@ Corrections aren’t only about bugs. They’re also how you like things done: w
 
 Each project keeps its own lessons, so habits from one don’t leak into another. `bstack-all lessons` shows what your agent has picked up so far.
 
+Want to say it before it goes wrong? `bstack-all learn --text "Always use British spelling in page copy"`
+
 <br>
 
 ## Why use ALL
@@ -196,7 +198,7 @@ That’s it. Work as usual, and run `bstack-all review` when your agent says a l
 You need **Node.js 24.13 or later** and Git.
 
 ```sh
-npm install --global https://github.com/bstack-tools/all-agent-learning-loop/releases/download/v1.0.0/bstack-all-1.0.0.tgz
+npm install --global https://github.com/bstack-tools/all-agent-learning-loop/releases/download/v1.0.1/bstack-all-1.0.1.tgz
 ```
 
 </details>
@@ -212,7 +214,7 @@ cd all-agent-learning-loop
 npm ci --ignore-scripts
 npm run build
 npm pack
-npm install --global ./bstack-all-1.0.0.tgz
+npm install --global ./bstack-all-1.0.1.tgz
 ```
 
 </details>
