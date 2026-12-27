@@ -10,7 +10,7 @@ import { Learning } from './learning.js';
 import { Engine } from './engine.js';
 import type { Repository } from './repository.js';
 import { Store } from './storage.js';
-import { boundedRead } from './security.js';
+import { boundedRead, redact } from './security.js';
 export interface CaptureResult { captured:boolean; queued:boolean; output:unknown|null;skipped?:'paused'|'inbox-full-or-busy' }
 export function capture(home:string,repo:Repository,agent:Exclude<Agent,'manual'>,payload:unknown):CaptureResult {
   const start=performance.now();
@@ -55,7 +55,8 @@ export function capture(home:string,repo:Repository,agent:Exclude<Agent,'manual'
 export function manualObservation(repo:Repository,excerpt:string,session='manual'):Observation {
   const payload={session_id:session,cwd:repo.root,hook_event_name:'UserPromptSubmit',prompt:excerpt,turn_id:randomUUID()};
   const o=normalise('codex',payload,repo);
-  return Observation.parse({...o,agent:'manual',signal:o.signal==='none'?'correction':o.signal,source:'explicit supplied incident',type:'manual'});
+  // A prompt that is not a correction loses its text. Someone who notes one by hand has said that it is.
+  return Observation.parse({...o,excerpt:o.excerpt||redact(excerpt,2048),agent:'manual',signal:o.signal==='none'?'correction':o.signal,source:'explicit supplied incident',type:'manual'});
 }
 export function readEnrolment(home:string,root:string):Repository|null {
   const path=join(home,'enrolled',`${hash(root)}.json`);

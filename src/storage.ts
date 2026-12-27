@@ -76,7 +76,11 @@ export class Store {
     if(this.depth)return fn();
     this.db.exec('BEGIN IMMEDIATE');this.depth++;
     try { const result=fn(); this.db.exec('COMMIT'); return result; }
-    catch (e) { this.db.exec('ROLLBACK'); throw e; }
+    catch (e) {
+      // On a full or failing disk SQLite has already rolled back. Report that error, not this one.
+      try { this.db.exec('ROLLBACK'); } catch { /* nothing left to undo */ }
+      throw e;
+    }
     finally { this.depth--; }
   }
   close():void { this.db.close(); }
