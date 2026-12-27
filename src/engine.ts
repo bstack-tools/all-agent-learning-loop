@@ -9,6 +9,8 @@ import { Store, type IncidentRow, type ProposalRow } from './storage.js';
 import { boundedRead, redact, rejectSensitive, safePath, shellQuote } from './security.js';
 
 interface Evidence {id:string;repo_id:string;kind:string;excerpt:string;source:string;fingerprint:string;provenance?:{authority:string;type:string}}
+const handled="status IN ('dismissed','retired','duplicate') OR id IN (SELECT incident_id FROM recommendations)";
+const handledFailures=`SELECT evidence_id FROM incident_evidence WHERE incident_id IN (SELECT id FROM incidents WHERE repo_id=? AND worktree=? AND session=? AND (${handled}))`;
 export class Engine {
   constructor(readonly store:Store, readonly repo:Repository) {}
   process(limit=200):number {
@@ -20,13 +22,15 @@ export class Engine {
         if(o.historical||o.source.startsWith('import:')){this.store.run('UPDATE observations SET processed=1 WHERE id=?',o.id);continue;}
         let qualifies=o.signal==='correction'||o.signal==='regression';
         if(o.signal==='verification-failure') {
-          const count=this.store.one<{n:number}>('SELECT COUNT(*) n FROM observations WHERE repo_id=? AND worktree=? AND session=? AND signal=?',o.repoId,o.worktree,o.session,o.signal)?.n??0;
+          // Failures already dealt with do not count towards a new problem.
+          const count=this.store.one<{n:number}>(`SELECT COUNT(*) n FROM observations WHERE repo_id=? AND worktree=? AND session=? AND signal=? AND 'ev_'||id NOT IN (${handledFailures})`,o.repoId,o.worktree,o.session,o.signal,o.repoId,o.worktree,o.session)?.n??0;
           qualifies=count>=3;
         }
         if(qualifies) {
           // Same worktree/session and exact redacted signal means additional evidence, never a recurrence.
           const fingerprint=hash(`${o.worktree}:${o.session}:${o.signal}:${o.signal==='verification-failure'?'repeated-verification':o.excerpt.toLowerCase().replace(/\s+/g,' ').trim()}`);
-          let incident=this.store.one<IncidentRow>('SELECT * FROM incidents WHERE repo_id=? AND worktree=? AND fingerprint=? AND status!=? ORDER BY created_at LIMIT 1',o.repoId,o.worktree,fingerprint,'duplicate');
+          let incident=this.store.one<IncidentRow>('SELECT * FROM incidents WHERE repo_id=? AND worktree=? AND fingerprint=? AND status!=? ORDER BY created_at DESC LIMIT 1',o.repoId,o.worktree,fingerprint,'duplicate');
+          if(incident&&o.signal==='verification-failure'&&this.store.one(`SELECT id FROM incidents WHERE id=? AND (${handled})`,incident.id))incident=undefined;
           if(!incident) {
             const incidentId=id('inc'); const ts=now();
             this.store.run('INSERT INTO incidents(id,repo_id,worktree,session,status,fingerprint,analysis,recurrence_count,created_at,updated_at) VALUES(?,?,?,?,?,?,NULL,0,?,?)',incidentId,o.repoId,o.worktree,o.session,'candidate',fingerprint,ts,ts);
@@ -34,7 +38,7 @@ export class Engine {
             incident=this.store.incident(this.repo,incidentId);
           }
           if(o.excerpt) this.store.run('INSERT OR IGNORE INTO incident_evidence VALUES(?,?)',incident.id,`ev_${o.id}`);
-          if(o.signal==='verification-failure')this.store.run(`INSERT OR IGNORE INTO incident_evidence SELECT ?,e.id FROM evidence e JOIN observations prior ON prior.id=e.observation_id WHERE prior.repo_id=? AND prior.worktree=? AND prior.session=? AND prior.signal='verification-failure' AND prior.created_at<=? AND e.source NOT LIKE 'import:%' ORDER BY prior.created_at DESC LIMIT 20`,incident.id,o.repoId,o.worktree,o.session,o.timestamp);
+          if(o.signal==='verification-failure')this.store.run(`INSERT OR IGNORE INTO incident_evidence SELECT ?,e.id FROM evidence e JOIN observations prior ON prior.id=e.observation_id WHERE prior.repo_id=? AND prior.worktree=? AND prior.session=? AND prior.signal='verification-failure' AND prior.created_at<=? AND e.source NOT LIKE 'import:%' AND e.id NOT IN (${handledFailures}) ORDER BY prior.created_at DESC LIMIT 20`,incident.id,o.repoId,o.worktree,o.session,o.timestamp,o.repoId,o.worktree,o.session);
 
         }
         this.store.run('UPDATE observations SET processed=1 WHERE id=?',o.id);
@@ -138,6 +142,7 @@ export class Engine {
       this.store.run('UPDATE incidents SET status=?,updated_at=?,retired_reason=? WHERE id=?',target,now(),target==='retired'?redact(reason):null,incidentId);
       if(target==='retired'||(incident.status==='proposed'&&['dismissed','investigating'].includes(target)))this.store.run("UPDATE proposals SET status='retired',updated_at=? WHERE incident_id=?",now(),incidentId);
       this.store.audit(this.repo.id,incidentId,`state:${target}`,{reason:redact(reason),filesRemoved:false});
+      if(['dismissed','retired'].includes(target))this.finishWork(incidentId);
     });
   }
   merge(sourceId:string,targetId:string,reason:string):void {
@@ -157,6 +162,7 @@ export class Engine {
       this.store.run('INSERT OR IGNORE INTO incident_evidence SELECT ?,evidence_id FROM incident_evidence WHERE incident_id=?',targetId,sourceId);
       this.store.run("UPDATE incidents SET status='duplicate',merged_into=?,updated_at=? WHERE id=?",targetId,now(),sourceId);
       this.store.audit(this.repo.id,sourceId,'merged',{targetId,reason:redact(reason),recurrenceIncrement:0});
+      this.finishWork(sourceId);
     });
   }
   similar(incidentId:string):{id:string;overlap:number}[] {
@@ -264,6 +270,10 @@ Everything before "learn" is the exact CLI prefix for every other ALL command. T
     const context=this.batchText(batchId,this.store.one<{session:string}>('SELECT session FROM batches WHERE id=?',batchId)!.session);
     const emitted=hookContextChars(context);if(emitted>limit)return null;
     chargeContext(this.store,this.repo,scopes,emitted);return {id:batchId,context};
+  }
+  private finishWork(incidentId:string):void {
+    this.store.run("UPDATE work_claims SET state='completed',updated_at=? WHERE candidate_id=? AND state IN ('offered','accepted','in-progress')",now(),incidentId);
+    this.completeBatches();
   }
   private completeBatches():void {
     for(const batch of this.store.all<{id:string;candidate_ids:string}>("SELECT id,candidate_ids FROM batches WHERE repo_id=? AND worktree=? AND status='leased'",this.repo.id,this.repo.worktree)) {

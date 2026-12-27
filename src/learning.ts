@@ -51,9 +51,18 @@ export class Learning {
     const incident=this.store.incident(this.repo,incidentId);this.engine.assertWorktree(incident.worktree);
     if(this.engine.hasRestrictedHistory(incidentId))throw new Error('Historical analysis is restricted');
   }
+  /** Kept lessons outlive the quotes behind them. Text erased by retention is fine; changed text is not. */
+  private unaltered(incidentId:string,refs:{id:string;fingerprint?:string}[]):boolean {
+    const available=new Map(this.engine.evidence(incidentId).map(e=>[e.id,e]));
+    return refs.every(ref=>{const e=available.get(ref.id);return !!e&&(ref.fingerprint===undefined||e.fingerprint===ref.fingerprint)&&(e.excerpt==='[expired by retention]'||hash(e.excerpt)===e.fingerprint);});
+  }
+  /** A result handed in before the last reopening was turned down then, so it no longer counts. */
+  private superseded(recommendationId:string,outcomeId:string):boolean {
+    return !!this.store.one("SELECT id FROM audit WHERE repo_id=? AND entity=? AND action='recommendation:reopen' AND rowid>(SELECT MAX(rowid) FROM audit WHERE repo_id=? AND entity=? AND action='engineering-evidence-supplied' AND json_extract(detail,'$.outcomeId')=?)",this.repo.id,recommendationId,this.repo.id,recommendationId,outcomeId);
+  }
   private evidence(incidentId:string,evidenceIds:string[]):void {
     const available=new Map(this.engine.evidence(incidentId).map(e=>[e.id,e]));
-    for(const ref of evidenceIds)if(!available.has(ref)||available.get(ref)!.excerpt==='[expired by retention]'||hash(available.get(ref)!.excerpt)!==available.get(ref)!.fingerprint)throw new Error('Retained evidence linked to this incident is required');
+    for(const ref of evidenceIds)if(!available.has(ref)||available.get(ref)!.excerpt==='[expired by retention]'||hash(available.get(ref)!.excerpt)!==available.get(ref)!.fingerprint)throw new Error('Retained evidence linked to this incident is required: its saved text has changed, or is past the time limit and was erased');
   }
   row(recommendationId:string):RecommendationRow {
     const row=this.store.one<RecommendationRow>('SELECT * FROM recommendations WHERE id=? AND repo_id=? AND worktree=?',recommendationId,this.repo.id,this.repo.worktree);
@@ -126,7 +135,7 @@ export class Learning {
           reproducedLevel=receipt.level==='representative-fixture'?'independently-reproduced-fixture':receipt.level==='historical'?'independently-reproduced-historical':null;
         }
       }catch{/* unavailable evidence */}
-      return {id:outcome.id,digest:outcome.digest,data,retained,level:!retained?'evidence-unavailable':outcome.reviewed_digest!==outcome.digest?'supplied-evidence':reproducedLevel??'reviewed-external',reviewed:outcome.reviewed_digest===outcome.digest,assurance:'No future preservation, current enforcement or prevention claim'};
+      return {id:outcome.id,digest:outcome.digest,data,retained,superseded:this.superseded(row.id,outcome.id),level:!retained?'evidence-unavailable':outcome.reviewed_digest!==outcome.digest?'supplied-evidence':reproducedLevel??'reviewed-external',reviewed:outcome.reviewed_digest===outcome.digest,assurance:'No future preservation, current enforcement or prevention claim'};
     });
   }
   change(recommendationId:string,action:string,digest:string,reason:string,hours=24):unknown {
@@ -140,9 +149,9 @@ export class Learning {
       if(action==='defer'&&(!Number.isFinite(hours)||hours<1||hours>720))throw new Error('Deferral must be 1–720 hours');
       if(['complete','no-change'].includes(action)){
         if(row.review_status!=='reviewed')throw new Error('Review the exact recommendation before resolution');
-        const outcomes=this.outcomes(row) as {retained:boolean;reviewed:boolean;data:{result:string}}[];
+        const outcomes=this.outcomes(row) as {retained:boolean;reviewed:boolean;superseded:boolean;data:{result:string}}[];
         const results=action==='no-change'?['already-addressed']:['improved','already-addressed'];
-        if(!outcomes.some(o=>o.retained&&o.reviewed&&results.includes(o.data.result)))throw new Error('Resolution requires retained, reviewed engineering evidence with an appropriate result');
+        if(!outcomes.some(o=>o.retained&&o.reviewed&&!o.superseded&&results.includes(o.data.result)))throw new Error('Resolution requires retained, reviewed engineering evidence with an appropriate result');
       }
       const resolution=action==='review'?row.resolution:action==='accept'?'accepted':action==='dismiss'?'dismissed':action==='defer'?'deferred':action==='reopen'?'open':action==='complete'?'completed':'no-change';
       this.store.run('UPDATE recommendations SET review_status=?,resolution=?,deferred_until=?,updated_at=? WHERE id=?',action==='review'?'reviewed':action==='reopen'?'provisional':row.review_status,resolution,action==='defer'?new Date(Date.now()+hours*3600000).toISOString():null,now(),row.id);
@@ -162,7 +171,12 @@ export class Learning {
     const data=JSON.stringify({...input,recommendationDigest:row.digest,evidence,...(receipt?{verificationReceiptDigest:hash(receipt)}:{})}),digest=hash(data);
     return this.store.tx(()=>{
       const existing=this.store.one<OutcomeRow>('SELECT * FROM learning_outcomes WHERE recommendation_id=? AND digest=?',row.id,digest);
-      if(existing)return {id:existing.id,digest,level:existing.reviewed_digest===digest?'reviewed-external':'supplied-evidence'};
+      if(existing&&!this.superseded(row.id,existing.id))return {id:existing.id,digest,level:existing.reviewed_digest===digest?'reviewed-external':'supplied-evidence'};
+      if(existing) {
+        // Handed in again after a reopening: it needs a fresh look by the person.
+        this.store.run('UPDATE learning_outcomes SET reviewed_digest=NULL WHERE id=?',existing.id);
+        this.store.audit(this.repo.id,row.id,'engineering-evidence-supplied',{outcomeId:existing.id,digest,level:'supplied-evidence'});return {id:existing.id,digest,level:'supplied-evidence'};
+      }
       const outcomeId=id('learning');this.store.run('INSERT INTO learning_outcomes VALUES(?,?,?,?,?,NULL,?)',outcomeId,row.id,this.repo.id,data,digest,now());
       this.store.audit(this.repo.id,row.id,'engineering-evidence-supplied',{outcomeId,digest,level:'supplied-evidence'});return {id:outcomeId,digest,level:'supplied-evidence'};
     });
@@ -179,11 +193,18 @@ export class Learning {
       return {id:outcomeId,level:'reviewed-external',independentExecution:false};
     });
   }
+  /** The person confirmed a result for exactly this lesson, and nothing behind it was changed since. */
+  private confirmed(row:RecommendationRow):boolean {
+    return this.store.all<OutcomeRow>('SELECT * FROM learning_outcomes WHERE recommendation_id=? AND reviewed_digest=digest',row.id).some(o=>{
+      const data=JSON.parse(o.data) as {recommendationDigest:string;evidence:{id:string;fingerprint:string}[]};
+      return hash(o.data)===o.digest&&data.recommendationDigest===row.digest&&!this.superseded(row.id,o.id)&&this.unaltered(row.incident_id,data.evidence);
+    });
+  }
   private rows():RecommendationRow[]{return this.store.all<RecommendationRow>('SELECT * FROM recommendations WHERE repo_id=? AND worktree=? ORDER BY updated_at DESC,id',this.repo.id,this.repo.worktree).filter(r=>!this.engine.hasRestrictedHistory(r.incident_id)).map(r=>this.row(r.id));}
   /** Suggestions a person can act on now. Ones with a reported result come first. */
   open():{id:string;waitingOnAgent:boolean}[] {
     const due=this.rows().filter(r=>['open','accepted'].includes(r.resolution)||r.resolution==='deferred'&&!!r.deferred_until&&r.deferred_until<=now());
-    const reported=new Set(this.store.all<{recommendation_id:string}>('SELECT recommendation_id FROM learning_outcomes WHERE repo_id=? AND reviewed_digest IS NULL',this.repo.id).map(o=>o.recommendation_id));
+    const reported=new Set(this.store.all<{id:string;recommendation_id:string}>('SELECT id,recommendation_id FROM learning_outcomes WHERE repo_id=? AND reviewed_digest IS NULL',this.repo.id).filter(o=>!this.superseded(o.recommendation_id,o.id)).map(o=>o.recommendation_id));
     const rank=(r:RecommendationRow):number=>reported.has(r.id)?0:r.resolution==='accepted'?2:1;
     return due.sort((a,b)=>rank(a)-rank(b)).map(r=>({id:r.id,waitingOnAgent:rank(r)===2}));
   }
@@ -245,11 +266,11 @@ export class Learning {
     const prompt=query.slice(0,2048);
     return this.rows().filter(r=>r.review_status==='reviewed'&&['completed','no-change'].includes(r.resolution)).map(r=>{
       const d=RecommendationInput.parse(JSON.parse(r.data));
-      try{this.evidence(r.incident_id,d.evidenceIds);}catch{return null;}
+      if(!this.unaltered(r.incident_id,d.evidenceIds.map(id=>({id}))))return null;
       if(d.scope.kind==='task'&&d.scope.target!==session)return null;
       if(d.scope.kind==='subsystem'&&!prompt.toLowerCase().includes(d.scope.target.toLowerCase()))return null;
       const score=relevance(prompt,d.failure,`${d.expectedBehaviour} ${d.preventionMechanism}`);
-      if(!score||!(this.outcomes(r) as {retained:boolean;reviewed:boolean}[]).some(o=>o.retained&&o.reviewed))return null;
+      if(!score||!this.confirmed(r))return null;
       return {id:r.id,score,text:`Reviewed engineering lesson ${r.id}: ${sentence(d.failure,200)} Expected: ${sentence(d.expectedBehaviour,200)} Recommendation: ${sentence(d.preventionMechanism,250)} The developer confirmed this earlier. Keep it working if your change touches it, and ignore it if it does not apply.`};
     }).filter(x=>x!==null).sort((a,b)=>b.score-a.score).slice(0,3).map(({id,text})=>({id,text}));
   }

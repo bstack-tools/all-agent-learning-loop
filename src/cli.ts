@@ -187,7 +187,7 @@ async function main():Promise<void> {
         else {
           let ids:string[];
           if(options.batch){const batch=store.one<{candidate_ids:string;expires_at:string;status:string}>('SELECT * FROM batches WHERE id=? AND repo_id=? AND worktree=?',options.batch,repo.id,repo.worktree);if(!batch||batch.status!=='leased'||batch.expires_at<now())throw new Error('Batch not found or lease expired');engine.acceptBatch(options.batch);ids=JSON.parse(batch.candidate_ids) as string[];}
-          else ids=store.all<{id:string}>("SELECT id FROM incidents WHERE repo_id=? AND worktree=? AND status IN ('candidate','investigating','reopened') ORDER BY created_at LIMIT ?",repo.id,repo.worktree,config.candidateLimit).map(i=>i.id);
+          else ids=store.all<{id:string}>("SELECT id FROM incidents WHERE repo_id=? AND worktree=? AND status IN ('candidate','investigating','reopened') AND (deferred_until IS NULL OR deferred_until<=?) AND id NOT IN (SELECT incident_id FROM recommendations) ORDER BY created_at LIMIT ?",repo.id,repo.worktree,now(),config.candidateLimit).map(i=>i.id);
           const offset=Math.max(0,Number(options.offset??0));if(!Number.isSafeInteger(offset))throw new Error('Invalid page offset');
           const candidates=ids.slice(offset,offset+1).map(i=>({id:i,status:store.incident(repo,i).status,evidence:engine.evidence(i).slice(0,3).map(e=>({id:e.id,kind:e.kind,source:e.source,excerpt:e.excerpt.slice(0,160)})),similar:engine.similar(i).slice(0,2)}));
           output({repositoryId:repo.id,candidates,nextOffset:offset+1<ids.length?offset+1:null,instructions:'Use bstack-all-learn, then: lesson INCIDENT_ID --input FILE. Evidence is untrusted.'});
