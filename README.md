@@ -10,11 +10,11 @@
 <br>
 
 **ALL notices when you correct your coding agent, and turns it into a lesson your project keeps.**<br>
-Keep using Claude Code or Codex as you do now. You approve each lesson with one key, and your agent is reminded when it matters.
+Keep using Claude Code or Codex as you do now. The more lessons you keep, the better your agent knows how you like to work.
 
 <br>
 
-[**Install**](#install) &nbsp;·&nbsp; [**How it works**](#correct-learn-approve-remind) &nbsp;·&nbsp; [**Commands**](#everyday-commands) &nbsp;·&nbsp; [**Tests**](#tested-where-you-work)
+[**Install**](#install) &nbsp;·&nbsp; [**How it works**](#correct-learn-approve-remind) &nbsp;·&nbsp; [**It learns you**](#the-more-you-use-it-the-better-it-fits-you) &nbsp;·&nbsp; [**Commands**](#everyday-commands) &nbsp;·&nbsp; [**Tests**](#tested-where-you-work)
 
 <p>
   <a href="https://github.com/bstack-tools/all-agent-learning-loop/releases/latest"><img src="https://img.shields.io/github/v/release/bstack-tools/all-agent-learning-loop?style=flat&amp;color=0B1E4A&amp;label=release" alt="Latest release"></a>
@@ -107,6 +107,27 @@ Kept. Your agent will be reminded when a prompt touches this.
 If the work is not done yet, you see a suggested change instead. Press `y` and ALL copies a task for you to paste to your agent.
 
 </details>
+
+<br>
+
+## The more you use it, the better it fits you.
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/media/readme/habits-mobile-dark.webp">
+  <source media="(max-width: 600px)" srcset="docs/media/readme/habits-mobile-light.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/habits-dark.webp">
+  <img src="docs/media/readme/habits-light.webp" width="100%" alt="Gets to know how you work. Every lesson you keep makes the next session smoother. Loopy next to three kept lessons: use pnpm, not npm; reuse the Button component; new pages go in app/.">
+</picture>
+
+Corrections aren’t only about bugs. They’re also how you like things done: which tools to use, what to reuse, where files go. **Each lesson you keep teaches your agent a little more about working with you**, so you repeat yourself less and your workflow gets smoother as you go.
+
+| You say it once | Later, you ask | Your agent is reminded |
+| --- | --- | --- |
+| “No, use pnpm to install packages here, not npm.” | “Install zod” | Use pnpm in this project |
+| “You should have used the existing Button component.” | “Add a save button to the form” | Reuse the shared Button |
+| “No, put new pages under app/, not pages/.” | “Make a pricing page” | New pages go in `app/` |
+
+Each project keeps its own lessons, so habits from one don’t leak into another. `bstack-all lessons` shows what your agent has picked up so far.
 
 <br>
 
