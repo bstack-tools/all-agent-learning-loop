@@ -1,56 +1,85 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/hero-dark.svg">
-  <img src="docs/media/readme/hero-light.svg" width="100%" alt="bstack ALL: turn corrections into lessons. Agent Learning Loop for coding agents.">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/media/readme/hero-mobile-dark.webp">
+  <source media="(max-width: 600px)" srcset="docs/media/readme/hero-mobile-light.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/hero-dark.webp">
+  <img src="docs/media/readme/hero-light.webp" width="100%" alt="bstack ALL. Make every correction count. Loopy, a round smiling character inside a neon loop, holds a kept lesson.">
 </picture>
 
-**ALL notices when you correct your coding agent, and helps the fix last.**<br>
-Keep using Claude Code or Codex as you do now. Say yes to the lessons worth keeping, and your agent is reminded of them later.
+<br>
 
-[**Install**](#install) &nbsp;·&nbsp; [**See it work**](#one-correction-start-to-finish) &nbsp;·&nbsp; [**What is tested**](#what-is-tested)
+**ALL notices when you correct your coding agent, and turns it into a lesson your project keeps.**<br>
+Keep using Claude Code or Codex as you do now. You approve each lesson with one key, and your agent is reminded when it matters.
 
-[![Node.js 24.13+](https://img.shields.io/badge/Node.js-24.13%2B-397548?style=flat)](package.json)
-[![MIT license](https://img.shields.io/badge/license-MIT-397548?style=flat)](LICENSE)
-[![Early release](https://img.shields.io/badge/status-early_release-b66d26?style=flat)](#what-is-tested)
+<br>
 
-<sub>Runs on your computer · Uses the agent you already have · Never edits your code</sub>
+[**Install**](#install) &nbsp;·&nbsp; [**How it works**](#correct-learn-approve-remind) &nbsp;·&nbsp; [**Commands**](#everyday-commands) &nbsp;·&nbsp; [**Tests**](#tested-where-you-work)
+
+<p>
+  <a href="https://github.com/bstack-tools/all-agent-learning-loop/releases/latest"><img src="https://img.shields.io/github/v/release/bstack-tools/all-agent-learning-loop?style=flat&amp;color=0B1E4A&amp;label=release" alt="Latest release"></a>
+  <a href="https://github.com/Brendan-Lim/homebrew-tap"><img src="https://img.shields.io/badge/Homebrew-bstack--all-FBB040?style=flat&amp;logo=homebrew&amp;logoColor=white" alt="Install with Homebrew"></a>
+  <a href="docs/integrations.md"><img src="https://img.shields.io/badge/macOS_%2B_Linux-55677D?style=flat" alt="Runs on macOS and Linux"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/bstack-tools/all-agent-learning-loop?style=flat&amp;color=2ea44f" alt="MIT license"></a>
+  <a href=".github/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/bstack-tools/all-agent-learning-loop/ci.yml?branch=main&amp;event=push&amp;style=flat&amp;label=tests&amp;logo=githubactions&amp;logoColor=white" alt="Test status on main"></a>
+</p>
+
+<sub>Free and open source &nbsp;·&nbsp; Runs on your computer &nbsp;·&nbsp; No extra API key &nbsp;·&nbsp; Never edits your code</sub>
 
 </div>
 
 <br>
 
-## A correction should leave something useful behind
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/media/readme/still-mobile-dark.webp">
+  <source media="(prefers-reduced-motion: reduce) and (max-width: 600px)" srcset="docs/media/readme/still-mobile-light.webp">
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/media/readme/still-dark.webp">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/readme/still-light.webp">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/media/readme/demo-mobile-dark.svg">
+  <source media="(max-width: 600px)" srcset="docs/media/readme/demo-mobile-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/demo-dark.svg">
+  <img src="docs/media/readme/demo-light.svg" width="100%" alt="Three steps. Correct: you tell Claude Code it forgot the click handler, it fixes the card, and ALL has a lesson to confirm. Approve: bstack-all review shows what went wrong and how it stays fixed, and you press y. Remind: in a new session you ask for the card to be rewritten, ALL reminds the agent, and the click handler stays.">
+</picture>
+
+<p align="center"><sub>A real run with Claude Code, shortened.</sub></p>
+
+<br>
+
+## You shouldn’t have to say it twice.
 
 You tell your agent it forgot the click handler. It says sorry and puts it back. Next week, in a new session, it forgets again, because nothing from that conversation was kept.
 
-ALL (**Agent Learning Loop**) keeps it. It records the correction, has your own agent write down what went wrong and what keeps it fixed, and shows you the result. If you say yes, the lesson stays with the project.
+**ALL (Agent Learning Loop) keeps it.** Your own agent writes down what went wrong and what keeps it fixed. You read it, press `y`, and the lesson stays with the project.
 
-## Correct. Review. Keep.
+<br>
 
-```mermaid
-flowchart LR
-    A[You correct your agent] --> B[ALL notes it]
-    B --> C[Your agent fixes it and writes the lesson]
-    C --> D{You review}
-    D -->|yes| G[Reminder on related prompts]
-    D -->|no| H[Dropped]
-```
+## Correct. Learn. Approve. Remind.
 
-1. **You work as usual.** When a prompt reads like a correction ("you forgot…"), or a test command keeps failing, ALL saves that excerpt on your computer.
-2. **Your agent writes down the lesson.** When it has finished your work, ALL asks it what went wrong and what keeps it fixed. If the fix is not done yet, it suggests one instead. This uses the agent you already have open: no extra API key, but some of its normal allowance.
-3. **You decide.** `bstack-all review` shows one at a time, with one key for each answer. Nothing is kept until you say so.
-4. **The lesson stays.** ALL reminds your agent when a later prompt touches the same thing, and stays quiet when it does not.
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/media/readme/steps-mobile-dark.webp">
+  <source media="(max-width: 600px)" srcset="docs/media/readme/steps-mobile-light.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/steps-dark.webp">
+  <img src="docs/media/readme/steps-light.webp" width="100%" alt="Four steps: Correct, Learn, Approve, Remind.">
+</picture>
 
-## One correction, start to finish
+**1 · Correct.** Work as usual. When a prompt reads like a correction (“you forgot…”), or a test command keeps failing, ALL saves that excerpt on your computer.
 
-This is a real run with Claude Code on a small demo project. We told it:
+**2 · Learn.** When your agent has finished your work, ALL asks it what went wrong and what keeps it fixed. This is the agent you already have open, so there is no extra API key. It uses a little of your normal allowance.
 
-> You forgot to keep the click handler on the card when you added sale prices.
+**3 · Approve.** `bstack-all review` shows one lesson at a time, with one key for each answer. Nothing is kept until you say so.
 
-It fixed the card, added a test, and ended with: *"ALL has a lesson for you to confirm. Run: bstack-all review"*. That shows:
+**4 · Remind.** When a later prompt touches the same thing, your agent gets the lesson. When it doesn’t, ALL stays quiet.
+
+<details>
+<summary><strong>See a full review, word for word</strong></summary>
+
+<br>
 
 ```text
+Suggestion 1 of 1
+
+What you said
+  You forgot to keep the click handler on the card when you added sale prices.
 What went wrong
   The card click handler (onClick calling onOpen with the product id) was
   dropped from card() when sale prices were added.
@@ -65,6 +94,8 @@ Not certain
 What your agent reports
   Restored the onOpen parameter and onClick handler in card.js, and added
   tests for the click handler and the sale price text.
+Not covered
+  Keyboard activation is not covered.
 Evidence it gave
   npm test: 3 tests, 3 passed, 0 failed
 ALL has not run this itself, so check it as you would any change.
@@ -73,36 +104,86 @@ Is it fixed? [y] yes, keep the lesson  [n] no, reopen it  [q] quit  Enter to ski
 Kept. Your agent will be reminded when a prompt touches this.
 ```
 
-Then, in a new session, we asked for the card to be rewritten from scratch. ALL passed on the lesson, and the new card kept its click handler.
+If the work is not done yet, you see a suggested change instead. Press `y` and ALL copies a task for you to paste to your agent.
 
-If the work is not done yet, you see a suggested change instead. Press `y` and ALL copies a task for you to paste to your agent. It does not send the task or change any code itself.
+</details>
+
+<br>
+
+## Why use ALL
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<b>Fix it once</b><br>
+A correction helps the next session too, not only this one.
+</td>
+<td width="50%" valign="top">
+<b>You have the last word</b><br>
+Every lesson waits for your <code>y</code>. Changed your mind? <code>bstack-all forget</code> drops it.
+</td>
+</tr>
+<tr>
+<td valign="top">
+<b>Quiet until it matters</b><br>
+Reminders match the subject of your prompt. Common words don’t count, so unrelated prompts are left alone.
+</td>
+<td valign="top">
+<b>Lessons with evidence</b><br>
+Your agent says what it changed, what it tested and what it isn’t sure about, all on one screen.
+</td>
+</tr>
+<tr>
+<td valign="top">
+<b>Works with the agent you have</b><br>
+Connects to Claude Code and Codex through their own hooks. No new app and no extra account.
+</td>
+<td valign="top">
+<b>Your files stay yours</b><br>
+ALL never edits your code, <code>CLAUDE.md</code> or <code>AGENTS.md</code>. It adds only its own hooks and two skill files.
+</td>
+</tr>
+</table>
+
+<br>
 
 ## Install
 
-With Homebrew, on macOS or Linux:
+**1.** Get ALL, on macOS or Linux:
 
 ```sh
 brew install Brendan-Lim/tap/bstack-all
 ```
 
-Or with npm, if you have **Node.js 24.13 or later** and Git:
-
-```sh
-npm install --global https://github.com/bstack-tools/all-agent-learning-loop/releases/download/v1.0.0/bstack-all-1.0.0.tgz
-```
-
-Then, in the project you want it to learn from:
+**2.** Connect it, in the project you want it to learn from:
 
 ```sh
 bstack-all init
 ```
 
-This connects ALL to Claude Code and Codex, whichever you have, and tells you which files it wrote. Add `--dry-run` to see them first, or `--agents claude-code` to connect only one.
+**3.** Restart your agent session. In Codex, also type `/hooks` and trust ALL.
 
-**Restart your agent session** so that it picks up the hooks. In Codex, also type `/hooks` and trust ALL, because Codex skips new hooks until you do.
+That’s it. Work as usual, and run `bstack-all review` when your agent says a lesson is ready.
+
+<sub>`init` connects Claude Code and Codex, whichever you have, and tells you which files it wrote. Add `--dry-run` to see them first, or `--agents claude-code` to connect only one.</sub>
 
 <details>
-<summary><b>Build it from source</b></summary>
+<summary><strong>Install with npm</strong></summary>
+
+<br>
+
+You need **Node.js 24.13 or later** and Git.
+
+```sh
+npm install --global https://github.com/bstack-tools/all-agent-learning-loop/releases/download/v1.0.0/bstack-all-1.0.0.tgz
+```
+
+</details>
+
+<details>
+<summary><strong>Build it from source</strong></summary>
+
+<br>
 
 ```sh
 git clone https://github.com/bstack-tools/all-agent-learning-loop.git
@@ -116,13 +197,17 @@ npm install --global ./bstack-all-1.0.0.tgz
 </details>
 
 <details>
-<summary><b>Upgrade from 0.2</b></summary>
+<summary><strong>Upgrade from 0.2</strong></summary>
+
+<br>
 
 Install 1.0 the same way, then run `bstack-all init` again in each project. Your earlier records are kept. The new version upgrades its database, and 0.2 cannot open it afterwards, so copy `~/.local/share/bstack-all` first if you may want to go back.
 
 1.0 no longer writes safeguard files into your project. Your agent does that work instead, once you say yes. [Upgrade guide](docs/learning-030/MIGRATION.md)
 
 </details>
+
+<br>
 
 ## Everyday commands
 
@@ -137,43 +222,50 @@ Install 1.0 the same way, then run `bstack-all init` again in each project. Your
 | `bstack-all doctor` | Check the installation |
 | `bstack-all uninstall` | Disconnect the project |
 
-At a terminal you get plain text. Agents and scripts get JSON, kept short so that it does not fill up your agent's context. `bstack-all help advanced` lists everything else.
+You get plain text at a terminal. Agents and scripts get short JSON. `bstack-all help advanced` lists everything else.
+
+<br>
 
 ## Your project, your controls
 
 - **It stays on your computer.** ALL makes no network or model calls and collects no telemetry. Records live outside your repository, in `~/.local/share/bstack-all`.
-- **Your agent does see corrections.** It has to read them to write a suggestion, so those excerpts go to your agent's provider like the rest of your session.
-- **It never edits your code.** It adds only its own hooks and two skill files, and leaves your `CLAUDE.md` and `AGENTS.md` alone.
-- **Secrets are filtered, not guaranteed.** Common key and token formats are removed before saving. Personal or confidential text is not detected.
-- **You can leave at any time.** `uninstall` removes ALL's own files and keeps your records. `bstack-all privacy --delete --confirm` deletes a project's records.
+- **Your agent sees the corrections.** It reads them to write the lesson, so those excerpts go to your agent’s provider like the rest of your session.
+- **Common secrets are removed before saving.** ALL filters well-known key and token formats. It does not recognise personal or confidential text.
+- **Leave whenever you like.** `uninstall` removes ALL’s own files and keeps your records. `bstack-all privacy --delete --confirm` deletes a project’s records too.
 
 [Privacy in detail](docs/privacy-security.md) · [Security policy](SECURITY.md)
 
-## What is tested
+<br>
+
+## Tested where you work
 
 | Where | What works |
 | --- | --- |
-| Claude Code, in a terminal | The whole loop with a real model: correction, fix, lesson, and the reminder in a new session |
-| Codex, in a terminal | Hooks, saved corrections and ALL's request to the model, in the real app |
-| macOS and Linux | The full test suite, on every change |
+| **Claude Code**, in a terminal | The whole loop with a real model: correction, fix, lesson, and the reminder in a new session |
+| **Codex**, in a terminal | Hooks, saved corrections and ALL’s request to the model, in the real app |
+| **macOS and Linux** | The full test suite, on every change |
 
-Still to come: the lesson step with a live model in Codex, the VS Code extensions, and Windows. [How each check was done](docs/integrations.md)
+In the repo’s own detection test, ALL catches **13 of 17 corrections with no false alarms** on 15 other messages. For anything it misses, use `bstack-all learn --text`.
 
-In the repo's own detection test, ALL catches 13 of 17 corrections with no false alarms on 15 other messages (`npm run evaluate:detection`). For anything it misses, use `bstack-all learn --text`.
+**What’s next:** the lesson step with a live model in Codex, the VS Code extensions, and Windows. [How each check was done](docs/integrations.md)
 
-Using ALL in your daily work? [Tell us how it goes](https://github.com/bstack-tools/all-agent-learning-loop/issues).
+<br>
 
 ## Open source
 
-ALL is [MIT licensed](LICENSE) and written in TypeScript. It stores its records in Node's built-in SQLite, has one dependency (Zod) and runs no background process.
+ALL is [MIT licensed](LICENSE) and written in TypeScript. It stores its records in Node’s built-in SQLite, has one dependency (Zod) and runs no background process. To check a change, run `npm ci --ignore-scripts` and `npm run verify`.
 
-```sh
-npm ci --ignore-scripts
-npm run verify
-```
+Using ALL in your daily work? [Tell us how it goes](https://github.com/bstack-tools/all-agent-learning-loop/issues).
 
 [Workflow in detail](docs/workflow.md) · [Troubleshooting](docs/troubleshooting.md) · [Architecture](docs/architecture.md) · [Build and test](docs/building.md) · [Contribute](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 <br>
 
-<div align="center"><sub>Part of <a href="https://github.com/bstack-tools">bstack</a>, small tools for working with coding agents.</sub></div>
+<div align="center">
+
+<img src="docs/media/readme/loopy.webp" width="150" alt="Loopy smiles.">
+
+<sub>Make every correction count.</sub><br>
+<sub>Part of <a href="https://github.com/bstack-tools"><b>bstack</b></a> &nbsp;·&nbsp; Built by <a href="https://github.com/Brendan-Lim">Brendan Lim</a></sub>
+
+</div>
