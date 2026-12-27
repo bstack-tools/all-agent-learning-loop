@@ -2,7 +2,7 @@
 
 Short version: copy your records folder (`~/.local/share/bstack-all`) if you may want to go back, install 1.0, then run `bstack-all init` again in each project and restart your agent session. The rest of this page is the detail.
 
-Use Node 24.13+ and the reviewed `bstack-all-1.0.0.tgz`. Install with dependency lifecycle scripts disabled. Zod 4.1.12 is pinned. If registry access is unavailable, provide a reviewed offline copy; smoke receipts identify that provisioning separately from registry availability.
+Use Node 24.13+ and the reviewed `bstack-all-1.0.1.tgz`. Install with dependency lifecycle scripts disabled. Zod 4.1.12 is pinned. If registry access is unavailable, provide a reviewed offline copy; smoke receipts identify that provisioning separately from registry availability.
 
 Stop cooperative ALL sessions/writers and take a filesystem-consistent private-state backup before upgrade if rollback is needed. Keep the same private `--data` directory, outside the repository, owned by you with mode 700. Never copy live private state into a source repository. No live user state was opened or migrated during development.
 

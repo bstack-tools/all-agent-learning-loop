@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1
+
+### Fixed
+
+- **`bstack-all learn --text` works with any wording.** Text that ALL would not have noticed by itself, such as "Always use British spelling", was saved without its words, so your agent could not make a lesson of it.
+- When a save fails, for example on a full disk, ALL now shows the real reason.
+
 ## 1.0.0
 
 The first full release. ALL now keeps lessons instead of writing test files into your project. Your agent does the work, and you confirm the result.
