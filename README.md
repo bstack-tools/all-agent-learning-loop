@@ -4,12 +4,12 @@
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/media/readme/hero-mobile-dark.webp">
   <source media="(max-width: 600px)" srcset="docs/media/readme/hero-mobile-light.webp">
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/hero-dark.webp">
-  <img src="docs/media/readme/hero-light.webp" width="100%" alt="bstack ALL. Make every correction count. Loopy, a round smiling character inside a neon loop, holds a kept lesson.">
+  <img src="docs/media/readme/hero-light.webp" width="100%" alt="Agent Learning Loop (ALL). Make every correction count. A smug clay elephant with a knot in its trunk. You tell it: you forgot the click handler. It keeps lesson 1: keep the click handler, approved by you.">
 </picture>
 
 <br>
 
-**ALL notices when you correct your coding agent, and turns it into a lesson your project keeps.**<br>
+**Agent Learning Loop (ALL) notices when you correct your coding agent, and turns it into a lesson your project keeps.**<br>
 Keep using Claude Code or Codex as you do now. The more lessons you keep, the better your agent knows how you like to work.
 
 <br>
@@ -17,7 +17,7 @@ Keep using Claude Code or Codex as you do now. The more lessons you keep, the be
 [**Install**](#install) &nbsp;·&nbsp; [**How it works**](#correct-learn-approve-remind) &nbsp;·&nbsp; [**It learns you**](#the-more-you-use-it-the-better-it-fits-you) &nbsp;·&nbsp; [**Commands**](#everyday-commands) &nbsp;·&nbsp; [**Tests**](#tested-where-you-work)
 
 <p>
-  <a href="https://github.com/bstack-tools/all-agent-learning-loop/releases/latest"><img src="https://img.shields.io/github/v/release/bstack-tools/all-agent-learning-loop?style=flat&amp;color=0B1E4A&amp;label=release" alt="Latest release"></a>
+  <a href="https://github.com/bstack-tools/all-agent-learning-loop/releases/latest"><img src="https://img.shields.io/github/v/release/bstack-tools/all-agent-learning-loop?style=flat&amp;color=5B2BD9&amp;label=release" alt="Latest release"></a>
   <a href="https://github.com/Brendan-Lim/homebrew-tap"><img src="https://img.shields.io/badge/Homebrew-bstack--all-FBB040?style=flat&amp;logo=homebrew&amp;logoColor=white" alt="Install with Homebrew"></a>
   <a href="docs/integrations.md"><img src="https://img.shields.io/badge/macOS_%2B_Linux-55677D?style=flat" alt="Runs on macOS and Linux"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/bstack-tools/all-agent-learning-loop?style=flat&amp;color=2ea44f" alt="MIT license"></a>
@@ -59,7 +59,7 @@ You tell your agent it forgot the click handler. It says sorry and puts it back.
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/media/readme/steps-mobile-dark.webp">
   <source media="(max-width: 600px)" srcset="docs/media/readme/steps-mobile-light.webp">
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/steps-dark.webp">
-  <img src="docs/media/readme/steps-light.webp" width="100%" alt="Four steps: Correct, Learn, Approve, Remind.">
+  <img src="docs/media/readme/steps-light.webp" width="100%" alt="Four steps, acted out by the elephant. Correct: you point out what your agent got wrong, and its trunk droops. Learn: it writes down what keeps it fixed, and curls its trunk. Approve: you say yes, the lesson is kept, and it ties a knot in its trunk. Remind: next time it matters, the lesson is there.">
 </picture>
 
 **1 · Correct.** Work as usual. When a prompt reads like a correction (“you forgot…”) or a wish (“I prefer…”, “always…”), or a test command keeps failing, ALL saves that excerpt on your computer.
@@ -116,7 +116,7 @@ If the work is not done yet, you see a suggested change instead. Press `y` and A
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/media/readme/habits-mobile-dark.webp">
   <source media="(max-width: 600px)" srcset="docs/media/readme/habits-mobile-light.webp">
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/habits-dark.webp">
-  <img src="docs/media/readme/habits-light.webp" width="100%" alt="Gets to know how you work. Every lesson you keep makes the next session smoother. Loopy next to three kept lessons: use pnpm, not npm; reuse the Button component; new pages go in app/.">
+  <img src="docs/media/readme/habits-light.webp" width="100%" alt="Gets to know how you work. Every lesson you keep makes the next session smoother. The elephant, eyes closed and happy, next to three kept lessons: use pnpm, not npm; reuse the Button component; new pages go in app/.">
 </picture>
 
 Corrections aren’t only about bugs. They’re also how you like things done: which tools to use, what to reuse, where files go. Say “I prefer…” or “always…” and ALL notices that too. **Each lesson you keep teaches your agent a little more about working with you**, so you repeat yourself less and your workflow gets smoother as you go.
@@ -310,9 +310,9 @@ Using ALL in your daily work? [Tell us how it goes](https://github.com/bstack-to
 
 <div align="center">
 
-<img src="docs/media/readme/loopy.webp" width="150" alt="Loopy smiles.">
+<img src="docs/media/readme/allephant.webp" width="170" alt="The ALLephant, a clay elephant with a knot in its trunk.">
 
-<sub>Make every correction count.</sub><br>
+<sub>An elephant never forgets. This one tied a knot, to be sure.</sub><br>
 <sub>Part of <a href="https://github.com/bstack-tools"><b>bstack</b></a> &nbsp;·&nbsp; Built by <a href="https://github.com/Brendan-Lim">Brendan Lim</a></sub>
 
 </div>
