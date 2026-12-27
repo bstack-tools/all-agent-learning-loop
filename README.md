@@ -178,15 +178,19 @@ ALL never edits your code, <code>CLAUDE.md</code> or <code>AGENTS.md</code>. It 
 brew install Brendan-Lim/tap/bstack-all
 ```
 
-**2.** Connect it, in the project you want it to learn from:
+**2.** Switch it on, once per computer:
 
 ```sh
-bstack-all init
+bstack-all setup
 ```
 
 **3.** Restart your agent session. In Codex, also type `/hooks` and trust ALL.
 
-That’s it. Work as usual, and run `bstack-all review` when your agent says a lesson is ready.
+That’s it. **In each new project, your agent asks if you want ALL there.** Say yes and it connects the project for you, then restart the session once more. Say no and it won’t ask there again.
+
+Work as usual, and run `bstack-all review` when your agent says a lesson is ready.
+
+<sub>Rather choose projects yourself? Skip step 2 and run `bstack-all init` in each one.</sub>
 
 <sub>`init` connects Claude Code and Codex, whichever you have, and tells you which files it wrote. Add `--dry-run` to see them first, or `--agents claude-code` to connect only one.</sub>
 
@@ -236,6 +240,8 @@ Install 1.0 the same way, then run `bstack-all init` again in each project. Your
 
 | Command | What it does |
 | --- | --- |
+| `bstack-all setup` | Have your agent offer ALL in each new project. `--off` stops it |
+| `bstack-all init` | Connect the project you are in |
 | `bstack-all review` | Go through new lessons and suggestions |
 | `bstack-all lessons` | See the lessons you have kept |
 | `bstack-all forget 1` | Drop one, by its number in that list |

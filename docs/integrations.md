@@ -39,7 +39,9 @@ An earlier trial with version 0.2 did use a real Claude Code session with a real
 
 ## Files and events
 
-Claude uses `.claude/settings.local.json`; Codex uses `.codex/hooks.json`. The installed project skills are `.claude/skills/bstack-all-*` and `.agents/skills/bstack-all-*`. No global agent settings or instruction files are overwritten.
+Claude uses `.claude/settings.local.json`; Codex uses `.codex/hooks.json`. The installed project skills are `.claude/skills/bstack-all-*` and `.agents/skills/bstack-all-*`. No instruction files are changed.
+
+`bstack-all setup` is separate and optional. It adds one SessionStart hook to your own settings, `~/.claude/settings.json` and `~/.codex/hooks.json` (or the folders in `CLAUDE_CONFIG_DIR` and `CODEX_HOME`), and leaves everything else in them alone. In a Git project without ALL, that hook has your agent ask whether you want it there. It asks at most twice if you never answer, and not again after a no. It stays quiet in worktrees, submodules, temporary folders, your home folder, CI and scripted `claude -p` runs. `bstack-all setup --off` removes it.
 
 Both adapters normalize SessionStart, UserPromptSubmit, PostToolUse, Stop, SessionEnd, PreCompact and SubagentStop. Claude additionally uses PostToolUseFailure; Codex has no separate failure event, so ALL notices a failing check there only when Codex reports its exit code as a field. A code that appears only in the output text is not trusted. Codex also registers PostCompact. Compaction/subagent coverage remains replay-tested, not live-tested. Unknown formats fail open and are diagnosed.
 

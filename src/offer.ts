@@ -52,7 +52,7 @@ export function offer(home:string,payload:unknown,env:NodeJS.ProcessEnv=process.
   const command=(name:string):string=>[lasting(process.execPath),'--disable-warning=ExperimentalWarning',lasting(cliPath),'all',name,'--repo',root,'--data',home].map(shellQuote).join(' ');
   return {hookSpecificOutput:{hookEventName:'SessionStart',additionalContext:`bstack ALL is installed on this computer but is not set up in this project. It keeps the corrections the developer gives you, so that later sessions are reminded of them.
 First do what the developer asks. Then, at the end of that reply, ask once in one line: "Want me to set up ALL here, so I remember your corrections in this project?"
-If they say yes, run this and pass on its next steps: ${command('init')}
+If they say yes, run this and pass on its tellTheUser line: ${command('init')}
 If they say no, run this, so they are not asked again: ${command('skip')}
 Run neither without their answer. If this is an automated run, do not ask.`}};
 }

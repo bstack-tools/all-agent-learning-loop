@@ -18,7 +18,9 @@ class BstackAll < Formula
 
   def caveats
     <<~EOS
-      In each project you want ALL to learn from, run:
+      To have your agent offer ALL in each new project, run once:
+        bstack-all setup
+      Or connect only the project you are in:
         bstack-all init
       Then restart your agent session. In Codex, also type /hooks and trust ALL.
     EOS

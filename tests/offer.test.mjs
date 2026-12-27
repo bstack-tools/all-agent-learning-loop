@@ -35,6 +35,12 @@ test('the commands in the offer work as they are given: no stops it, yes sets it
   sh(`${command('init')} --agents manual`);assert.equal(w.start(),null);
   w.run(w.root,'uninstall');assert.equal(w.start(),null);
 });
+test('after a yes, the agent is given the next step to pass on',t=>{
+  const w=world(t),bin=join(w.base,'bin');mkdirSync(bin);
+  for(const [name,version] of [['claude','2.1.353'],['codex','0.163.0']])writeFileSync(join(bin,name),`#!/bin/sh\necho ${version}\n`,{mode:0o755});
+  w.env.PATH=`${bin}:${process.env.PATH}`;const result=JSON.parse(w.run(w.root,'init','--json'));
+  assert.match(result.tellTheUser,/Restart this session.*\/hooks/);assert.equal(result.offerElsewhere,undefined);
+});
 test('ALL stays quiet where a question would be noise',t=>{
   const w=world(t);
   assert.equal(w.start(w.base),null,'not a project');

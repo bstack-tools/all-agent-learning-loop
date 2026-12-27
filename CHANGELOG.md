@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### New
+
+- **`bstack-all setup`: your agent offers ALL in each new project.** Run it once per computer. Say yes and your agent connects the project for you. Say no and it does not ask there again. `bstack-all setup --off` stops it.
+
+### Fixed
+
+- `bstack-all --version` and `--help` work in a folder where Git does not.
+- A folder that is only called `.git` no longer stops ALL from working in the folders beside it.
+
 ## 1.0.1
 
 ### Fixed

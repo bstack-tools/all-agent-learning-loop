@@ -145,7 +145,8 @@ async function main():Promise<void> {
       const agents=selected.filter(a=>a!=='manual').map(a=>{const value=Agent.parse(a);if(value==='manual')throw new Error('Invalid agent');return value;});
       const others=options.agents?[]:hosts.filter(h=>h.compatible&&!agents.includes(h.agent)).map(h=>h.agent);
       const result=install(store,repo,agents,options['dry-run']??false,hosts) as object;if(!options['dry-run'])clearAnswer(home,repo.root);
-      output({...result,...(others.length?{notConnected:others}:{}),...(agents.length&&!offering()?{offerElsewhere:'bstack-all setup'}:{})});return;
+      output({...result,...(others.length?{notConnected:others}:{}),...(person&&agents.length&&!offering()?{offerElsewhere:'bstack-all setup'}:{}),
+        ...(!person&&agents.length&&!options['dry-run']?{tellTheUser:`ALL is set up in this project. Restart this session so that it starts.${agents.includes('codex')?' In Codex, also type /hooks and trust ALL.':''}`}:{})});return;
     }
     if(command==='doctor') {
       const hosts=detectHosts();let config:unknown=null,enrolled=false;
