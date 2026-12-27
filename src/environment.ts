@@ -30,7 +30,7 @@ export function preflight(root:string,sources:string[]):Environment {
     for(const spec of bare){const name=spec.startsWith('@')?spec.split('/').slice(0,2).join('/'):spec.split('/')[0]!;if(!deps[name])throw new Error(`Undeclared dependency ${name}; no automatic installation`);}
     if(Object.keys(deps).length) {
       if(!existsSync(join(root,'package-lock.json')))throw new Error('Locked npm dependencies require package-lock.json');
-      const lockText=boundedRead(safePath(root,'package-lock.json'),5*1048576),lock=JSON.parse(lockText) as {lockfileVersion?:number;packages?:Record<string,{version?:string;dependencies?:Record<string,string>;devDependencies?:Record<string,string>;link?:boolean}>};
+      const lockText=boundedRead(safePath(root,'package-lock.json'),5*1048576),lock=JSON.parse(lockText) as {lockfileVersion?:number;packages?:Record<string,{version?:string;dependencies?:Record<string,string>;devDependencies?:Record<string,string>;link?:boolean;optional?:boolean}>};
       if(![2,3].includes(lock.lockfileVersion??0)||!lock.packages)throw new Error('Only npm lockfile versions 2/3 are supported');
       const declared={...lock.packages['']?.dependencies,...lock.packages['']?.devDependencies};
       for(const [name,range]of Object.entries(deps))if(declared[name]!==range)throw new Error('Manifest and lockfile disagree');
@@ -39,7 +39,8 @@ export function preflight(root:string,sources:string[]):Environment {
         if(!path)continue;
         if(item.link||!path.startsWith('node_modules/'))throw new Error('Workspace/linked package lock entry is unsupported');
         const packagePath=safePath(root,`${path}/package.json`);
-        if(!existsSync(packagePath))throw new Error(`Missing installed dependency ${path}`);
+        // npm leaves out optional packages made for another operating system.
+        if(!existsSync(packagePath)){if(item.optional)continue;throw new Error(`Missing installed dependency ${path}`);}
         const installed=JSON.parse(boundedRead(packagePath,1048576)) as {version?:string};
         if(item.version!==installed.version)throw new Error(`Installed dependency version differs from lockfile: ${path}`);
       }

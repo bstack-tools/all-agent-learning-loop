@@ -17,7 +17,12 @@ export function repository(cwd: string): Repository {
     // A busy/unavailable Git process must not silently turn the same checkout
     // into a second non-Git identity and enrolment. Existing Git markers mean
     // uncertainty: fail closed rather than inventing another repository.
-    for(let path=dir;;path=dirname(path)){try{lstatSync(join(path,'.git'));throw error;}catch(e){if((e as NodeJS.ErrnoException).code!=='ENOENT')throw e;}if(dirname(path)===path)break;}
+    // A missing git program is ENOENT too, so look for the marker first and only then decide.
+    for(let path=dir;;path=dirname(path)){
+      let marker=false;try{lstatSync(join(path,'.git'));marker=true;}catch(e){if((e as NodeJS.ErrnoException).code!=='ENOENT')throw e;}
+      if(marker)throw (error as NodeJS.ErrnoException).code==='ENOENT'?new Error('This is a Git repository, but the git command was not found. Install Git or add it to your PATH'):error;
+      if(dirname(path)===path)break;
+    }
     if((error as NodeJS.ErrnoException).code==='ETIMEDOUT')throw error;
     return { id:hash(`directory:${dir}`), root:dir, commonDir:null, branch:null, worktree:hash(dir) };
   }

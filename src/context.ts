@@ -22,10 +22,13 @@ export function availableContext(store:Store,repo:Repository,scopes:string[]):nu
 export function chargeContext(store:Store,repo:Repository,scopes:string[],chars:number):void {
  for(const scope of scopes)store.run('INSERT INTO context_usage VALUES(?,?,?,?) ON CONFLICT(repo_id,worktree,scope) DO UPDATE SET used_chars=used_chars+excluded.used_chars',repo.id,repo.worktree,scope,chars);
 }
-export function contextResponse(store:Store,repo:Repository,value:unknown,scopes:string[]):string {
+/** `fixed` is one short, constant line for a command that has already changed something.
+ * Silence there would read as failure, so it is printed even when nothing else may be. */
+export function contextResponse(store:Store,repo:Repository,value:unknown,scopes:string[],fixed?:string):string {
  return store.tx(()=>{
   const available=availableContext(store,repo,scopes);
   // Reserve a small terminal status response; exhaustion returns no further data.
+  if(fixed&&JSON.stringify(value).length+1>available){chargeContext(store,repo,scopes,fixed.length+1);return fixed+'\n';}
   if(available<3){process.exitCode=3;return '';}
   const response=boundedJSON(value,available);
   chargeContext(store,repo,scopes,response.length);

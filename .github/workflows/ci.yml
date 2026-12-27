@@ -29,3 +29,9 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run verify
+      # The same package and formula a release uses, installed on a clean machine.
+      - run: node scripts/release.mjs prepare "$RUNNER_TEMP/release"
+      - if: runner.os == 'Linux'
+        run: npm install --global "$RUNNER_TEMP"/release/*.tgz && cd "$RUNNER_TEMP" && bstack-all --version
+      - if: runner.os == 'macOS'
+        run: scripts/test-formula.sh "$RUNNER_TEMP/release"

@@ -1,4 +1,4 @@
-# Learning companion architecture — 0.3.0
+# Learning companion architecture — 1.0.0
 
 The core remains a local TypeScript/Node service with SQLite and a private immutable-event fallback. Capture, repository identity, provenance, staged history, candidate scheduling, output accounting, privacy and the policy-4 historical engine retain their enforced corrective boundaries.
 

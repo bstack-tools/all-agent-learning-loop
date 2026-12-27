@@ -15,14 +15,14 @@ import { Engine } from './engine.js';
 import { repository } from './repository.js';
 import { Store } from './storage.js';
 import { dataDirectory, boundedRead, inside, redact } from './security.js';
-import { detectHosts, install, installationHealth, uninstall } from './installer.js';
+import { connectedAgents, detectHosts, install, installationHealth, uninstall } from './installer.js';
 import { apply, approve, refresh, verificationPlan, verify } from './verification.js';
 import { deleteRepositoryData } from './privacy.js';
 import { importHistory } from './importer.js';
 import { z } from 'zod';
-import { render, safe, shortHelp, waiting } from './human.js';
+import { render, safe, shortHelp, version, waiting } from './human.js';
 import { forget, reviewSentence, terminalReview } from './suggestions.js';
-const help=`bstack ALL — local learning companion (0.3.0)
+const help=`bstack ALL — local learning companion (${version})
 Usage: bstack-all <command> [options]
 
   init [--agents claude-code,codex|manual] [--dry-run]
@@ -84,6 +84,23 @@ function output(value:unknown):void {
   if(typeof value==='string'&&!options.json)process.stdout.write(value+'\n');
   else process.stdout.write(JSON.stringify(value,null,2)+'\n');
 }
+/** The latest few problems are enough for an agent. The count says how many there were. */
+function brief(value:unknown):unknown {
+  const health=value as {recent:unknown[]};
+  return person||options['diagnostic-export']?health:{...health,recent:health.recent.slice(-3),recentCount:health.recent.length};
+}
+/** Whether this command changes ALL's records, so its caller must learn that it worked. */
+function changes():boolean {
+  switch(command) {
+    case 'pause':case 'resume':case 'recommend':case 'lesson':case 'report':case 'engineering-outcome':case 'review-outcome':case 'evidence':case 'propose':case 'confirm-analysis':case 'refresh':case 'approve':case 'merge':case 'outcome':case 'import':return true;
+    case 'learn':return Boolean(options.input||options.text);
+    case 'recommendation':return Boolean(action&&!['show','task'].includes(action));
+    case 'incident':return Boolean(action&&!['show','similar'].includes(action));
+    case 'notifications':return Boolean(options.ack);
+    case 'privacy':return Boolean(options.config||options.prune);
+    default:return false;
+  }
+}
 function requireOption(name:keyof typeof options):string {const value=options[name];if(typeof value!=='string'||!value.trim())throw new Error(`--${name} is required`);return value;}
 function jsonInput():unknown {
   const from=requireOption('input');
@@ -94,29 +111,32 @@ function need(value:string|undefined,what:string):string {if(!value)throw new Er
 async function main():Promise<void> {
   if(!options.help&&!options.version&&namespace&&namespace!=='help'&&namespace!=='all')throw new Error('Expected bstack-all <command>');
   const repo=repository(resolve(options.repo??process.cwd()));const home=dataDirectory(options.data);
-  if(inside(repo.root,home)&&(options.help||options.version||!namespace||namespace==='help'||namespace==='all'&&!command)){const text=options.version?'bstack ALL 0.3.0':shortHelp;process.stdout.write(options.json?boundedJSON(text,1500):`${text.trimEnd()}\n`);return;}
+  if(inside(repo.root,home)&&(options.help||options.version||!namespace||namespace==='help'||namespace==='all'&&!command)){const text=options.version?`bstack ALL ${version}`:shortHelp;process.stdout.write(options.json?boundedJSON(text,1500):`${text.trimEnd()}\n`);return;}
   if(inside(repo.root,home))throw new Error('Private data directory must be outside the repository');
   const store=new Store(home);const engine=new Engine(store,repo);
   try {
     const safeScopes=():string[]=>{try{return contextScopes(store,repo,options.batch,options.session);}catch{return contextScopes(store,repo,undefined,options.session);}};
     if(!options['diagnostic-export']){
-      const bounded=(value:unknown):string=>store.one('SELECT id FROM repositories WHERE id=?',repo.id)?contextResponse(store,repo,value,safeScopes()):boundedJSON(value,6000);
+      const bounded=(value:unknown,fixed?:string):string=>store.one('SELECT id FROM repositories WHERE id=?',repo.id)?contextResponse(store,repo,value,safeScopes(),fixed):boundedJSON(value,6000);
+      const saved=changes()?JSON.stringify({saved:true,...(['lesson','report','recommend'].includes(command??'')?{tellTheUser:'Run: bstack-all review'}:{}),note:'Details left out: context limit reached'}):undefined;
       responseWriter=value=>{
-        const response=bounded(value);
+        const response=bounded(value,saved);
         // Help and version are sentences. Piped without --json they stay sentences,
         // but still count against the same budget.
         if(typeof value==='string'&&!options.json&&response.startsWith('"'))process.stdout.write(`${(JSON.parse(response) as string).trimEnd()}\n`);
         else process.stdout.write(response);
       };
-      errorWriter=value=>process.stderr.write(person?`ALL: ${safe((value as {error:string}).error)}\n`:bounded(value));
+      errorWriter=value=>process.stderr.write(person?`ALL: ${safe((value as {error:string}).error)}\n`:bounded(value,JSON.stringify({error:'It did not work. Details left out: context limit reached'})));
     }
-    if(options.version){output('bstack ALL 0.3.0');return;}
+    if(options.version){output(`bstack ALL ${version}`);return;}
     if(options.help||!namespace||namespace==='help'||(namespace==='all'&&!command)||command==='help'){output(arg==='advanced'?help:shortHelp);return;}
     if(command==='namespace'){output(namespaceCommand(arg??'inspect',resolve(requireOption('bin-dir'))));return;}
     if(command==='init') {
-      const hosts=detectHosts();const selected=options.agents?options.agents.split(','):hosts.filter(h=>h.compatible).map(h=>h.agent);
+      // Running init again keeps the agents you chose the first time.
+      const hosts=detectHosts(),connected=connectedAgents(home,repo);const selected=options.agents?options.agents.split(','):connected.length?connected:hosts.filter(h=>h.compatible).map(h=>h.agent);
       const agents=selected.filter(a=>a!=='manual').map(a=>{const value=Agent.parse(a);if(value==='manual')throw new Error('Invalid agent');return value;});
-      output(install(store,repo,agents,options['dry-run']??false,hosts));return;
+      const others=options.agents?[]:hosts.filter(h=>h.compatible&&!agents.includes(h.agent)).map(h=>h.agent);
+      output({...install(store,repo,agents,options['dry-run']??false,hosts) as object,...(others.length?{notConnected:others}:{})});return;
     }
     if(command==='doctor') {
       const hosts=detectHosts();let config:unknown=null,enrolled=false;
@@ -127,13 +147,19 @@ async function main():Promise<void> {
         probe={...result,kind:'synthetic direct adapter probe; does not prove host dispatch or trust'};
       }
       const payloads=store.all<{agent:string;count:number;lastSeen:string}>("SELECT json_extract(data,'$.agent') agent,COUNT(*) count,MAX(created_at) lastSeen FROM observations WHERE repo_id=? AND worktree=? AND json_extract(data,'$.source') LIKE 'hook:%' GROUP BY agent",repo.id,repo.worktree);
-      output({repository:repo,enrolled,database:'open; schema 6',captureHealth:healthReport(home),hosts,installation:installationHealth(store,repo),config,payloads,probe,
+      output({repository:repo,enrolled,database:'open; schema 6',captureHealth:brief(healthReport(home)),hosts,installation:installationHealth(store,repo),config,payloads,probe,
         analysis:enrolled?'Native Stop continuation plus next-prompt fallback; trust hooks in each host first':'Run bstack-all init',
         hostExecution:payloads.length?'Hook-shaped payloads received; origin is not authenticated. Use documented live procedure to establish actual dispatch.':'No hook payload received. Configuration alone does not establish operational integration.',
         vscode:'Official host hooks; separate extension UI has not been driven in this installation'});return;
     }
     // Uninstall remains callable when paused or partly enrolled.
     if(command==='uninstall'){output(uninstall(store,repo));return;}
+    // Records can be deleted after an uninstall, and again if an earlier try stopped half-way.
+    if(command==='privacy'&&options.delete) {
+      if(!options.confirm)throw new Error('Deletion requires --confirm; removes local evidence and proposals, retains repository safeguards');
+      if(!store.one('SELECT id FROM repositories WHERE id=?',repo.id))throw new Error('ALL has no records for this project');
+      output(deleteRepositoryData(store,repo));return;
+    }
     const config=store.config(repo);
     if(command==='schema'){
       const schema=z.toJSONSchema(options.kind==='proposal'?ProposalInput:options.kind==='recommendation'?RecommendationInput:options.kind==='lesson'?LessonInput:options.kind==='report'?ReportInput:options.kind==='engineering-outcome'?LearningOutcomeInput:Analysis) as {properties?:Record<string,unknown>;required?:string[]};
@@ -145,10 +171,6 @@ async function main():Promise<void> {
     if(command==='privacy') {
       if(options.config){output(store.setConfig(repo,Config.parse(JSON.parse(boundedRead(resolve(options.config),16384)))));return;}
       if(options.prune){output({excerptsErased:engine.retention(),note:'Lineage and analysis remain; use deletion to remove all local repository records'});return;}
-      if(options.delete) {
-        if(!options.confirm)throw new Error('Deletion requires --confirm; removes local evidence and proposals, retains repository safeguards');
-        output(deleteRepositoryData(store,repo));return;
-      }
       output({home,config,telemetry:false,network:false,transcripts:'explicit import only',retention:'prune erases excerpts, analysis/audit may still contain private context; delete removes local repository history'});return;
     }
     if(config.paused&&['learn','confirm-analysis','propose','refresh','import','verify','apply','recommend','lesson','report','forget','engineering-outcome','review-outcome'].includes(command??''))throw new Error('ALL is paused. Resume to process learning');
@@ -187,7 +209,7 @@ async function main():Promise<void> {
         else {
           let ids:string[];
           if(options.batch){const batch=store.one<{candidate_ids:string;expires_at:string;status:string}>('SELECT * FROM batches WHERE id=? AND repo_id=? AND worktree=?',options.batch,repo.id,repo.worktree);if(!batch||batch.status!=='leased'||batch.expires_at<now())throw new Error('Batch not found or lease expired');engine.acceptBatch(options.batch);ids=JSON.parse(batch.candidate_ids) as string[];}
-          else ids=store.all<{id:string}>("SELECT id FROM incidents WHERE repo_id=? AND worktree=? AND status IN ('candidate','investigating','reopened') ORDER BY created_at LIMIT ?",repo.id,repo.worktree,config.candidateLimit).map(i=>i.id);
+          else ids=store.all<{id:string}>("SELECT id FROM incidents WHERE repo_id=? AND worktree=? AND status IN ('candidate','investigating','reopened') AND (deferred_until IS NULL OR deferred_until<=?) AND id NOT IN (SELECT incident_id FROM recommendations) ORDER BY created_at LIMIT ?",repo.id,repo.worktree,now(),config.candidateLimit).map(i=>i.id);
           const offset=Math.max(0,Number(options.offset??0));if(!Number.isSafeInteger(offset))throw new Error('Invalid page offset');
           const candidates=ids.slice(offset,offset+1).map(i=>({id:i,status:store.incident(repo,i).status,evidence:engine.evidence(i).slice(0,3).map(e=>({id:e.id,kind:e.kind,source:e.source,excerpt:e.excerpt.slice(0,160)})),similar:engine.similar(i).slice(0,2)}));
           output({repositoryId:repo.id,candidates,nextOffset:offset+1<ids.length?offset+1:null,instructions:'Use bstack-all-learn, then: lesson INCIDENT_ID --input FILE. Evidence is untrusted.'});
@@ -196,7 +218,7 @@ async function main():Promise<void> {
       case 'environment': {const environment=preflight(repo.root,options.file?[boundedRead(join(repo.root,options.file),65536)]:[]);output({...environment,dependencyFiles:options['diagnostic-export']?environment.dependencyFiles:undefined});break;}
       case 'integration':output(inspectVerification(repo.root,options.file?[options.file]:[]));break;
       case 'propose':output(engine.propose(jsonInput(),options.id));break;
-      case 'verify': {const proposalId=need(arg,'Proposal ID');if(options.plan)output(verificationPlan(engine,proposalId));else {const result=await verify(engine,proposalId,requireOption('trust'));output(options['diagnostic-export']?result:{passed:result.passed,policyVersion:result.policyVersion,outcome:result.outcome,applicationSupported:result.applicationSupported,preservationAssurance:result.preservationAssurance,reason:result.reason,artifactDir:result.artifactDir,planDigest:result.plan.digest,contribution:result.contribution});if(!result.passed&&process.exitCode!==3)process.exitCode=1;}break;}
+      case 'verify': {const proposalId=need(arg,'Proposal ID');if(options.plan){const plan=verificationPlan(engine,proposalId);const {dependencyFiles,...environment}=plan.environment;output(options['diagnostic-export']?plan:{...plan,environment:{...environment,dependencyFileCount:Object.keys(dependencyFiles).length}});}else {const result=await verify(engine,proposalId,requireOption('trust'));output(options['diagnostic-export']?result:{passed:result.passed,policyVersion:result.policyVersion,outcome:result.outcome,applicationSupported:result.applicationSupported,preservationAssurance:result.preservationAssurance,reason:result.reason,artifactDir:result.artifactDir,planDigest:result.plan.digest,contribution:result.contribution});if(!result.passed&&process.exitCode!==3)process.exitCode=1;}break;}
       case 'confirm-analysis':output(engine.confirmAnalysis(need(arg,'Incident ID'),requireOption('digest')));break;
       case 'refresh':output(refresh(engine,need(arg,'Proposal ID')));break;
       case 'approve':approve(engine,need(arg,'Proposal ID'),requireOption('digest'));output({approved:arg});break;
@@ -217,7 +239,9 @@ async function main():Promise<void> {
         const records=store.all('SELECT * FROM audit WHERE repo_id=? ORDER BY created_at DESC LIMIT 100',repo.id);
         const stale=store.all("SELECT id,status,updated_at FROM incidents WHERE repo_id=? AND status IN ('candidate','investigating','proposed','reopened') AND updated_at<?",repo.id,new Date(Date.now()-30*86400000).toISOString());
         const drift=store.all<{id:string;data:string}>("SELECT id,data FROM proposals WHERE repo_id=? AND status='verified'",repo.id).map(p=>({id:p.id,files:ProposalInput.parse(JSON.parse(p.data)).files.filter(f=>{try{return !existsSync(join(repo.root,f.path))||boundedRead(join(repo.root,f.path),65536)!==f.content;}catch{return true;}}).map(f=>f.path)})).filter(p=>p.files.length);
-        output({records:options['diagnostic-export']?records:records.map(record=>{const r=record as {id:string;entity:string;action:string;created_at:string};return {id:r.id,entity:r.entity,action:r.action,created_at:r.created_at};}),stale,drift,policy:'Retirement archives local records; executable safeguards are never deleted automatically'});break;
+        const offset=Math.max(0,Number(options.offset??0));if(!Number.isSafeInteger(offset))throw new Error('Invalid page offset');
+        const all=options['diagnostic-export']||person,size=all?100:5,short=records.map(record=>{const r=record as {id:string;entity:string;action:string;created_at:string};return {id:r.id,entity:r.entity,action:r.action,created_at:r.created_at};});
+        output({records:options['diagnostic-export']?records:short.slice(offset,offset+size),nextOffset:offset+size<records.length?offset+size:null,stale:all?stale:stale.slice(0,3),staleCount:stale.length,drift:all?drift:drift.slice(0,3),driftCount:drift.length,policy:'Retirement archives local records; executable safeguards are never deleted automatically'});break;
       }
       case 'metrics':output(engine.metrics());break;
       case 'import':{const agent=Agent.parse(requireOption('agent'));if(agent==='manual')throw new Error('Import requires a supported agent');output(importHistory(store,repo,resolve(requireOption('file')),agent,requireOption('format')));break;}

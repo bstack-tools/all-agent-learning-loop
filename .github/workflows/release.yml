@@ -1,0 +1,77 @@
+name: Release
+
+# Two separate, manual steps. "prepare" builds and tests the files and publishes
+# nothing. "publish" releases exactly those files, without building them again.
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Prepare the files, or publish files that are already prepared
+        required: true
+        type: choice
+        options: [prepare, publish]
+        default: prepare
+      version:
+        description: Exact version in package.json, such as 1.0.0
+        required: true
+        type: string
+      prepare_run_id:
+        description: "Publish only: the number of the successful prepare run"
+        type: string
+      confirmation:
+        description: "Publish only: type PUBLISH, a space and the version"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  VERSION: ${{ inputs.version }}
+
+jobs:
+  prepare:
+    if: inputs.operation == 'prepare' && github.ref == 'refs/heads/main'
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24.13.0
+          cache: npm
+      - run: test "$VERSION" = "$(node -p 'require("./package.json").version')"
+      - run: npm ci --ignore-scripts
+      - run: npm run verify
+      - run: git checkout -- reports && node scripts/release.mjs prepare "$RUNNER_TEMP/release"
+      - run: scripts/test-formula.sh "$RUNNER_TEMP/release"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-${{ inputs.version }}
+          path: ${{ runner.temp }}/release/
+          if-no-files-found: error
+          retention-days: 30
+  publish:
+    if: inputs.operation == 'publish' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_ID: ${{ inputs.prepare_run_id }}
+      CONFIRMATION: ${{ inputs.confirmation }}
+    steps:
+      - run: test "$CONFIRMATION" = "PUBLISH $VERSION" && [[ "$RUN_ID" =~ ^[1-9][0-9]*$ ]]
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24.13.0
+      - name: The files must come from a successful prepare run of this workflow
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" --jq '[.path,.conclusion,.head_branch]|join(" ")')" = ".github/workflows/release.yml success main"
+      - run: gh run download "$RUN_ID" --name "release-$VERSION" --dir "$RUNNER_TEMP/release"
+      - run: node scripts/release.mjs publish "$RUNNER_TEMP/release"

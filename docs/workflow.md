@@ -2,7 +2,7 @@
 
 ## For you
 
-1. **Correct your agent as usual.** ALL saves prompts that read like a correction, and failed test commands.
+1. **Correct your agent as usual.** ALL saves prompts that read like a correction, and test commands that keep failing.
 2. **Your agent writes it down.** When it finishes a turn, ALL asks it to record the lesson, or to suggest a change if the problem is not fixed yet. An agent can ignore this, so a correction may wait for a later turn. `bstack-all status` shows what is waiting.
 3. **Run `bstack-all review`.** For a finished lesson, read the evidence and check the change, then press `y` to keep it or `n` to reopen it.
 4. **For a suggested change**, press `y` to do it, `n` if it is not useful or `l` to see it again tomorrow. `y` copies a task to paste to your agent. ALL does not send it. Run review again when your agent has reported back.

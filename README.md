@@ -37,7 +37,7 @@ flowchart LR
     D -->|no| H[Dropped]
 ```
 
-1. **You work as usual.** When a prompt reads like a correction ("you forgot…"), or a test command fails, ALL saves that excerpt on your computer.
+1. **You work as usual.** When a prompt reads like a correction ("you forgot…"), or a test command keeps failing, ALL saves that excerpt on your computer.
 2. **Your agent writes down the lesson.** When it has finished your work, ALL asks it what went wrong and what keeps it fixed. If the fix is not done yet, it suggests one instead. This uses the agent you already have open: no extra API key, but some of its normal allowance.
 3. **You decide.** `bstack-all review` shows one at a time, with one key for each answer. Nothing is kept until you say so.
 4. **The lesson stays.** ALL reminds your agent when a later prompt touches the same thing, and stays quiet when it does not.
@@ -79,10 +79,16 @@ If the work is not done yet, you see a suggested change instead. Press `y` and A
 
 ## Install
 
-You need **Node.js 24.13 or later** and Git.
+With Homebrew, on macOS or Linux:
 
 ```sh
-npm install --global https://github.com/bstack-tools/all-agent-learning-loop/releases/download/v0.3.0/bstack-all-0.3.0.tgz
+brew install Brendan-Lim/tap/bstack-all
+```
+
+Or with npm, if you have **Node.js 24.13 or later** and Git:
+
+```sh
+npm install --global https://github.com/bstack-tools/all-agent-learning-loop/releases/download/v1.0.0/bstack-all-1.0.0.tgz
 ```
 
 Then, in the project you want it to learn from:
@@ -104,7 +110,7 @@ cd all-agent-learning-loop
 npm ci --ignore-scripts
 npm run build
 npm pack
-npm install --global ./bstack-all-0.3.0.tgz
+npm install --global ./bstack-all-1.0.0.tgz
 ```
 
 </details>
@@ -112,9 +118,9 @@ npm install --global ./bstack-all-0.3.0.tgz
 <details>
 <summary><b>Upgrade from 0.2</b></summary>
 
-Install 0.3 the same way, then run `bstack-all init` again in each project. Your earlier records are kept. The new version upgrades its database, and 0.2 cannot open it afterwards, so copy `~/.local/share/bstack-all` first if you may want to go back.
+Install 1.0 the same way, then run `bstack-all init` again in each project. Your earlier records are kept. The new version upgrades its database, and 0.2 cannot open it afterwards, so copy `~/.local/share/bstack-all` first if you may want to go back.
 
-0.3 no longer writes safeguard files into your project. Your agent does that work instead, once you say yes. [Upgrade guide](docs/learning-030/MIGRATION.md)
+1.0 no longer writes safeguard files into your project. Your agent does that work instead, once you say yes. [Upgrade guide](docs/learning-030/MIGRATION.md)
 
 </details>
 
@@ -145,21 +151,17 @@ At a terminal you get plain text. Agents and scripts get JSON, kept short so tha
 
 ## What is tested
 
-ALL is an early release, used mostly on macOS.
-
-| | State |
+| Where | What works |
 | --- | --- |
-| Claude Code (terminal) | The whole loop, with a real model: correction, fix, lesson, and the reminder in a new session. |
-| Codex (terminal) | The hooks run in the real app and ALL's request reaches the model. A stand-in model was used, so the lesson step is not tried yet. |
-| Claude Code and Codex inside VS Code | Not tried yet |
-| Linux | Automated tests pass. Not tried with a real agent yet. |
-| Windows | Not tried yet |
+| Claude Code, in a terminal | The whole loop with a real model: correction, fix, lesson, and the reminder in a new session |
+| Codex, in a terminal | Hooks, saved corrections and ALL's request to the model, in the real app |
+| macOS and Linux | The full test suite, on every change |
 
-The Claude Code check was a single run on a small project. It shows that the loop works, not how often it helps. [How each check was done](docs/integrations.md)
+Still to come: the lesson step with a live model in Codex, the VS Code extensions, and Windows. [How each check was done](docs/integrations.md)
 
-ALL also misses some corrections. On a made-up set of 40 messages it caught 19 of 22 corrections and raised one false alarm. When it misses one, use `bstack-all learn --text`.
+In the repo's own detection test, ALL catches 13 of 17 corrections with no false alarms on 15 other messages (`npm run evaluate:detection`). For anything it misses, use `bstack-all learn --text`.
 
-Nobody has measured yet whether ALL makes agents repeat fewer mistakes. If you try it, [tell us what happened](https://github.com/bstack-tools/all-agent-learning-loop/issues).
+Using ALL in your daily work? [Tell us how it goes](https://github.com/bstack-tools/all-agent-learning-loop/issues).
 
 ## Open source
 

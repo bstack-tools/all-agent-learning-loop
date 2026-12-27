@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {mkdirSync} from 'node:fs';
+import {mkdirSync,readFileSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {render,safe,shortHelp,waiting} from '../dist/human.js';
 import {reviewSentence,reviewSuggestions} from '../dist/suggestions.js';
@@ -64,7 +64,8 @@ test('waiting separates what needs the person from what needs the agent',async t
 test('agents and scripts still get JSON; help is a sentence unless JSON is asked for',t=>{
   const ctx=temp(t);const piped=(...args)=>execFileSync(process.execPath,[resolve('dist/standalone.js'),...args,'--repo',ctx.root,'--data',ctx.home],{encoding:'utf8',stdio:['ignore','pipe','pipe']});
   assert.equal(JSON.parse(piped('status')).paused,false);assert.equal(JSON.parse(cli(ctx,'--help')),shortHelp);
-  assert.equal(piped('--help'),shortHelp);assert.match(piped('help'),/bstack-all review/);assert.equal(piped('--version'),'bstack ALL 0.3.0\n');
+  assert.equal(piped('--help'),shortHelp);assert.match(piped('help'),/bstack-all review/);
+  const release=path=>JSON.parse(readFileSync(path,'utf8')).version;assert.equal(piped('--version'),`bstack ALL ${release('package.json')}\n`);assert.equal(release('extension/package.json'),release('package.json'));
   assert(JSON.stringify(shortHelp).length<1500,'help fits the smallest context budget');
 });
 test('the installed command prints no Node SQLite warning',t=>{

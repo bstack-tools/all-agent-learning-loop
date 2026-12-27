@@ -1,4 +1,4 @@
-# Evaluation evidence — 0.3.0
+# Evaluation evidence — 1.0.0
 
 Use the [daily-workflow evaluation](learning-030/EVALUATION.md), [dogfooding report](learning-030/DOGFOOD.md) and [release report](learning-030/RELEASE.md). `npm run verify` recreates the main results in `reports/learning-030/` on your computer. The raw logs are not in the repository.
 

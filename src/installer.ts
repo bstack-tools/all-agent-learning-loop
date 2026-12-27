@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { supportedEvents } from './adapters.js';
@@ -7,6 +7,13 @@ import { hash, now, type Agent } from './domain.js';
 import type { Repository } from './repository.js';
 import { Store } from './storage.js';
 import { atomicWrite, boundedRead, inside, privateDir, safePath, shellQuote } from './security.js';
+/** Homebrew keeps each version in its own folder and deletes the old one on upgrade.
+ * Its `opt` link always points at the current version, so hooks must use that. */
+export function lasting(path:string):string {
+  const match=/^(.*)\/Cellar\/([^/]+)\/[^/]+\/(.+)$/.exec(path);if(!match)return path;
+  const link=join(match[1]!,'opt',match[2]!,match[3]!);
+  try{return realpathSync(link)===realpathSync(path)?link:path;}catch{return path;}
+}
 const packageRoot=fileURLToPath(new URL('../',import.meta.url));
 export const minimumVersions={ 'claude-code':'2.1.325',codex:'0.163.0' };
 export interface HostInfo {agent:Exclude<Agent,'manual'>;version:string|null;compatible:boolean;detail:string}
@@ -58,6 +65,11 @@ function stripEntries(raw:string,entries:Record<string,unknown[]>):string {
   if(!Object.keys(map).length)delete config.hooks;
   return JSON.stringify(config,null,2)+'\n';
 }
+/** The agents this project is connected to now. */
+export function connectedAgents(home:string,repo:Repository):Exclude<Agent,'manual'>[] {
+  const paths=readManifest(home,repo)?.edits.map(e=>e.path)??[];
+  return [...(paths.includes('.claude/settings.local.json')?['claude-code' as const]:[]),...(paths.includes('.codex/hooks.json')?['codex' as const]:[])];
+}
 export function installPlan(home:string,repo:Repository,agents:Exclude<Agent,'manual'>[],hosts=detectHosts()):Edit[] {
   if(inside(repo.root,home))throw new Error('Private ALL data must be outside the repository');
   const old=readManifest(home,repo);const edits:Edit[]=[];
@@ -70,7 +82,7 @@ export function installPlan(home:string,repo:Repository,agents:Exclude<Agent,'ma
     const config=configObject(clean);const hooks=config.hooks??{};
     if(typeof hooks!=='object'||hooks===null||Array.isArray(hooks))throw new Error(`Invalid hooks in ${path}`);
     const map=hooks as Record<string,unknown>;const entries:Record<string,unknown[]>={};
-    const command=[process.execPath,'--disable-warning=ExperimentalWarning',hookPath,'--agent',agent,'--repo',repo.root,'--data',home].map(shellQuote).join(' ');
+    const command=[lasting(process.execPath),'--disable-warning=ExperimentalWarning',lasting(hookPath),'--agent',agent,'--repo',repo.root,'--data',home].map(shellQuote).join(' ');
     for(const event of supportedEvents[agent]) {
       const entry={hooks:[{type:'command',command,timeout:2}]};
       if(map[event]!==undefined&&!Array.isArray(map[event]))throw new Error(`Invalid ${event} config in ${path}`);

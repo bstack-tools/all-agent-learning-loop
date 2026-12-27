@@ -1,4 +1,4 @@
-# bstack ALL Learning Companion (local 0.3.0)
+# bstack ALL Learning Companion (local 1.0.0)
 
 Native VS Code interface to the existing ALL core. Local package only; unpublished.
 
@@ -9,7 +9,7 @@ Enrol the selected project with the normal core installation workflow (`bstack-a
 Commands:
 
 - **ALL: Workspace and Hook Health** — enrolment, pause, configured-file integrity and capture diagnostics. Hook-shaped payloads do not authenticate native dispatch. Hook trust is unknown to ALL.
-- **ALL: Review Learning** — one paginated queue of candidates, investigations, recommendations, completed learning, history, pending decisions and advanced historical evidence. Inspect evidence in a plain text editor. Copy/open a suggested task, review, accept as a separately authorised task, dismiss, defer, reopen, or resolve with reviewed evidence.
+- **ALL: Review Learning** — one paginated queue of candidates, investigations, recommendations, completed learning, history, pending decisions and advanced historical evidence. Inspect evidence in a plain text editor. Copy/open a suggested task, review, accept as a separately authorised task, dismiss, defer or reopen. To confirm a result and keep its lesson, run `bstack-all review` in a terminal.
 - **ALL: Pause Learning / Resume Learning** — the existing core pause control.
 
 The status item reports pending recommendations. On editor startup/focus/save, a concise native information message batches newly actionable recommendations; unchanged suggestions are acknowledged and suppressed. Ignored suggestions remain in review. Paused work produces no learning notifications. No model is called to render text. Multi-root workspaces use an explicit folder picker for commands and have no automatic notifications.

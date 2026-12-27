@@ -47,7 +47,7 @@ const transitions: Record<State, readonly State[]> = {
   confirmed: ['proposed','investigating','dismissed','duplicate','retired'], dismissed: ['investigating'], duplicate: [],
   proposed: ['approved','confirmed','investigating','dismissed','retired'], approved: ['implemented','proposed'],
   implemented: ['verified','reopened'], verified: ['monitoring','reopened','retired'],
-  monitoring: ['reopened','retired'], reopened: ['investigating','confirmed','proposed','duplicate','retired'], retired: ['reopened']
+  monitoring: ['reopened','retired'], reopened: ['investigating','confirmed','proposed','dismissed','duplicate','retired'], retired: ['reopened']
 };
 export function assertTransition(from: State, to: State): void {
   if (!transitions[from].includes(to)) throw new Error(`Invalid incident transition: ${from} → ${to}`);
