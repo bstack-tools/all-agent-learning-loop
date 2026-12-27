@@ -45,13 +45,14 @@ export function approval(prompt:string):number[]|null {
 const attempt=/\bi approve\s+(?:(?:the|this|that)\s+)?(?:lesson|suggestion)s?\b/i;
 
 /** Acts on "I approve…" in the developer's own message. Null means the message is about something else. */
-export function approveInChat(learning:Learning,prompt:string,session:string,env:NodeJS.ProcessEnv=process.env):unknown|null {
+export function approveInChat(learning:Learning,prompt:string,session:string,person:'yes'|'no'|'unknown'):unknown|null {
   const numbers=approval(prompt);if(!numbers&&!attempt.test(prompt.slice(0,4096)))return null;
   const {store,repo}=learning.engine,limit=store.config(repo).contextChars;
   const reply=(message:string,context:string):unknown=>({systemMessage:message,hookSpecificOutput:{hookEventName:'UserPromptSubmit',additionalContext:context}});
   const refuse=(why:string):unknown=>reply(`ALL: ${why}`,`ALL approved nothing: ${why} Tell the developer so. You cannot approve for them.`);
   // A script can put any words in a prompt, and an agent can start a script.
-  if(env.CLAUDE_CODE_ENTRYPOINT?.startsWith('sdk'))return refuse('an approval must be typed in a normal session, not a scripted one.');
+  if(person==='no')return refuse('an approval must be typed by the developer in a normal session, not by a script or another agent.');
+  if(person==='unknown')return refuse('it cannot tell who typed this here. Run: bstack-all review');
   if(!numbers)return refuse('to approve, start your message with the exact words, such as: I approve lesson 3');
   const open=new Set(learning.open().map(row=>row.id)),known=numbered(learning),waiting=known.filter(row=>open.has(row.id));
   const wanted=numbers.length?numbers:waiting.length===1?[waiting[0]!.number]:null;

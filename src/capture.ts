@@ -6,6 +6,7 @@ export { queueObservation, drainQueue } from './queue.js';
 import { Config, Observation, hash, id, now, type Agent } from './domain.js';
 import { normalise } from './adapters.js';
 import { observeEnforcement } from './integration.js';
+import { attended } from './attended.js';
 import { approval, approveInChat } from './chat.js';
 import { Learning } from './learning.js';
 import { Engine } from './engine.js';
@@ -33,7 +34,7 @@ export function capture(home:string,repo:Repository,agent:Exclude<Agent,'manual'
       const canAnalyse=obs.type!=='turn-end'||(config.stopContinuation&&!obs.stopActive&&!busy);
       // A reminder about what this prompt touches matters most now. Pending work can wait for the turn to end.
       const query=obs.type==='prompt'&&typeof active.prompt==='string'?active.prompt:'';
-      const approved=query?approveInChat(new Learning(engine),query,obs.session):null;
+      const approved=query?approveInChat(new Learning(engine),query,obs.session,attended(agent,payload)):null;
       const lesson=query&&!approved?new Learning(engine).deliverKnowledge(query,obs.session,Math.min(config.contextChars,2000)):'';
       const batch=canAnalyse&&!lesson&&!approved?engine.claimBatch(obs.session,obs.type==='turn-end'):null;
       if(approved)output=approved;

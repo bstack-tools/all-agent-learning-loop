@@ -30,9 +30,11 @@ export function relevance(prompt:string,subject:string,rest:string):number {
 // Steps of the work itself. Too common to point at one mistake, but exactly what a wish such
 // as "write commit messages in lower case" is about. A session hears each lesson once.
 const steps=new Set(['commit','push','test','build','file','function','error','rename']);
+export const wishWords=(text:string):Set<string>=>words(text,steps);
+export const everywhere=(applies:string):boolean=>/^(?:always|everything|everywhere|(?:in )?(?:every|any|all) (?:sessions?|prompts?|tasks?|repl(?:y|ies)|answers?|work))[.!]?$/i.test(applies.trim());
 /** A wish says itself when it applies, so one shared word is enough. "Always" fits every prompt, last. */
 export function wishRelevance(prompt:string,wish:string,applies:string):number {
-  const asked=words(prompt,steps),named=words(`${wish} ${applies}`,steps);
+  const asked=wishWords(prompt),named=wishWords(`${wish} ${applies}`);
   let shared=0;for(const word of asked)if(named.has(word))shared++;
-  return shared?shared*2:/^(?:always|everything|everywhere|(?:in )?(?:every|any|all) (?:sessions?|prompts?|tasks?|repl(?:y|ies)|answers?|work))[.!]?$/i.test(applies.trim())?1:0;
+  return shared?shared*2:everywhere(applies)?1:0;
 }

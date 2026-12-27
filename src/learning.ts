@@ -5,7 +5,7 @@ import { rejectSensitive, safePath, shellQuote } from './security.js';
 import { fileURLToPath } from 'node:url';
 import { availableContext, chargeContext, contextScopes, hookContextChars } from './context.js';
 import { verificationReusable } from './verification.js';
-import { relevance, wishRelevance } from './relevance.js';
+import { everywhere, relevance, wishRelevance, wishWords } from './relevance.js';
 
 const text=z.string().trim().min(1).max(1200);
 const refs=z.array(z.string().min(1).max(150)).min(1).max(12).refine(v=>new Set(v).size===v.length,'Duplicate evidence references');
@@ -37,7 +37,7 @@ export function inspectionPage(value:unknown,offset:number,limit:number):{text:s
 }
 
 /** How the developer likes something done. Nothing is broken, so there is nothing to fix or test. */
-export const WishInput=z.object({wish:text,applies:text}).strict();
+export const WishInput=z.object({wish:text,applies:text.refine(v=>everywhere(v)||wishWords(v).size>=5,'applies needs at least five different words that a later request might use, such as "pages, headings, paragraphs, HTML, emails, labels", or exactly "Always"')}).strict();
 export const standingWish='Nothing to fix: this is how the developer likes it.';
 export const finishedAlready='Nothing more: the agent fixed this when you corrected it.';
 

@@ -2,6 +2,7 @@ import { existsSync, lstatSync, readFileSync, realpathSync, rmSync, statSync } f
 import { homedir, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { attended } from './attended.js';
 import { readEnrolment } from './capture.js';
 import { hash, now, type Agent } from './domain.js';
 import { detectHosts, lasting, withLock } from './installer.js';
@@ -38,11 +39,11 @@ function checkout(cwd:string):string|null {
 }
 const real=(path:string):string=>{try{return realpathSync(path);}catch{return path;}};
 /** What a starting session is told, or null to stay quiet. */
-export function offer(home:string,payload:unknown,env:NodeJS.ProcessEnv=process.env):unknown|null {
+export function offer(home:string,agent:string,payload:unknown,env:NodeJS.ProcessEnv=process.env):unknown|null {
   const p=payload as {hook_event_name?:unknown;source?:unknown;cwd?:unknown};
   if(p?.hook_event_name!=='SessionStart'||p.source!=='startup'||typeof p.cwd!=='string')return null;
-  // Nobody is there to answer in CI or in a scripted `claude -p` run.
-  if(env.CI||env.CLAUDE_CODE_ENTRYPOINT?.startsWith('sdk'))return null;
+  // Nobody is there to answer in CI, in a scripted run, or in an agent that an agent started.
+  if(env.CI||attended(agent,payload,env)==='no')return null;
   const root=checkout(p.cwd);
   if(!root||/[\u0000-\u001f\u007f]/.test(root)||root===real(homedir())||inside(root,home))return null;
   if([tmpdir(),...(process.platform==='darwin'?['/tmp']:[])].some(path=>inside(real(path),root)))return null;
@@ -54,7 +55,7 @@ export function offer(home:string,payload:unknown,env:NodeJS.ProcessEnv=process.
 First do what the developer asks. Then, at the end of that reply, ask once in one line: "Want me to set up ALL here, so I remember your corrections in this project?"
 If they say yes, run this and pass on its tellTheUser line: ${command('init')}
 If they say no, run this, so they are not asked again: ${command('skip')}
-Run neither without their answer. If this is an automated run, do not ask.`}};
+${agent==='codex'?'Both write outside what the sandbox allows, so run them with escalated permissions. ':''}Run neither without their answer. If this is an automated run, do not ask.`}};
 }
 
 const settings=(host:Host):string=>host==='codex'?join(process.env.CODEX_HOME??join(homedir(),'.codex'),'hooks.json'):join(process.env.CLAUDE_CONFIG_DIR??join(homedir(),'.claude'),'settings.json');

@@ -11,6 +11,8 @@ Finish the developer's work first. Then do this once. It should take two command
 
 Run the `learn --batch ID --json` command from the hook. The hook gives an exact prefix (repository, data, session). Put that same prefix in front of every command below. If no hook asked you, use `bstack-all learn --json`.
 
+ALL keeps its records outside the project. **In Codex, run every ALL command with escalated permissions from the start**, with the reason "Save this lesson in ALL". The sandbox blocks them otherwise.
+
 Each candidate has an `id` that starts with `inc_`. If `nextOffset` is a number, there is another: add `--offset N`.
 
 ## 2. Record it, or dismiss it
@@ -43,12 +45,12 @@ Then run `PREFIX lesson INCIDENT_ID --input FILE --json`.
 ```json
 {
   "wish": "Use British spelling in page copy.",
-  "applies": "Writing or editing pages, headings, emails or other copy"
+  "applies": "Pages, headings, paragraphs, text, HTML, emails, buttons, labels, messages"
 }
 ```
 
 - `wish`: one instruction, in their sense, with nothing added.
-- `applies`: when to be reminded. Name the things a later request would mention. Write exactly `Always` only if it fits every task, such as "keep replies short".
+- `applies`: when to be reminded. A later request must share a word with it, so list many of the plain words the developer might use: the things, the file types, the steps. Write exactly `Always` only if it fits every task, such as "keep replies short".
 
 **It was not a correction or a wish** (a new request, a question, a limit on this one task, a change of mind): run `PREFIX incident INCIDENT_ID dismiss --reason "Why" --json`.
 

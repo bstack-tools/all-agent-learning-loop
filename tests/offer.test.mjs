@@ -46,6 +46,7 @@ test('ALL stays quiet where a question would be noise',t=>{
   assert.equal(w.start(w.base),null,'not a project');
   assert.equal(w.start(w.root,{source:'resume'}),null);assert.equal(w.start(w.root,{source:'compact'}),null);
   assert.equal(w.start(w.root,{},{CLAUDE_CODE_ENTRYPOINT:'sdk-cli'}),null,'scripted run');assert.equal(w.start(w.root,{},{CI:'true'}),null);
+  assert.equal(w.start(w.root,{agent_id:'a1'}),null,'an agent started by an agent');
   assert.equal(w.start(w.root,{},{HOME:realpathSync(w.root)}),null,'home folder kept in Git');
   assert.equal(w.start(w.root,{},{TMPDIR:w.base}),null,'temporary folder');
   const tree=join(w.base,'tree');mkdirSync(tree);writeFileSync(join(tree,'.git'),'gitdir: elsewhere\n');assert.equal(w.start(tree),null,'worktree');

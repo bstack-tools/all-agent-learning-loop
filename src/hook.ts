@@ -17,7 +17,7 @@ try {
   const args=process.argv.slice(2);
   if(args.includes('--offer')) {
     // This one runs in projects ALL is not part of, so it must never leave a trace of them.
-    const output=oversize?null:offer(dataDirectory(args[args.indexOf('--data')+1]),JSON.parse(Buffer.concat(chunks).toString('utf8')));
+    const output=oversize?null:offer(dataDirectory(args[args.indexOf('--data')+1]),args[args.indexOf('--agent')+1]??'',JSON.parse(Buffer.concat(chunks).toString('utf8')));
     if(output)process.stdout.write(JSON.stringify(output)+'\n');
   } else {
     const get=(name:string):string|undefined=>{const i=args.indexOf(name);return i<0?undefined:args[i+1];};
