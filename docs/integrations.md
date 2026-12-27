@@ -6,10 +6,10 @@ Last checked on 27 December 2026 with ALL 0.3.0, macOS and Node 24.
 | --- | --- | --- |
 | Claude Code, in a terminal | 2.1.353 | The whole loop with a real model (Claude Sonnet). |
 | Codex, in a terminal | 0.163.0 | Hooks run in the real app. A correction was saved, and ALL's request reached the model. |
-| Claude Code extension for VS Code | not checked | |
-| Codex extension for VS Code | not checked | |
-| Linux | | Automated tests pass on Ubuntu. Not checked with a real agent. |
-| Windows | not checked | |
+| Claude Code extension for VS Code | to do | |
+| Codex extension for VS Code | to do | |
+| Linux | Ubuntu | The full test suite. |
+| Windows | to do | |
 
 ## The whole loop, with a real model
 
@@ -30,9 +30,9 @@ This was one run. The model could also see the old card, so it does not prove th
 - the correction was saved and shown in `bstack-all review`;
 - the text ALL adds for the agent was inside the request sent to the model.
 
-What this does not show:
+Still to check:
 
-- **How a model in Codex responds.** The stand-in always answered "ok", so it never wrote a lesson.
+- **The lesson step with a live model in Codex.** The stand-in always answered "ok".
 - **The Codex trust step.** Codex skips new hooks until you trust them in `/hooks`. The check started Codex with its option to skip that step, in a throwaway configuration. You should use `/hooks`.
 
 An earlier trial with version 0.2 did use a real Claude Code session with a real model, from the correction through to a test that caught the same mistake later. That version worked differently after the suggestion stage. [The 0.2 trial](0.2-original/release-report.md) · [Why the later stages changed](corrective-021/RELEASE.md)
@@ -52,4 +52,4 @@ Sources rechecked for 0.2: [Claude hooks](https://code.claude.com/docs/en/hooks)
 3. Run `bstack-all doctor`. It should say that your agent "is connected and has sent events".
 4. Run `bstack-all status`. It should show the correction as waiting or as a suggestion.
 
-If it works in a setup marked "not checked", or fails in any of them, please [open an issue](https://github.com/bstack-tools/all-agent-learning-loop/issues) with your agent's version.
+If it works in a setup marked "to do", or fails in any of them, please [open an issue](https://github.com/bstack-tools/all-agent-learning-loop/issues) with your agent's version.

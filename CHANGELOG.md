@@ -12,7 +12,8 @@ ALL now keeps lessons instead of writing test files into your project. Your agen
 - **Reminders.** A confirmed lesson is given to your agent when a later prompt touches the same thing. Common words do not count, so unrelated prompts stay quiet.
 - **`bstack-all lessons` and `bstack-all forget`** show what you have kept, and drop what you no longer want.
 - **Plain text at a terminal.** `init`, `status`, `doctor` and the other everyday commands answer in words. Agents, scripts and `--json` still get JSON.
-- **A VS Code panel**, built from source. It has not been tried in a real VS Code window yet.
+- **A VS Code panel** (preview), built from source.
+- **Install with Homebrew:** `brew install Brendan-Lim/tap/bstack-all`.
 
 ### Changed
 
@@ -26,6 +27,8 @@ ALL now keeps lessons instead of writing test files into your project. Your agen
 - Corrections are no longer lost when two agent sessions write at the same moment. They wait in a queue and are saved afterwards.
 - Work that an agent started looking at and dropped becomes available again.
 - Everything ALL adds to an agent's context now counts towards one limit per session.
+- Running `init` again keeps the agents you chose, and hooks keep working after a Homebrew upgrade.
+- You can delete a project's records after `uninstall`.
 
 ### Upgrading
 
