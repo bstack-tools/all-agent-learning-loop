@@ -21,11 +21,14 @@ import { deleteRepositoryData } from './privacy.js';
 import { importHistory } from './importer.js';
 import { z } from 'zod';
 import { render, safe, shortHelp, version, waiting } from './human.js';
+import { clearAnswer, offering, setup, skip } from './offer.js';
 import { forget, reviewSentence, terminalReview } from './suggestions.js';
 const help=`bstack ALL — local learning companion (${version})
 Usage: bstack-all <command> [options]
 
   init [--agents claude-code,codex|manual] [--dry-run]
+  setup [--off] [--dry-run]        Once per computer: your agent offers ALL in each new project
+  skip                            Do not offer ALL in this project again
   doctor [--probe]                 Inspect versions, registration, payloads, DB
   status                          Repository status and pending counts
   review                          Primary learning queue; --advanced --interactive for historical verification
@@ -70,7 +73,7 @@ const parsed=parseArgs({allowPositionals:true,strict:true,options:{
   repo:{type:'string'},data:{type:'string'},json:{type:'boolean'},agents:{type:'string'},'dry-run':{type:'boolean'},
   input:{type:'string'},text:{type:'string'},batch:{type:'string'},id:{type:'string'},digest:{type:'string'},trust:{type:'string'},plan:{type:'boolean'},
   reason:{type:'string'},kind:{type:'string'},evidence:{type:'string'},opportunity:{type:'string'},file:{type:'string'},session:{type:'string'},hours:{type:'string'},
-  config:{type:'string'},confirm:{type:'boolean'},delete:{type:'boolean'},prune:{type:'boolean'},probe:{type:'boolean'},interactive:{type:'boolean'},'bin-dir':{type:'string'},agent:{type:'string'},format:{type:'string'},offset:{type:'string'},'diagnostic-export':{type:'boolean'},help:{type:'boolean'},version:{type:'boolean'},advanced:{type:'boolean'},channel:{type:'string'},ack:{type:'string'}
+  config:{type:'string'},confirm:{type:'boolean'},delete:{type:'boolean'},prune:{type:'boolean'},probe:{type:'boolean'},interactive:{type:'boolean'},'bin-dir':{type:'string'},agent:{type:'string'},format:{type:'string'},offset:{type:'string'},'diagnostic-export':{type:'boolean'},help:{type:'boolean'},version:{type:'boolean'},advanced:{type:'boolean'},channel:{type:'string'},ack:{type:'string'},off:{type:'boolean'}
 }});
 let responseWriter:((value:unknown)=>void)|undefined;let errorWriter:((value:unknown)=>void)|undefined;
 const options=parsed.values;const [namespace,command,arg,action]=parsed.positionals;
@@ -110,7 +113,12 @@ function jsonInput():unknown {
 function need(value:string|undefined,what:string):string {if(!value)throw new Error(`${what} is required`);return value;}
 async function main():Promise<void> {
   if(!options.help&&!options.version&&namespace&&namespace!=='help'&&namespace!=='all')throw new Error('Expected bstack-all <command>');
-  const repo=repository(resolve(options.repo??process.cwd()));const home=dataDirectory(options.data);
+  // For the whole computer, so it must also work in a folder that is not a project, such as your home.
+  if(command==='setup'&&!options.help){output(setup(dataDirectory(options.data),options.off,options['dry-run'],options.agents?.split(',').map(a=>{const value=Agent.parse(a);if(value==='manual')throw new Error('Invalid agent');return value;})));return;}
+  let repo:ReturnType<typeof repository>;
+  try{repo=repository(resolve(options.repo??process.cwd()));}
+  catch(e){if(options.help||options.version){process.stdout.write(`${options.version?`bstack ALL ${version}`:shortHelp.trimEnd()}\n`);return;}throw e;}
+  const home=dataDirectory(options.data);
   if(inside(repo.root,home)&&(options.help||options.version||!namespace||namespace==='help'||namespace==='all'&&!command)){const text=options.version?`bstack ALL ${version}`:shortHelp;process.stdout.write(options.json?boundedJSON(text,1500):`${text.trimEnd()}\n`);return;}
   if(inside(repo.root,home))throw new Error('Private data directory must be outside the repository');
   const store=new Store(home);const engine=new Engine(store,repo);
@@ -136,7 +144,8 @@ async function main():Promise<void> {
       const hosts=detectHosts(),connected=connectedAgents(home,repo);const selected=options.agents?options.agents.split(','):connected.length?connected:hosts.filter(h=>h.compatible).map(h=>h.agent);
       const agents=selected.filter(a=>a!=='manual').map(a=>{const value=Agent.parse(a);if(value==='manual')throw new Error('Invalid agent');return value;});
       const others=options.agents?[]:hosts.filter(h=>h.compatible&&!agents.includes(h.agent)).map(h=>h.agent);
-      output({...install(store,repo,agents,options['dry-run']??false,hosts) as object,...(others.length?{notConnected:others}:{})});return;
+      const result=install(store,repo,agents,options['dry-run']??false,hosts) as object;if(!options['dry-run'])clearAnswer(home,repo.root);
+      output({...result,...(others.length?{notConnected:others}:{}),...(agents.length&&!offering()?{offerElsewhere:'bstack-all setup'}:{})});return;
     }
     if(command==='doctor') {
       const hosts=detectHosts();let config:unknown=null,enrolled=false;
@@ -153,7 +162,8 @@ async function main():Promise<void> {
         vscode:'Official host hooks; separate extension UI has not been driven in this installation'});return;
     }
     // Uninstall remains callable when paused or partly enrolled.
-    if(command==='uninstall'){output(uninstall(store,repo));return;}
+    if(command==='skip'){output(skip(home,repo.root));return;}
+    if(command==='uninstall'){const result=uninstall(store,repo);skip(home,repo.root);output(result);return;}
     // Records can be deleted after an uninstall, and again if an earlier try stopped half-way.
     if(command==='privacy'&&options.delete) {
       if(!options.confirm)throw new Error('Deletion requires --confirm; removes local evidence and proposals, retains repository safeguards');
