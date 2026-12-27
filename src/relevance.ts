@@ -12,10 +12,10 @@ const stem=(word:string):string=>singular(cut(cut(inflected(word),/er$/),/e$/)).
 // "Settings" are a thing in a product, unlike the verb "set".
 const isCommon=(word:string):boolean=>singular(word)!=='setting'&&[word,singular(word),inflected(word),`${inflected(word)}e`].some(w=>common.has(w));
 /** Meaningful words, reduced so that "clicks", "clicked" and "clicking" are the same. */
-export function words(text:string):Set<string> {
+export function words(text:string,also:ReadonlySet<string>=new Set()):Set<string> {
   const found=[...splitter.segment(text.slice(0,4096).toLowerCase())].filter(s=>s.isWordLike).flatMap(s=>s.segment.split(/[^\p{L}\p{N}]+/u));
   // Two letters say little in English, but are a whole word in Chinese or Japanese.
-  return new Set(found.filter(w=>w.length>=(/^[\x00-\x7f]*$/.test(w)?3:2)&&!isCommon(w)).map(stem));
+  return new Set(found.filter(w=>w.length>=(/^[\x00-\x7f]*$/.test(w)?3:2)&&(!isCommon(w)||also.has(inflected(w)))).map(stem));
 }
 /**
  * How strongly a prompt relates to a lesson; 0 means stay quiet. One shared word is
@@ -26,4 +26,13 @@ export function relevance(prompt:string,subject:string,rest:string):number {
   let strong=0,weak=0;
   for(const word of asked)if(named.has(word))strong++;else if(other.has(word))weak++;
   return strong?strong*2+weak:weak>=2?weak:0;
+}
+// Steps of the work itself. Too common to point at one mistake, but exactly what a wish such
+// as "write commit messages in lower case" is about. A session hears each lesson once.
+const steps=new Set(['commit','push','test','build','file','function','error','rename']);
+/** A wish says itself when it applies, so one shared word is enough. "Always" fits every prompt, last. */
+export function wishRelevance(prompt:string,wish:string,applies:string):number {
+  const asked=words(prompt,steps),named=words(`${wish} ${applies}`,steps);
+  let shared=0;for(const word of asked)if(named.has(word))shared++;
+  return shared?shared*2:/^(?:always|everything|everywhere|(?:in )?(?:every|any|all) (?:sessions?|prompts?|tasks?|repl(?:y|ies)|answers?|work))[.!]?$/i.test(applies.trim())?1:0;
 }

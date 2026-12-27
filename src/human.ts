@@ -93,12 +93,13 @@ export function render({command,value,review}:View):string {
       const steps=['Restart your agent session.',...((v.agents as string[]).includes('codex')?['In Codex, type /hooks and trust ALL. Codex skips new hooks until you do.']:[]),'Open a project without ALL. Your agent asks whether you want it there.'];
       return [`${agents} will offer ALL in each new project.`,'',...(files.length?['Changed:',...files]:['It was already on, so nothing changed.']),'','What next:',...steps.map((s,i)=>`  ${i+1}. ${s}`),'','Say no, and it does not ask again in that project. To stop altogether: bstack-all setup --off'].join('\n');
     }
+    case 'show':case 'lesson':case 'report':return safe(v.tellTheUser);
     case 'skip':return `Your agent will not offer ALL in ${basename(v.skipped)} again. Changed your mind? Run: bstack-all init`;
     case 'status':
       return [v.paused?`ALL is paused in ${basename(v.repository.root)}. Run: bstack-all resume`:`ALL is on in ${basename(v.repository.root)}.`,'',...waiting(review??{})].join('\n');
     case 'lessons': {
       const all=value as Data[];
-      return all.length?['Your agent is reminded of these when a prompt touches the same thing:',...all.flatMap((l,i)=>['',`${i+1}. ${wrap(safe(l.failure),'   ').trimStart()}`,wrap(`Keep it fixed: ${safe(l.prevention)}`,'   '),`   Kept on ${new Date(l.kept).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}`]),'','To drop one: bstack-all forget NUMBER'].join('\n'):'No lessons kept yet. They appear here once you confirm a fix in bstack-all review.';
+      return all.length?['Your agent is reminded of these when a prompt touches the same thing:',...all.flatMap((l,i)=>['',`${i+1}. ${wrap(safe(l.failure),'   ').trimStart()}`,wrap(`${l.wish?'When':'Keep it fixed'}: ${safe(l.prevention)}`,'   '),`   Kept on ${new Date(l.kept).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}`]),'','To drop one: bstack-all forget NUMBER'].join('\n'):'No lessons kept yet. They appear here once you confirm a fix in bstack-all review.';
     }
     case 'pause':case 'resume':
       return v.paused?'Paused. ALL will not notice corrections here until you run: bstack-all resume':'ALL is on again.';

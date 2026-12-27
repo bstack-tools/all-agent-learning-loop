@@ -5,7 +5,7 @@ import { rejectSensitive, safePath, shellQuote } from './security.js';
 import { fileURLToPath } from 'node:url';
 import { availableContext, chargeContext, contextScopes, hookContextChars } from './context.js';
 import { verificationReusable } from './verification.js';
-import { relevance } from './relevance.js';
+import { relevance, wishRelevance } from './relevance.js';
 
 const text=z.string().trim().min(1).max(1200);
 const refs=z.array(z.string().min(1).max(150)).min(1).max(12).refine(v=>new Set(v).size===v.length,'Duplicate evidence references');
@@ -36,6 +36,9 @@ export function inspectionPage(value:unknown,offset:number,limit:number):{text:s
   return {text:source.slice(offset,end),nextOffset:end<source.length?end:null};
 }
 
+/** How the developer likes something done. Nothing is broken, so there is nothing to fix or test. */
+export const WishInput=z.object({wish:text,applies:text}).strict();
+export const standingWish='Nothing to fix: this is how the developer likes it.';
 export const finishedAlready='Nothing more: the agent fixed this when you corrected it.';
 
 // This service changes private learning records only. It never applies files or
@@ -94,6 +97,7 @@ export class Learning {
   /** Records a suggestion, and its result when the agent has already fixed the problem.
    * The person still confirms it: this is the same supplied evidence as the separate commands. */
   lesson(incidentId:string,value:unknown):{id:string;finished:boolean;tellTheUser:string} {
+    if(typeof value==='object'&&value!==null&&'wish' in value)return this.wish(incidentId,value);
     const input=LessonInput.parse(value);
     return this.store.tx(()=>{
       this.writable();rejectSensitive(input);this.incident(incidentId);
@@ -103,6 +107,19 @@ export class Learning {
         nextAction:input.nextAction??finishedAlready,scope:{kind:'repository',target:this.repo.id},rootCauseHypotheses:[],rationale:'Recorded by the agent that worked on the correction',maintenanceBurden:'Not assessed'});
       if(input.done)this.report(r.id,input.done);
       return {id:r.id,finished:Boolean(input.done),tellTheUser:`ALL has ${input.done?'a lesson for you to confirm':'a suggestion for you'}. Run: bstack-all review`};
+    });
+  }
+  /** The developer's own words are the evidence. They still confirm the wording. */
+  private wish(incidentId:string,value:unknown):{id:string;finished:boolean;tellTheUser:string} {
+    const input=WishInput.parse(value);
+    return this.store.tx(()=>{
+      this.writable();rejectSensitive(input);this.incident(incidentId);
+      const already=this.store.one<RecommendationRow>('SELECT * FROM recommendations WHERE incident_id=?',incidentId);
+      const evidenceIds=already?RecommendationInput.parse(JSON.parse(already.data)).evidenceIds:this.engine.evidence(incidentId).filter(e=>e.excerpt!=='[expired by retention]').slice(0,12).map(e=>e.id);
+      const r=this.recommend({incidentId,evidenceIds,failure:input.wish,expectedBehaviour:input.wish,preventionMechanism:input.applies,uncertainty:'None noted.',nextAction:standingWish,
+        scope:{kind:'repository',target:this.repo.id},rootCauseHypotheses:[],rationale:'The developer said how they like it done',maintenanceBurden:'None'});
+      this.recordOutcome({recommendationId:r.id,evidenceIds,summary:standingWish,limitations:'None noted.',result:'already-addressed'});
+      return {id:r.id,finished:true,tellTheUser:'ALL has a lesson for you to confirm. Run: bstack-all review'};
     });
   }
   /** The result of a suggestion the person said yes to. */
@@ -116,8 +133,8 @@ export class Learning {
     });
   }
   /** Lessons the person confirmed, newest first. */
-  lessons():{id:string;digest:string;failure:string;prevention:string;kept:string}[] {
-    return this.rows().filter(r=>r.review_status==='reviewed'&&['completed','no-change'].includes(r.resolution)).map(r=>{const d=RecommendationInput.parse(JSON.parse(r.data));return {id:r.id,digest:r.digest,failure:d.failure,prevention:d.preventionMechanism,kept:r.updated_at};});
+  lessons():{id:string;digest:string;failure:string;prevention:string;kept:string;wish:boolean}[] {
+    return this.rows().filter(r=>r.review_status==='reviewed'&&['completed','no-change'].includes(r.resolution)).map(r=>{const d=RecommendationInput.parse(JSON.parse(r.data));return {id:r.id,digest:r.digest,failure:d.failure,prevention:d.preventionMechanism,kept:r.updated_at,wish:d.nextAction===standingWish};});
   }
   inspect(recommendationId:string):unknown {
     const row=this.row(recommendationId);return {...row,data:JSON.parse(row.data),assurance:'Recommendation, not a verified safeguard',authority:'No engineering or verification execution granted',outcomes:this.outcomes(row)};
@@ -232,6 +249,11 @@ export class Learning {
     if(!changed.length)return null;
     const digest=hash(JSON.stringify(changed));return {digest,items:changed,text:`ALL: ${changed.length} learning suggestion(s) ready from captured corrections. They may help avoid repeated engineering mistakes. Review evidence and uncertainty, then copy a task if useful. Suggestions are provisional until reviewed and grant no execution authority.`};
   }
+  /** The developer is being shown this one now, so do not announce it again. */
+  noticed(recommendationId:string):void {
+    const r=this.row(recommendationId);
+    this.store.run('INSERT INTO learning_notifications VALUES(?,?,?,?,?,?) ON CONFLICT(repo_id,worktree,channel,item_id) DO UPDATE SET fingerprint=excluded.fingerprint,created_at=excluded.created_at',this.repo.id,this.repo.worktree,'agent',r.id,hash(`${r.digest}:${r.review_status}:${r.resolution}:${r.deferred_until??''}`),now());
+  }
   acknowledge(channel:string,digest:string):void {
     this.store.tx(()=>{
       const notice=this.notification(channel);if(!notice||notice.digest!==digest)throw new Error('Notification changed; refresh before acknowledging');
@@ -242,7 +264,7 @@ export class Learning {
     return this.store.tx(()=>{
       const notice=this.notification('agent');if(!notice)return '';
       const prefix=[process.execPath,'--disable-warning=ExperimentalWarning',fileURLToPath(new URL('./cli.js',import.meta.url)),'all','--repo',this.repo.root,'--data',this.store.home,'--session',session].map(shellQuote).join(' ');
-      const context=`${notice.text} Review: ${prefix} review --json. IDs: ${notice.items.map(i=>i.id).join(', ')}.`;
+      const context=`${notice.text} Review: ${prefix} review --json. To let the developer approve one here, run the same prefix with: show ID --json. IDs: ${notice.items.map(i=>i.id).join(', ')}.`;
       const scopes=contextScopes(this.store,this.repo,undefined,session),chars=hookContextChars(context);
       if(chars>availableContext(this.store,this.repo,scopes))return '';
       // Inline acknowledge to keep the delivery reservation and accounting atomic.
@@ -269,8 +291,10 @@ export class Learning {
       if(!this.unaltered(r.incident_id,d.evidenceIds.map(id=>({id}))))return null;
       if(d.scope.kind==='task'&&d.scope.target!==session)return null;
       if(d.scope.kind==='subsystem'&&!prompt.toLowerCase().includes(d.scope.target.toLowerCase()))return null;
-      const score=relevance(prompt,d.failure,`${d.expectedBehaviour} ${d.preventionMechanism}`);
+      const wish=d.nextAction===standingWish;
+      const score=wish?wishRelevance(prompt,d.failure,d.preventionMechanism):relevance(prompt,d.failure,`${d.expectedBehaviour} ${d.preventionMechanism}`);
       if(!score||!this.confirmed(r))return null;
+      if(wish)return {id:r.id,score,text:`Reviewed engineering lesson ${r.id}, how the developer likes it: ${sentence(d.failure,250)} Applies to: ${sentence(d.preventionMechanism,200)} They confirmed this earlier. Follow it, unless they ask for something else now.`};
       return {id:r.id,score,text:`Reviewed engineering lesson ${r.id}: ${sentence(d.failure,200)} Expected: ${sentence(d.expectedBehaviour,200)} Recommendation: ${sentence(d.preventionMechanism,250)} The developer confirmed this earlier. Keep it working if your change touches it, and ignore it if it does not apply.`};
     }).filter(x=>x!==null).sort((a,b)=>b.score-a.score).slice(0,3).map(({id,text})=>({id,text}));
   }

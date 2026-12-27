@@ -6,6 +6,7 @@ export { queueObservation, drainQueue } from './queue.js';
 import { Config, Observation, hash, id, now, type Agent } from './domain.js';
 import { normalise } from './adapters.js';
 import { observeEnforcement } from './integration.js';
+import { approval, approveInChat } from './chat.js';
 import { Learning } from './learning.js';
 import { Engine } from './engine.js';
 import type { Repository } from './repository.js';
@@ -32,9 +33,11 @@ export function capture(home:string,repo:Repository,agent:Exclude<Agent,'manual'
       const canAnalyse=obs.type!=='turn-end'||(config.stopContinuation&&!obs.stopActive&&!busy);
       // A reminder about what this prompt touches matters most now. Pending work can wait for the turn to end.
       const query=obs.type==='prompt'&&typeof active.prompt==='string'?active.prompt:'';
-      const lesson=query?new Learning(engine).deliverKnowledge(query,obs.session,Math.min(config.contextChars,2000)):'';
-      const batch=canAnalyse&&!lesson?engine.claimBatch(obs.session,obs.type==='turn-end'):null;
-      if(batch) {
+      const approved=query?approveInChat(new Learning(engine),query,obs.session):null;
+      const lesson=query&&!approved?new Learning(engine).deliverKnowledge(query,obs.session,Math.min(config.contextChars,2000)):'';
+      const batch=canAnalyse&&!lesson&&!approved?engine.claimBatch(obs.session,obs.type==='turn-end'):null;
+      if(approved)output=approved;
+      else if(batch) {
         output=obs.type==='turn-end'?{decision:'block',reason:batch.context}:{hookSpecificOutput:{hookEventName:obs.hostEvent,additionalContext:batch.context}};
       } else if(obs.type==='prompt') {
         const context=lesson||new Learning(engine).deliver(obs.session)||engine.deliver(query,obs.session,Math.min(config.contextChars,2000));
@@ -48,7 +51,8 @@ export function capture(home:string,repo:Repository,agent:Exclude<Agent,'manual'
     return {captured:true,queued:false,output};
   } catch(e) {
     const message=e instanceof Error?e.message:String(e);
-    if(/busy|locked|SQLITE_BUSY|SQLITE_LOCKED/i.test(message)){const queued=queueObservation(home,obs,offline.queueLimit);return {captured:false,queued,output:null,...(!queued?{skipped:'inbox-full-or-busy' as const}:{})};}
+    if(/busy|locked|SQLITE_BUSY|SQLITE_LOCKED/i.test(message)){const queued=queueObservation(home,obs,offline.queueLimit);const missed=obs.type==='prompt'&&approval(String((payload as Record<string,unknown>).prompt??''))!==null;
+      return {captured:false,queued,output:missed?{systemMessage:'ALL was busy, so it approved nothing. Please send that again.'}:null,...(!queued?{skipped:'inbox-full-or-busy' as const}:{})};}
     throw e;
   } finally {store?.close();}
 }

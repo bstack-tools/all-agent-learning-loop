@@ -21,6 +21,7 @@ import { deleteRepositoryData } from './privacy.js';
 import { importHistory } from './importer.js';
 import { z } from 'zod';
 import { render, safe, shortHelp, version, waiting } from './human.js';
+import { card } from './chat.js';
 import { clearAnswer, offering, setup, skip } from './offer.js';
 import { forget, reviewSentence, terminalReview } from './suggestions.js';
 const help=`bstack ALL — local learning companion (${version})
@@ -36,6 +37,7 @@ Usage: bstack-all <command> [options]
   confirm-analysis ID --digest SHA Operator semantic review of an exact recommendation\n  learn --input decision.json     Validate an evidence-backed semantic decision
   lesson INCIDENT --input FILE|-  Agent: record a suggestion, and its result if already fixed
   report SUGGESTION --input FILE|- Agent: the result of a suggestion you said yes to
+  show SUGGESTION                 Agent: the text to show the developer, who can approve it in chat
   lessons                         Lessons you have kept
   forget NUMBER|ID                Drop a kept lesson (asks first; needs a real terminal)
   recommend --input FILE          Record a provisional, evidence-backed suggestion
@@ -190,8 +192,9 @@ async function main():Promise<void> {
     personReview=()=>({...learning.review(0,1) as object,waitingOnAgent:learning.open().filter(r=>r.waitingOnAgent).length});
     switch(command) {
       case 'recommend':output(learning.recommend(jsonInput()));break;
-      case 'lesson':output(learning.lesson(need(arg,'Incident ID'),jsonInput()));break;
-      case 'report':output(learning.report(need(arg,'Suggestion ID'),jsonInput()));break;
+      case 'lesson':{const saved=learning.lesson(need(arg,'Incident ID'),jsonInput());output({...saved,...card(learning,saved.id)});break;}
+      case 'report':{const saved=learning.report(need(arg,'Suggestion ID'),jsonInput());output({...saved,...card(learning,saved.id)});break;}
+      case 'show':output(card(learning,need(arg,'Suggestion ID')));break;
       case 'lessons':{const all=learning.lessons(),offset=Math.max(0,Number(options.offset??0));if(!Number.isSafeInteger(offset))throw new Error('Invalid page offset');output(person?all:{lessons:all.slice(offset,offset+3).map(({digest:_,...l})=>l),nextOffset:offset+3<all.length?offset+3:null});break;}
       case 'forget':await forget(learning,need(arg,'Lesson number'));break;
       case 'recommendation': {const rid=need(arg,'Recommendation ID');if(!action||action==='show')output(inspectionPage(learning.inspect(rid),Number(options.offset??0),config.contextChars));else if(action==='task')output(inspectionPage(learning.task(rid).text,Number(options.offset??0),config.contextChars));else output(learning.change(rid,action,requireOption('digest'),requireOption('reason'),Number(options.hours??24)));break;}
