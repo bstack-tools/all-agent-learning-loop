@@ -12,7 +12,7 @@ Start with `bstack-all doctor`. Lines marked `!!` need attention.
 | "Changed or missing" files | Run `bstack-all init` to put them back. |
 | "Interactive review requires a human terminal" | Run `bstack-all review` in a terminal window yourself, not through your agent or a pipe. |
 | "Could not save that" during review | The suggestion changed or its evidence expired. Run review again. |
-| 0.2 cannot open its records after an upgrade | 0.3 upgraded the database. Use 0.3, or restore your copy from before. |
+| 0.2 cannot open its records after an upgrade | 1.0 upgraded the database. Use 1.0, or restore your copy from before. |
 
 ## Advanced
 

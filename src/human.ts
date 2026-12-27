@@ -2,7 +2,9 @@
 // get the JSON, which stays inside the context budget. Nothing here changes state.
 import { basename } from 'node:path';
 
-export const shortHelp=`bstack ALL 0.3.0: turns corrections you give a coding agent into lessons it keeps
+/** The same as in package.json; a test compares them. */
+export const version='1.0.0';
+export const shortHelp=`bstack ALL ${version}: turns corrections you give a coding agent into lessons it keeps
 
   bstack-all init         connect ALL to Claude Code and Codex in this project
   bstack-all review       go through what ALL has noticed, and decide

@@ -88,7 +88,7 @@ brew install Brendan-Lim/tap/bstack-all
 Or with npm, if you have **Node.js 24.13 or later** and Git:
 
 ```sh
-npm install --global https://github.com/bstack-tools/all-agent-learning-loop/releases/download/v0.3.0/bstack-all-0.3.0.tgz
+npm install --global https://github.com/bstack-tools/all-agent-learning-loop/releases/download/v1.0.0/bstack-all-1.0.0.tgz
 ```
 
 Then, in the project you want it to learn from:
@@ -110,7 +110,7 @@ cd all-agent-learning-loop
 npm ci --ignore-scripts
 npm run build
 npm pack
-npm install --global ./bstack-all-0.3.0.tgz
+npm install --global ./bstack-all-1.0.0.tgz
 ```
 
 </details>
@@ -118,9 +118,9 @@ npm install --global ./bstack-all-0.3.0.tgz
 <details>
 <summary><b>Upgrade from 0.2</b></summary>
 
-Install 0.3 the same way, then run `bstack-all init` again in each project. Your earlier records are kept. The new version upgrades its database, and 0.2 cannot open it afterwards, so copy `~/.local/share/bstack-all` first if you may want to go back.
+Install 1.0 the same way, then run `bstack-all init` again in each project. Your earlier records are kept. The new version upgrades its database, and 0.2 cannot open it afterwards, so copy `~/.local/share/bstack-all` first if you may want to go back.
 
-0.3 no longer writes safeguard files into your project. Your agent does that work instead, once you say yes. [Upgrade guide](docs/learning-030/MIGRATION.md)
+1.0 no longer writes safeguard files into your project. Your agent does that work instead, once you say yes. [Upgrade guide](docs/learning-030/MIGRATION.md)
 
 </details>
 

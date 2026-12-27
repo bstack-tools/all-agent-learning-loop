@@ -1,8 +1,8 @@
 # Changelog
 
-## 0.3.0
+## 1.0.0
 
-ALL now keeps lessons instead of writing test files into your project. Your agent does the work, and you confirm the result.
+The first full release. ALL now keeps lessons instead of writing test files into your project. Your agent does the work, and you confirm the result.
 
 ### New
 

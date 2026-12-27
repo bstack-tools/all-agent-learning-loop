@@ -1,6 +1,6 @@
 # Release reports
 
-These are the engineering records behind 0.3.0, written on 20 November 2026 before its release. For a plain summary, read the [changelog](../CHANGELOG.md) and [which agents ALL works with](integrations.md). Plain terminal output, the one-key review and the checks in the real Claude Code and Codex apps came later and are not in them.
+These are the engineering records behind 1.0.0, written on 20 November 2026 before its release. It was called 0.3.0 during development, and they still use that number. For a plain summary, read the [changelog](../CHANGELOG.md) and [which agents ALL works with](integrations.md). Plain terminal output, the one-key review and the checks in the real Claude Code and Codex apps came later and are not in them.
 
 Read the [full release report](learning-030/RELEASE.md), [migration guide](learning-030/MIGRATION.md), [workflow evaluation](learning-030/EVALUATION.md), [dogfood report](learning-030/DOGFOOD.md) and [manual official-extension acceptance gate](learning-030/HOST-VALIDATION.md).
 

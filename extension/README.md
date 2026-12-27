@@ -1,4 +1,4 @@
-# bstack ALL Learning Companion (local 0.3.0)
+# bstack ALL Learning Companion (local 1.0.0)
 
 Native VS Code interface to the existing ALL core. Local package only; unpublished.
 

@@ -14,7 +14,7 @@ The process provider runs authorised repository code with OS permissions. Snapsh
 
 Evidence and model output never grant execution, application, disclosure or persistent instruction authority. These deterministic checks and injection fixtures do not prove a hosted model will resist all prompt injection.
 
-## 0.3.0 learning companion data
+## 1.0.0 learning companion data
 
 Schema 6 adds recommendation content/review status, engineering outcome summaries with evidence fingerprints and optional exact verification receipt digest, and notification/delivery fingerprints. No private conversation import, provider grant or historical-data promotion is introduced. Whole-incident historical restrictions apply to every new projection, task, notification and retrieval. Repository/worktree identity is checked before decisions.
 

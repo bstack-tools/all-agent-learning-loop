@@ -1,6 +1,6 @@
 # Which agents ALL works with
 
-Last checked on 27 December 2026 with ALL 0.3.0, macOS and Node 24.
+Last checked on 27 December 2026 with ALL 1.0.0, macOS and Node 24.
 
 | Where you run your agent | Version | What was checked |
 | --- | --- | --- |

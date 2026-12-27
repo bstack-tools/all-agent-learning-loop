@@ -1,4 +1,4 @@
-// Each test here is a fault found in the full review before 0.3.0.
+// Each test here is a fault found in the full review before 1.0.0.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';

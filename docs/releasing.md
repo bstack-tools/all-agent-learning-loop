@@ -8,14 +8,14 @@ A push never publishes anything. You need `gh`, signed in.
 2. **Prepare.** This runs every test, builds the package, and installs it through Homebrew on a clean Mac. It publishes nothing.
 
    ```sh
-   gh workflow run release.yml -f operation=prepare -f version=0.3.0
+   gh workflow run release.yml -f operation=prepare -f version=1.0.0
    gh run list --workflow release.yml
    ```
 
 3. **Publish** the files from that run, using its number. They go to a draft first, are downloaded again and compared, and only then made public. It stops if `main` has moved or the version exists.
 
    ```sh
-   gh workflow run release.yml -f operation=publish -f version=0.3.0 -f prepare_run_id=NUMBER -f confirmation="PUBLISH 0.3.0"
+   gh workflow run release.yml -f operation=publish -f version=1.0.0 -f prepare_run_id=NUMBER -f confirmation="PUBLISH 1.0.0"
    ```
 
 4. **Update Homebrew.** From `main`, write the formula into a checkout of the tap, then open a pull request there.

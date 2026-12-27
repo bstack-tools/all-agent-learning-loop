@@ -20,9 +20,9 @@ import { apply, approve, refresh, verificationPlan, verify } from './verificatio
 import { deleteRepositoryData } from './privacy.js';
 import { importHistory } from './importer.js';
 import { z } from 'zod';
-import { render, safe, shortHelp, waiting } from './human.js';
+import { render, safe, shortHelp, version, waiting } from './human.js';
 import { forget, reviewSentence, terminalReview } from './suggestions.js';
-const help=`bstack ALL — local learning companion (0.3.0)
+const help=`bstack ALL — local learning companion (${version})
 Usage: bstack-all <command> [options]
 
   init [--agents claude-code,codex|manual] [--dry-run]
@@ -111,7 +111,7 @@ function need(value:string|undefined,what:string):string {if(!value)throw new Er
 async function main():Promise<void> {
   if(!options.help&&!options.version&&namespace&&namespace!=='help'&&namespace!=='all')throw new Error('Expected bstack-all <command>');
   const repo=repository(resolve(options.repo??process.cwd()));const home=dataDirectory(options.data);
-  if(inside(repo.root,home)&&(options.help||options.version||!namespace||namespace==='help'||namespace==='all'&&!command)){const text=options.version?'bstack ALL 0.3.0':shortHelp;process.stdout.write(options.json?boundedJSON(text,1500):`${text.trimEnd()}\n`);return;}
+  if(inside(repo.root,home)&&(options.help||options.version||!namespace||namespace==='help'||namespace==='all'&&!command)){const text=options.version?`bstack ALL ${version}`:shortHelp;process.stdout.write(options.json?boundedJSON(text,1500):`${text.trimEnd()}\n`);return;}
   if(inside(repo.root,home))throw new Error('Private data directory must be outside the repository');
   const store=new Store(home);const engine=new Engine(store,repo);
   try {
@@ -128,7 +128,7 @@ async function main():Promise<void> {
       };
       errorWriter=value=>process.stderr.write(person?`ALL: ${safe((value as {error:string}).error)}\n`:bounded(value,JSON.stringify({error:'It did not work. Details left out: context limit reached'})));
     }
-    if(options.version){output('bstack ALL 0.3.0');return;}
+    if(options.version){output(`bstack ALL ${version}`);return;}
     if(options.help||!namespace||namespace==='help'||(namespace==='all'&&!command)||command==='help'){output(arg==='advanced'?help:shortHelp);return;}
     if(command==='namespace'){output(namespaceCommand(arg??'inspect',resolve(requireOption('bin-dir'))));return;}
     if(command==='init') {
