@@ -6,7 +6,7 @@
 </picture>
 
 **ALL notices when you correct your coding agent, and helps the fix last.**<br>
-Keep using Claude Code or Codex as you do now. Say yes to the suggestions worth doing, and your agent is reminded of the lesson later.
+Keep using Claude Code or Codex as you do now. Say yes to the lessons worth keeping, and your agent is reminded of them later.
 
 [**Install**](#install) &nbsp;·&nbsp; [**See it work**](#one-correction-start-to-finish) &nbsp;·&nbsp; [**What is tested**](#what-is-tested)
 
@@ -24,63 +24,58 @@ Keep using Claude Code or Codex as you do now. Say yes to the suggestions worth 
 
 You tell your agent it forgot the click handler. It says sorry and puts it back. Next week, in a new session, it forgets again, because nothing from that conversation was kept.
 
-ALL (**Agent Learning Loop**) keeps it. It records the correction, has your own agent work out what went wrong and what would stop it happening again, and brings you a short suggestion. If you say yes and the fix works, the lesson stays with the project.
+ALL (**Agent Learning Loop**) keeps it. It records the correction, has your own agent write down what went wrong and what keeps it fixed, and shows you the result. If you say yes, the lesson stays with the project.
 
 ## Correct. Review. Keep.
 
 ```mermaid
 flowchart LR
     A[You correct your agent] --> B[ALL notes it]
-    B --> C[Your agent suggests a fix that lasts]
+    B --> C[Your agent fixes it and writes the lesson]
     C --> D{You review}
-    D -->|yes| E[Your agent does the work]
-    E --> F[You confirm the result]
-    F --> G[Reminder on related prompts]
+    D -->|yes| G[Reminder on related prompts]
     D -->|no| H[Dropped]
 ```
 
 1. **You work as usual.** When a prompt reads like a correction ("you forgot…"), or a test command fails, ALL saves that excerpt on your computer.
-2. **Your agent looks into it.** ALL asks the agent you already have open to study the correction and write a suggestion. There is no extra API key, but it does use some of your agent's normal allowance.
-3. **You decide.** `bstack-all review` shows one suggestion at a time, with one key for each answer.
-4. **The lesson stays.** Once you confirm the fix, ALL reminds your agent when a later prompt touches the same thing. It stays quiet on unrelated ones.
+2. **Your agent writes down the lesson.** When it has finished your work, ALL asks it what went wrong and what keeps it fixed. If the fix is not done yet, it suggests one instead. This uses the agent you already have open: no extra API key, but some of its normal allowance.
+3. **You decide.** `bstack-all review` shows one at a time, with one key for each answer. Nothing is kept until you say so.
+4. **The lesson stays.** ALL reminds your agent when a later prompt touches the same thing, and stays quiet when it does not.
 
 ## One correction, start to finish
 
-You tell your agent:
+This is a real run with Claude Code on a small demo project. We told it:
 
-> You forgot the click handler on the card. It must open the details panel.
+> You forgot to keep the click handler on the card when you added sale prices.
 
-Later you run `bstack-all review`. This is the real screen, on a small demo project:
+It fixed the card, added a test, and ended with: *"ALL has a lesson for you to confirm. Run: bstack-all review"*. That shows:
 
 ```text
-Suggestion 1 of 1
-
-What you said
-  You forgot the click handler on the card. It must open the details panel.
 What went wrong
-  The card was rebuilt without its click handler, so clicking it does nothing.
+  The card click handler (onClick calling onOpen with the product id) was
+  dropped from card() when sale prices were added.
 What should happen
-  Clicking a card opens the details panel.
-Suggested change
-  Put the handler back on the card, then add a test that clicks it.
+  Clicking a card calls onOpen with the product id, so the details panel
+  opens.
 How it stays fixed
-  A test that clicks a card and checks that the panel opens.
+  card.test.js now clicks a card and checks onOpen receives the product id.
+  Keep that test passing when card() changes.
 Not certain
-  Whether other cards lost their handler in the same change.
+  Keyboard activation and other components were not checked.
+What your agent reports
+  Restored the onOpen parameter and onClick handler in card.js, and added
+  tests for the click handler and the sale price text.
+Evidence it gave
+  npm test: 3 tests, 3 passed, 0 failed
+ALL has not run this itself, so check it as you would any change.
 
-[y] do it  [n] not useful  [l] later  [q] quit  Enter to skip:
-```
-
-Press `y` and ALL prints a task to paste to your agent. It does not send the task or change any code itself. Your agent does the work under its usual permissions and reports back with its evidence, such as test output.
-
-Run `bstack-all review` again to see that report and answer one last question: is it fixed?
-
-```text
 Is it fixed? [y] yes, keep the lesson  [n] no, reopen it  [q] quit  Enter to skip: y
 Kept. Your agent will be reminded when a prompt touches this.
 ```
 
-ALL has not run the tests itself, and it says so on that screen. Check the work as you would any other change.
+Then, in a new session, we asked for the card to be rewritten from scratch. ALL passed on the lesson, and the new card kept its click handler.
+
+If the work is not done yet, you see a suggested change instead. Press `y` and ALL copies a task for you to paste to your agent. It does not send the task or change any code itself.
 
 ## Install
 
@@ -127,7 +122,9 @@ Install 0.3 the same way, then run `bstack-all init` again in each project. Your
 
 | Command | What it does |
 | --- | --- |
-| `bstack-all review` | Go through suggestions and results |
+| `bstack-all review` | Go through new lessons and suggestions |
+| `bstack-all lessons` | See the lessons you have kept |
+| `bstack-all forget 1` | Drop one, by its number in that list |
 | `bstack-all status` | See what is waiting |
 | `bstack-all learn --text "…"` | Note a correction yourself |
 | `bstack-all pause` / `resume` | Stop noticing corrections, or start again |
@@ -148,16 +145,17 @@ At a terminal you get plain text. Agents and scripts get JSON, kept short so tha
 
 ## What is tested
 
-ALL is an early release, tested on macOS.
+ALL is an early release, used mostly on macOS.
 
 | | State |
 | --- | --- |
-| Claude Code (terminal) | Hooks run in the real app. ALL caught a correction and passed its request to the model. |
-| Codex (terminal) | The same, in the real app. |
+| Claude Code (terminal) | The whole loop, with a real model: correction, fix, lesson, and the reminder in a new session. |
+| Codex (terminal) | The hooks run in the real app and ALL's request reaches the model. A stand-in model was used, so the lesson step is not tried yet. |
 | Claude Code and Codex inside VS Code | Not tried yet |
-| Linux and Windows | Not tried yet |
+| Linux | Automated tests pass. Not tried with a real agent yet. |
+| Windows | Not tried yet |
 
-Both app checks used a stand-in model, so they show that the connection works, not how good a real model's suggestions are. [How each check was done](docs/integrations.md)
+The Claude Code check was a single run on a small project. It shows that the loop works, not how often it helps. [How each check was done](docs/integrations.md)
 
 ALL also misses some corrections. On a made-up set of 40 messages it caught 19 of 22 corrections and raised one false alarm. When it misses one, use `bstack-all learn --text`.
 

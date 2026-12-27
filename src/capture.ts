@@ -30,12 +30,14 @@ export function capture(home:string,repo:Repository,agent:Exclude<Agent,'manual'
       const active=payload as Record<string,unknown>;
       const busy=Array.isArray(active.background_tasks)&&active.background_tasks.some(t=>typeof t==='object'&&t!==null&&(t as Record<string,unknown>).status==='running');
       const canAnalyse=obs.type!=='turn-end'||(config.stopContinuation&&!obs.stopActive&&!busy);
-      const batch=canAnalyse?engine.claimBatch(obs.session,obs.type==='turn-end'):null;
+      // A reminder about what this prompt touches matters most now. Pending work can wait for the turn to end.
+      const query=obs.type==='prompt'&&typeof active.prompt==='string'?active.prompt:'';
+      const lesson=query?new Learning(engine).deliverKnowledge(query,obs.session,Math.min(config.contextChars,2000)):'';
+      const batch=canAnalyse&&!lesson?engine.claimBatch(obs.session,obs.type==='turn-end'):null;
       if(batch) {
         output=obs.type==='turn-end'?{decision:'block',reason:batch.context}:{hookSpecificOutput:{hookEventName:obs.hostEvent,additionalContext:batch.context}};
       } else if(obs.type==='prompt') {
-        const query=typeof active.prompt==='string'?active.prompt:'';
-        const context=new Learning(engine).deliver(obs.session)||new Learning(engine).deliverKnowledge(query,obs.session,Math.min(config.contextChars,2000))||engine.deliver(query,obs.session,Math.min(config.contextChars,2000));
+        const context=lesson||new Learning(engine).deliver(obs.session)||engine.deliver(query,obs.session,Math.min(config.contextChars,2000));
         if(context)output={hookSpecificOutput:{hookEventName:obs.hostEvent,additionalContext:context}};
       }
     }

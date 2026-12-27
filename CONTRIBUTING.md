@@ -15,7 +15,7 @@ See [building and testing](docs/building.md) for the distinction between softwar
 
 ## Keep the boundaries intact
 
-Preserve explicit authorisation for verification and separate approval of exact verified contents. A coding agent must never provide those decisions on a user's behalf. Keep private state outside tracked files, preserve unrelated settings and uncommitted work, and fail open when a host payload is unsupported.
+Preserve explicit authorisation for verification, and the person's own decision on every lesson. A coding agent must never provide those decisions on a user's behalf. Keep private state outside tracked files, preserve unrelated settings and uncommitted work, and fail open when a host payload is unsupported.
 
 Use bounded fixtures for behavioural tests. Do not use real account history, credentials or complete private transcripts. Changes affecting normal-check integration should demonstrate both detection of the broken state and success on the corrected state. A newly created test file alone is insufficient evidence of enforcement.
 

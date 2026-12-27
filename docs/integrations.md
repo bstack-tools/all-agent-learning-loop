@@ -4,13 +4,25 @@ Last checked on 27 December 2026 with ALL 0.3.0, macOS and Node 24.
 
 | Where you run your agent | Version | What was checked |
 | --- | --- | --- |
-| Claude Code, in a terminal | 2.1.353 | Hooks run in the real app. A correction was saved, and ALL's request reached the model. |
-| Codex, in a terminal | 0.163.0 | The same. |
+| Claude Code, in a terminal | 2.1.353 | The whole loop with a real model (Claude Sonnet). |
+| Codex, in a terminal | 0.163.0 | Hooks run in the real app. A correction was saved, and ALL's request reached the model. |
 | Claude Code extension for VS Code | not checked | |
 | Codex extension for VS Code | not checked | |
-| Linux and Windows | not checked | |
+| Linux | | Automated tests pass on Ubuntu. Not checked with a real agent. |
+| Windows | not checked | |
 
-## How the check was done
+## The whole loop, with a real model
+
+A small project had a product card whose click handler had been lost in the last commit. Claude Code was started in it with ALL connected, and told: "You forgot to keep the click handler on the card when you added sale prices."
+
+1. It fixed the card and added a test.
+2. ALL's hook asked for the lesson at the end of the turn. The model recorded it and told the developer to run `bstack-all review`.
+3. The review was answered with `y` in a real terminal.
+4. In a new session, the prompt was "Rewrite the product card from scratch as a class called ProductCard with a render method, and keep it short." ALL's records show the lesson was passed on, and the new card kept its click handler.
+
+This was one run. The model could also see the old card, so it does not prove that the reminder made the difference.
+
+## The connection check
 
 `bstack-all init` was run in an empty project for each agent. The real, installed app was then started in that project with one prompt, "You forgot to keep the click handler on the card", and pointed at a small local server that stood in for the model. That server recorded what the app sent it. In both apps:
 
@@ -20,7 +32,7 @@ Last checked on 27 December 2026 with ALL 0.3.0, macOS and Node 24.
 
 What this does not show:
 
-- **How a real model responds.** The stand-in always answered "ok", so it never wrote a suggestion.
+- **How a model in Codex responds.** The stand-in always answered "ok", so it never wrote a lesson.
 - **The Codex trust step.** Codex skips new hooks until you trust them in `/hooks`. The check started Codex with its option to skip that step, in a throwaway configuration. You should use `/hooks`.
 
 An earlier trial with version 0.2 did use a real Claude Code session with a real model, from the correction through to a test that caught the same mistake later. That version worked differently after the suggestion stage. [The 0.2 trial](0.2-original/release-report.md) · [Why the later stages changed](corrective-021/RELEASE.md)

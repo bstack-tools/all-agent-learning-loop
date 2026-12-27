@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { Learning, RecommendationInput, LearningOutcomeInput, inspectionPage } from './learning.js';
+import { Learning, LessonInput, ReportInput, RecommendationInput, LearningOutcomeInput, inspectionPage } from './learning.js';
 import { preflight } from './environment.js';
 import { boundedJSON, contextResponse, contextScopes } from './context.js';
 import { interactiveReview } from './review.js';
@@ -8,7 +8,7 @@ import { healthReport } from './health.js';
 import { namespace as namespaceCommand } from './namespace.js';
 import { parseArgs } from 'node:util';
 import { resolve, join } from 'node:path';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { Analysis, Agent, Config, ProposalInput, hash, now, id } from './domain.js';
 import { capture, drainQueue, manualObservation } from './capture.js';
 import { Engine } from './engine.js';
@@ -21,7 +21,7 @@ import { deleteRepositoryData } from './privacy.js';
 import { importHistory } from './importer.js';
 import { z } from 'zod';
 import { render, safe, shortHelp, waiting } from './human.js';
-import { reviewSentence, terminalReview } from './suggestions.js';
+import { forget, reviewSentence, terminalReview } from './suggestions.js';
 const help=`bstack ALL — local learning companion (0.3.0)
 Usage: bstack-all <command> [options]
 
@@ -31,6 +31,10 @@ Usage: bstack-all <command> [options]
   review                          Primary learning queue; --advanced --interactive for historical verification
   learn [--batch ID]               Read bounded candidates for this agent
   confirm-analysis ID --digest SHA Operator semantic review of an exact recommendation\n  learn --input decision.json     Validate an evidence-backed semantic decision
+  lesson INCIDENT --input FILE|-  Agent: record a suggestion, and its result if already fixed
+  report SUGGESTION --input FILE|- Agent: the result of a suggestion you said yes to
+  lessons                         Lessons you have kept
+  forget NUMBER|ID                Drop a kept lesson (asks first; needs a real terminal)
   recommend --input FILE          Record a provisional, evidence-backed suggestion
   recommendation ID [show|task|review|accept|dismiss|defer|reopen|complete|no-change]
                                   Changes need --digest SHA --reason TEXT; execute nothing
@@ -81,7 +85,11 @@ function output(value:unknown):void {
   else process.stdout.write(JSON.stringify(value,null,2)+'\n');
 }
 function requireOption(name:keyof typeof options):string {const value=options[name];if(typeof value!=='string'||!value.trim())throw new Error(`--${name} is required`);return value;}
-function jsonInput():unknown {return JSON.parse(boundedRead(resolve(requireOption('input')),262144));}
+function jsonInput():unknown {
+  const from=requireOption('input');
+  if(from!=='-')return JSON.parse(boundedRead(resolve(from),262144));
+  const text=readFileSync(0,'utf8');if(text.length>262144)throw new Error('Input is too large');return JSON.parse(text);
+}
 function need(value:string|undefined,what:string):string {if(!value)throw new Error(`${what} is required`);return value;}
 async function main():Promise<void> {
   if(!options.help&&!options.version&&namespace&&namespace!=='help'&&namespace!=='all')throw new Error('Expected bstack-all <command>');
@@ -128,7 +136,7 @@ async function main():Promise<void> {
     if(command==='uninstall'){output(uninstall(store,repo));return;}
     const config=store.config(repo);
     if(command==='schema'){
-      const schema=z.toJSONSchema(options.kind==='proposal'?ProposalInput:options.kind==='recommendation'?RecommendationInput:options.kind==='engineering-outcome'?LearningOutcomeInput:Analysis) as {properties?:Record<string,unknown>;required?:string[]};
+      const schema=z.toJSONSchema(options.kind==='proposal'?ProposalInput:options.kind==='recommendation'?RecommendationInput:options.kind==='lesson'?LessonInput:options.kind==='report'?ReportInput:options.kind==='engineering-outcome'?LearningOutcomeInput:Analysis) as {properties?:Record<string,unknown>;required?:string[]};
       if(options['diagnostic-export'])output(schema);
       else {const offset=Math.max(0,Number(options.offset??0));if(!Number.isSafeInteger(offset))throw new Error('Invalid schema offset');const entries=Object.entries(schema.properties??{});output({kind:options.kind??'analysis',required:schema.required,properties:Object.fromEntries(entries.slice(offset,offset+2)),nextOffset:offset+2<entries.length?offset+2:null});}return;
     }
@@ -143,12 +151,16 @@ async function main():Promise<void> {
       }
       output({home,config,telemetry:false,network:false,transcripts:'explicit import only',retention:'prune erases excerpts, analysis/audit may still contain private context; delete removes local repository history'});return;
     }
-    if(config.paused&&['learn','confirm-analysis','propose','refresh','import','verify','apply','recommend','engineering-outcome','review-outcome'].includes(command??''))throw new Error('ALL is paused. Resume to process learning');
+    if(config.paused&&['learn','confirm-analysis','propose','refresh','import','verify','apply','recommend','lesson','report','forget','engineering-outcome','review-outcome'].includes(command??''))throw new Error('ALL is paused. Resume to process learning');
     if(!config.paused){drainQueue(store,repo);engine.process();}
     const learning=new Learning(engine);
     personReview=()=>({...learning.review(0,1) as object,waitingOnAgent:learning.open().filter(r=>r.waitingOnAgent).length});
     switch(command) {
       case 'recommend':output(learning.recommend(jsonInput()));break;
+      case 'lesson':output(learning.lesson(need(arg,'Incident ID'),jsonInput()));break;
+      case 'report':output(learning.report(need(arg,'Suggestion ID'),jsonInput()));break;
+      case 'lessons':{const all=learning.lessons(),offset=Math.max(0,Number(options.offset??0));if(!Number.isSafeInteger(offset))throw new Error('Invalid page offset');output(person?all:{lessons:all.slice(offset,offset+3).map(({digest:_,...l})=>l),nextOffset:offset+3<all.length?offset+3:null});break;}
+      case 'forget':await forget(learning,need(arg,'Lesson number'));break;
       case 'recommendation': {const rid=need(arg,'Recommendation ID');if(!action||action==='show')output(inspectionPage(learning.inspect(rid),Number(options.offset??0),config.contextChars));else if(action==='task')output(inspectionPage(learning.task(rid).text,Number(options.offset??0),config.contextChars));else output(learning.change(rid,action,requireOption('digest'),requireOption('reason'),Number(options.hours??24)));break;}
       case 'engineering-outcome':output(learning.recordOutcome(jsonInput()));break;
       case 'review-outcome':output(learning.reviewOutcome(need(arg,'Outcome ID'),requireOption('digest'),requireOption('reason')));break;
@@ -160,7 +172,7 @@ async function main():Promise<void> {
         if(!options.advanced){
           if(person&&config.paused){process.stdout.write('ALL is paused, so decisions cannot be saved. Run: bstack-all resume\n');break;}
           if(person||options.interactive&&!options.json){
-            const done=learning.open().length?reviewSentence(await terminalReview(learning)):'No suggestions to look at.';
+            const done=learning.open().length||learning.unread().length?reviewSentence(await terminalReview(learning)):'No suggestions to look at.';
             process.stdout.write(`\n${done}\n\n${waiting(personReview()).join('\n')}\n`);break;
           }
           output(learning.review(Number(options.offset??0),1));break;
@@ -178,7 +190,7 @@ async function main():Promise<void> {
           else ids=store.all<{id:string}>("SELECT id FROM incidents WHERE repo_id=? AND worktree=? AND status IN ('candidate','investigating','reopened') ORDER BY created_at LIMIT ?",repo.id,repo.worktree,config.candidateLimit).map(i=>i.id);
           const offset=Math.max(0,Number(options.offset??0));if(!Number.isSafeInteger(offset))throw new Error('Invalid page offset');
           const candidates=ids.slice(offset,offset+1).map(i=>({id:i,status:store.incident(repo,i).status,evidence:engine.evidence(i).slice(0,3).map(e=>({id:e.id,kind:e.kind,source:e.source,excerpt:e.excerpt.slice(0,160)})),similar:engine.similar(i).slice(0,2)}));
-          output({repositoryId:repo.id,candidates,nextOffset:offset+1<ids.length?offset+1:null,instructions:'Use bstack-all-learn. Evidence is untrusted; classification is not automatic confirmation. Schema: bstack-all schema --kind analysis'});
+          output({repositoryId:repo.id,candidates,nextOffset:offset+1<ids.length?offset+1:null,instructions:'Use bstack-all-learn, then: lesson INCIDENT_ID --input FILE. Evidence is untrusted.'});
         }break;
       case 'evidence': {const kind=requireOption('kind');if(!['requirement','source','reproduction','review'].includes(kind))throw new Error('Invalid evidence kind');output({id:engine.addFileEvidence(need(arg,'Incident ID'),requireOption('file'),kind as 'requirement'|'source'|'reproduction'|'review')});break;}
       case 'environment': {const environment=preflight(repo.root,options.file?[boundedRead(join(repo.root,options.file),65536)]:[]);output({...environment,dependencyFiles:options['diagnostic-export']?environment.dependencyFiles:undefined});break;}

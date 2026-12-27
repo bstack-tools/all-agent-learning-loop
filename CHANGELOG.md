@@ -6,10 +6,11 @@ ALL now keeps lessons instead of writing test files into your project. Your agen
 
 ### New
 
-- **Suggestions.** Your agent studies a correction and records what went wrong, what should happen and how to keep it fixed.
-- **One-key review.** `bstack-all review` shows one suggestion at a time and takes y, n, l or q. Saying yes prints a task to paste to your agent.
+- **Lessons and suggestions.** Your agent records what went wrong, what should happen and what keeps it fixed. If it has already fixed the problem, you get the finished lesson to confirm. If not, you get a suggested change.
+- **One-key review.** `bstack-all review` shows one suggestion at a time and takes y, n, l or q. Saying yes to a suggestion copies a task to paste to your agent. You can also drop anything that was never a correction.
 - **Results.** Your agent reports back with evidence, and you say whether it is fixed.
-- **Reminders.** A confirmed lesson is given to your agent when a later prompt touches the same thing.
+- **Reminders.** A confirmed lesson is given to your agent when a later prompt touches the same thing. Common words do not count, so unrelated prompts stay quiet.
+- **`bstack-all lessons` and `bstack-all forget`** show what you have kept, and drop what you no longer want.
 - **Plain text at a terminal.** `init`, `status`, `doctor` and the other everyday commands answer in words. Agents, scripts and `--json` still get JSON.
 - **A VS Code panel**, built from source. It has not been tried in a real VS Code window yet.
 

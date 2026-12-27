@@ -1,5 +1,7 @@
 # Build, test and package
 
+To prepare a GitHub release, run `node scripts/prepare-release.mjs`. It builds the files in `release/` and prints the command that publishes them. It publishes nothing itself.
+
 To check a change, run the first three commands. The rest prepare a release. The `reports/learning-030/` and `reports/corrective-021/` folders are created on your computer by these scripts and are not in the repository.
 
 ```sh
