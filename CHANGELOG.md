@@ -1,10 +1,12 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
 
 ### New
 
-- **`bstack-all setup`: your agent offers ALL in each new project.** Run it once per computer. Say yes and your agent connects the project for you. Say no and it does not ask there again. `bstack-all setup --off` stops it.
+- **Your agent offers ALL in each new project.** Run `bstack-all setup` once per computer. Say yes and your agent connects the project for you. Say no and it does not ask there again. `bstack-all setup --off` stops it.
+- **ALL notices wishes, not only corrections.** "I prefer…", "Always…", "Never…", "Don't use…", "Stop adding…" and "From now on…" can become lessons too, with nothing to fix or test. A limit on one task, such as "don't commit yet", is left alone.
+- **Approve without leaving the chat.** Your agent shows the lesson and its number. Type `I approve lesson 1` in your own message to keep it. Approve a suggestion the same way and your agent gets the task. `bstack-all review` still works as before.
 
 ### Fixed
 

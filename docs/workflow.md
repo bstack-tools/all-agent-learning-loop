@@ -2,15 +2,19 @@
 
 ## For you
 
-1. **Correct your agent as usual.** ALL saves prompts that read like a correction, and test commands that keep failing.
+1. **Correct your agent as usual.** ALL saves prompts that read like a correction or a lasting wish ("I prefer…", "Always…", "Don't use…"), and test commands that keep failing. A limit on one task, such as "don't commit yet", is left alone.
 2. **Your agent writes it down.** When it finishes a turn, ALL asks it to record the lesson, or to suggest a change if the problem is not fixed yet. An agent can ignore this, so a correction may wait for a later turn. `bstack-all status` shows what is waiting.
-3. **Run `bstack-all review`.** For a finished lesson, read the evidence and check the change, then press `y` to keep it or `n` to reopen it.
-4. **For a suggested change**, press `y` to do it, `n` if it is not useful or `l` to see it again tomorrow. `y` copies a task to paste to your agent. ALL does not send it. Run review again when your agent has reported back.
+3. **Approve it in the chat, or run `bstack-all review`.** Your agent shows the lesson and its number. Type `I approve lesson 3` at the start of your own message to keep it. In review, for a finished lesson, read the evidence and check the change, then press `y` to keep it or `n` to reopen it.
+4. **For a suggested change**, press `y` to do it, `n` if it is not useful or `l` to see it again tomorrow. `y` copies a task to paste to your agent. ALL does not send it. In the chat, `I approve suggestion 4` hands your agent the task at once. Run review again when your agent has reported back.
 5. **For something that was never a correction**, press `n` to drop it.
 
 `bstack-all lessons` lists what you have kept, and `bstack-all forget 1` drops the first one.
 
-Review needs a real terminal. Piped input is refused, so a script or an agent cannot answer for you by accident. This is not a security boundary: any program running as you could still change ALL's records.
+Review needs a real terminal. Piped input is refused, so a script or an agent cannot answer for you by accident.
+
+In the chat, ALL's own hook reads your message. The words must start it, and must name the lesson or suggestion. The number belongs to exactly the text you were shown: if that changes, the number stops working. There is no command that approves this way, what your agent writes does not count, and scripted `claude -p` sessions are refused. Your agent could show you the text wrongly, so ALL repeats what it kept, and `bstack-all forget` drops it.
+
+Neither is a security boundary: any program running as you could still change ALL's records.
 
 The rest of this page is the detailed version, for agents, scripts and anyone changing ALL. In it, `review --json` is the queue that agents read, one item per page. Follow `nextOffset` for the next one.
 
@@ -20,6 +24,7 @@ The rest of this page is the detailed version, for agents, scripts and anyone ch
 | --- | --- |
 | Read what was saved | `learn --batch ID --json` |
 | Record a lesson or a suggestion | `lesson INCIDENT_ID --input FILE --json` |
+| Get the text and number to show the developer | `show SUGGESTION_ID --json` |
 | Report on a suggestion later | `report SUGGESTION_ID --input FILE --json` |
 | Dismiss something that was not a correction | `incident INCIDENT_ID dismiss --reason TEXT --json` |
 

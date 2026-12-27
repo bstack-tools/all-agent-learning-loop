@@ -3,7 +3,7 @@
 import { basename } from 'node:path';
 
 /** The same as in package.json; a test compares them. */
-export const version='1.0.1';
+export const version='1.1.0';
 export const shortHelp=`bstack ALL ${version}: turns corrections you give a coding agent into lessons it keeps
 
   bstack-all setup        once: have your agent offer ALL in each new project
