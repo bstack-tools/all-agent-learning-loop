@@ -19,7 +19,9 @@ export function correctionSignal(prompt:string):Observation['signal'] {
   // Exclusions apply only to requests containing no independent correction.
   const feedback=prompt.replace(/```[\s\S]*?```|"[^"\n]*"|“[^”\n]*”/g,'');
   if(/(?:你(?:漏掉|忘了|弄错)|请修复|仍然(?:错误|不工作)|还是不行|不应该|corrige|no funciona|ça ne marche|funktioniert nicht)/iu.test(feedback))return 'correction';
-  if(/\b(?:no[,!]|that is wrong|please fix (?:it|this)|must (?:still |include |return )|backward compatib|should (?:still|have)|you changed|needs to (?:still|include)|expected .+ (?:but|instead))\b/i.test(feedback))return 'correction';
+  // "No, use the other one" corrects something. "No, that's fine" and "No, thanks" do not.
+  if(/^\s*no[,!.]\s+(?:use|put|make|keep|move|change|leave|do|don't|not|it (?:should|needs|must)|i (?:want|meant|need)|that(?:'s| is) (?:not|wrong)|the\b.*\b(?:should|must|needs))\b/i.test(feedback))return 'correction';
+  if(/\b(?:that is wrong|please fix (?:it|this)|must (?:still |include |return )|backward compatib|should (?:still|have)|you changed|needs to (?:still|include)|expected .+ (?:but|instead))\b/i.test(feedback))return 'correction';
   if (/^(?:what (?:is|does)|document the example|quote the message)\b/i.test(prompt)&&! /\b(?:i asked|you forgot|please fix|still broken)\b/i.test(feedback))return 'none';
   if (/\b(?:example (?:phrase|message)|detect the phrase|quote the (?:text|message))\b/i.test(prompt)) return 'none';
   if (/\b(?:previous version (?:worked|was working)|worked (?:before|yesterday)|used to (?:work|open|respond))\b/i.test(prompt))return 'regression';
