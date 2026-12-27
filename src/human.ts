@@ -3,9 +3,10 @@
 import { basename } from 'node:path';
 
 /** The same as in package.json; a test compares them. */
-export const version='1.0.1';
+export const version='1.1.0';
 export const shortHelp=`bstack ALL ${version}: turns corrections you give a coding agent into lessons it keeps
 
+  bstack-all setup        once: have your agent offer ALL in each new project
   bstack-all init         connect ALL to Claude Code and Codex in this project
   bstack-all review       go through what ALL has noticed, and decide
   bstack-all status       see what is waiting
@@ -83,13 +84,22 @@ export function render({command,value,review}:View):string {
       if((v.agents as string[]).includes('codex'))steps.push('In Codex, type /hooks and trust ALL. Codex skips new hooks until you do.');
       steps.push('Work as usual. When you correct your agent, ALL notices.','Run bstack-all review when it says a suggestion is ready.');
       const others=((v.notConnected??[]) as string[]);
-      return [`ALL is connected to ${list(agents)} in ${basename(v.root)}.`,...(others.length?[`${list(others.map(a=>names[a]??a))} ${others.length===1?'is':'are'} installed but not connected. To add: bstack-all init --agents ${[...(v.agents as string[]),...others].join(',')}`]:[]),...(files.length?['','Files written:',...files.map(f=>`  ${f}`)]:['It was already set up, so nothing changed.']),'','What next:',...steps.map((s,i)=>`  ${i+1}. ${s}`),'',`Your records stay on this computer, in ${v.privateState}`].join('\n');
+      return [`ALL is connected to ${list(agents)} in ${basename(v.root)}.`,...(others.length?[`${list(others.map(a=>names[a]??a))} ${others.length===1?'is':'are'} installed but not connected. To add: bstack-all init --agents ${[...(v.agents as string[]),...others].join(',')}`]:[]),...(files.length?['','Files written:',...files.map(f=>`  ${f}`)]:['It was already set up, so nothing changed.']),'','What next:',...steps.map((s,i)=>`  ${i+1}. ${s}`),'',`Your records stay on this computer, in ${v.privateState}`,...(v.offerElsewhere?['','Have your agent offer this in each new project: bstack-all setup']:[])].join('\n');
     }
+    case 'setup': {
+      const agents=list((v.agents as string[]).map(a=>names[a]??a)),files=(v.files as string[]).map(f=>`  ${f}`);
+      if(v.dryRun)return files.length?`This would change:\n${files.join('\n')}\n\nNothing was changed. Run it again without --dry-run to go ahead.`:'Nothing would change.';
+      if(!v.on)return files.length?`Your agent no longer offers ALL in new projects. Changed:\n${files.join('\n')}\n\nProjects that already use ALL carry on as before.`:'It was already off, so nothing changed.';
+      const steps=['Restart your agent session.',...((v.agents as string[]).includes('codex')?['In Codex, type /hooks and trust ALL. Codex skips new hooks until you do.']:[]),'Open a project without ALL. Your agent asks whether you want it there.'];
+      return [`${agents} will offer ALL in each new project.`,'',...(files.length?['Changed:',...files]:['It was already on, so nothing changed.']),'','What next:',...steps.map((s,i)=>`  ${i+1}. ${s}`),'','Say no, and it does not ask again in that project. To stop altogether: bstack-all setup --off'].join('\n');
+    }
+    case 'show':case 'lesson':case 'report':return safe(v.tellTheUser);
+    case 'skip':return `Your agent will not offer ALL in ${basename(v.skipped)} again. Changed your mind? Run: bstack-all init`;
     case 'status':
       return [v.paused?`ALL is paused in ${basename(v.repository.root)}. Run: bstack-all resume`:`ALL is on in ${basename(v.repository.root)}.`,'',...waiting(review??{})].join('\n');
     case 'lessons': {
       const all=value as Data[];
-      return all.length?['Your agent is reminded of these when a prompt touches the same thing:',...all.flatMap((l,i)=>['',`${i+1}. ${wrap(safe(l.failure),'   ').trimStart()}`,wrap(`Keep it fixed: ${safe(l.prevention)}`,'   '),`   Kept on ${new Date(l.kept).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}`]),'','To drop one: bstack-all forget NUMBER'].join('\n'):'No lessons kept yet. They appear here once you confirm a fix in bstack-all review.';
+      return all.length?['Your agent is reminded of these when a prompt touches the same thing:',...all.flatMap((l,i)=>['',`${i+1}. ${wrap(safe(l.failure),'   ').trimStart()}`,wrap(`${l.wish?'When':'Keep it fixed'}: ${safe(l.prevention)}`,'   '),`   Kept on ${new Date(l.kept).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}`]),'','To drop one: bstack-all forget NUMBER'].join('\n'):'No lessons kept yet. They appear here once you confirm a fix in bstack-all review.';
     }
     case 'pause':case 'resume':
       return v.paused?'Paused. ALL will not notice corrections here until you run: bstack-all resume':'ALL is on again.';

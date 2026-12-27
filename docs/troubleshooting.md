@@ -10,6 +10,8 @@ Start with `bstack-all doctor`. Lines marked `!!` need attention.
 | Your agent asks permission for ALL's commands | That is your agent's normal check. The commands save records outside your project and do not change your code. |
 | A reminder is no longer useful | `bstack-all lessons`, then `bstack-all forget` and its number. |
 | "Changed or missing" files | Run `bstack-all init` to put them back. |
+| You typed "I approve lesson 3" and nothing was kept | Start the message with those words, and end them with a full stop, comma or new line if you add more. ALL answers every attempt, so no answer means its hook did not run: check `bstack-all doctor`. |
+| "ALL cannot write to its records" | An agent sandbox is blocking it. In Codex, approve the request that says "Save this lesson in ALL". |
 | "Interactive review requires a human terminal" | Run `bstack-all review` in a terminal window yourself, not through your agent or a pipe. |
 | "Could not save that" during review | The suggestion changed or its evidence expired. Run review again. |
 | 0.2 cannot open its records after an upgrade | 1.0 upgraded the database. Use 1.0, or restore your copy from before. |

@@ -6,11 +6,11 @@ import { stdin, stdout } from 'node:process';
 import type { Learning } from './learning.js';
 import type { ReviewIO } from './review.js';
 import { plural, safe, wrap } from './human.js';
-import { finishedAlready } from './learning.js';
+import { finishedAlready, standingWish } from './learning.js';
 import { copy } from './clipboard.js';
 
-interface Outcome {id:string;digest:string;retained:boolean;reviewed:boolean;superseded:boolean;data:{summary:string;result:string;limitations:string;evidenceIds:string[]}}
-interface Shown {id:string;digest:string;incident_id:string;resolution:string;data:{failure:string;expectedBehaviour:string;nextAction:string;preventionMechanism:string;uncertainty:string};outcomes:Outcome[]}
+export interface Outcome {id:string;digest:string;retained:boolean;reviewed:boolean;superseded:boolean;data:{summary:string;result:string;limitations:string;evidenceIds:string[]}}
+export interface Shown {id:string;digest:string;incident_id:string;resolution:string;data:{failure:string;expectedBehaviour:string;nextAction:string;preventionMechanism:string;uncertainty:string};outcomes:Outcome[]}
 export interface ReviewSummary {accepted:number;dismissed:number;later:number;kept:number;reopened:number;skipped:number}
 
 /** The step still to take. A lesson recorded as finished has none, unless the person says it did not work. */
@@ -28,6 +28,16 @@ Not certain: ${item.data.uncertainty}
 Check first whether something already covers this. If so, say so and add nothing.
 When you are done, use the bstack-all-learn skill to report the result for ${item.id}, with your test output as evidence. Say plainly if it did not work. I will confirm it myself.`);
 
+/** The result the person has not decided on yet, if there is one. */
+export const latestResult=(item:Pick<Shown,'outcomes'>):Outcome|undefined=>item.outcomes.filter(o=>o.retained&&!o.reviewed&&!o.superseded).at(-1);
+/** All or nothing: a half-saved yes would hide the result from the next review. */
+export function keep(learning:Learning,item:Shown,result:Outcome,how:string):void {
+  learning.engine.store.tx(()=>{
+    learning.reviewOutcome(result.id,result.digest,`Result ${how}`);
+    learning.change(item.id,'review',item.digest,`Lesson ${how}`);learning.change(item.id,result.data.result==='improved'?'complete':'no-change',item.digest,`Result ${how}`);
+  });
+}
+
 const field=(label:string,text:string):string=>`${label}\n${wrap(safe(text).trim(),'  ')}\n`;
 
 export async function reviewSuggestions(learning:Learning,io:ReviewIO&{copy?:(text:string)=>boolean}):Promise<ReviewSummary> {
@@ -43,9 +53,20 @@ export async function reviewSuggestions(learning:Learning,io:ReviewIO&{copy?:(te
   for(const [index,row] of queue.entries()) {
     const item=learning.inspect(row.id) as Shown,evidence=learning.engine.evidence(item.incident_id);
     io.write(`\n${index?'\n':''}Suggestion ${index+1} of ${queue.length}${item.resolution==='accepted'?' (you said yes to this)':''}\n\n`);
-    const done=item.outcomes.filter(o=>o.retained&&!o.reviewed&&!o.superseded).at(-1);
+    const done=latestResult(item);
     const said=evidence.find(e=>['correction','regression','verification-failure'].includes(e.kind));
     if(said)io.write(field(said.kind==='verification-failure'?'What failed':'What you said',said.excerpt.slice(0,600)));
+    if(done&&item.data.nextAction===standingWish) {
+      io.write(field('How you like it',item.data.failure)+field('When it applies',item.data.preventionMechanism));
+      try {
+        const key=await ask('Remember this? [y] yes  [n] no, drop it  [q] quit  Enter to skip:','ynq');
+        if(key==='q'){stopped=true;break;}
+        if(key==='y'){keep(learning,item,done,'confirmed in terminal review');result.kept++;io.write('Kept. Your agent will be reminded when a prompt touches this.\n');}
+        else if(key==='n'){learning.change(item.id,'dismiss',item.digest,'Dropped in terminal review');result.dismissed++;}
+        else result.skipped++;
+      } catch(e){io.write(`Could not save that: ${safe(e instanceof Error?e.message:e)}\n`);result.skipped++;}
+      continue;
+    }
     io.write(field('What went wrong',item.data.failure)+field('What should happen',item.data.expectedBehaviour)+(done&&item.data.nextAction===finishedAlready?'':field('Suggested change',step(item)))+field('How it stays fixed',item.data.preventionMechanism)+field('Not certain',item.data.uncertainty));
     const act=(action:string,reason:string,hours?:number):unknown=>learning.change(item.id,action,item.digest,reason,hours);
     const hand=(lead:string):void=>{const task=request(item),copied=io.copy?.(task);io.write(`\n${lead}${copied?'Copied. Paste this to your agent.':'Paste this to your agent.'} ALL does not send it or change any code:\n\n${task}\n`);};
@@ -59,11 +80,7 @@ export async function reviewSuggestions(learning:Learning,io:ReviewIO&{copy?:(te
         const key=await ask('Is it fixed? [y] yes, keep the lesson  [n] no, reopen it  [q] quit  Enter to skip:','ynq');
         if(key==='q'){stopped=true;break;}
         if(key==='y') {
-          // All or nothing: a half-saved yes would hide the result from the next review.
-          learning.engine.store.tx(()=>{
-            learning.reviewOutcome(done.id,done.digest,'Confirmed in terminal review');
-            act('review','Read in terminal review');act(done.data.result==='improved'?'complete':'no-change','Result confirmed in terminal review');
-          });
+          keep(learning,item,done,'confirmed in terminal review');
           result.kept++;io.write('Kept. Your agent will be reminded when a prompt touches this.\n');
         } else if(key==='n'){act('reopen','Result rejected in terminal review');result.reopened++;hand('Not kept. ');}
         else result.skipped++;
@@ -102,7 +119,7 @@ export async function forget(learning:Learning,which:string,io?:ReviewIO):Promis
   const reader=io?undefined:createInterface({input:stdin,output:stdout});
   const talk=io??{write:(text:string)=>{stdout.write(text);},ask:(prompt:string)=>reader!.question(prompt)};
   try {
-    talk.write(`\n${field('Lesson',lesson.failure)}${field('How it stays fixed',lesson.prevention)}`);
+    talk.write(`\n${field('Lesson',lesson.failure)}${field(lesson.wish?'When it applies':'How it stays fixed',lesson.prevention)}`);
     if((await talk.ask('\nStop reminding your agent of this? [y] yes  Enter to keep it: ')).trim().toLowerCase()[0]!=='y'){talk.write('Kept.\n');return;}
     learning.change(lesson.id,'dismiss',lesson.digest,'Forgotten in the terminal');talk.write('Dropped. Your agent will not be reminded of it.\n');
   } finally {reader?.close();}

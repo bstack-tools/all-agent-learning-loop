@@ -7,17 +7,20 @@ import type { Repository } from './repository.js';
 export type Row = Record<string, unknown>;
 export interface IncidentRow { id:string; repo_id:string; worktree:string; session:string; status:State; fingerprint:string; analysis:string|null; recurrence_count:number; created_at:string; updated_at:string; merged_into:string|null; retired_reason:string|null; deferred_until:string|null }
 export interface ProposalRow { id:string; repo_id:string; worktree:string; incident_id:string; status:'proposed'|'approved'|'implemented'|'verified'|'retired'; digest:string; data:string; verification:string|null; approved_digest:string|null; created_at:string; updated_at:string }
+/** An agent's sandbox often allows writing only inside the project. Say what to do about it. */
+const blocked = (e: unknown, home: string): unknown => e instanceof Error && /unable to open database|readonly database|EPERM|EACCES/i.test(e.message)
+  ? new Error(`ALL cannot write to its records in ${home}. If you are an agent in a sandbox, run the same command again with permission to write there (in Codex, with escalated permissions) and give the reason "Save this lesson in ALL". (${e.message})`) : e;
 export class Store {
   readonly db: DatabaseSync;
   constructor(readonly home: string, hook = false) {
     privateDir(home); const path = join(home,'all.sqlite'); noSymlinks(path);
     for (const suffix of ['','-wal','-shm']) if (existsSync(path+suffix)) noSymlinks(path+suffix);
-    this.db = new DatabaseSync(path, { timeout:hook ? 40 : 2000 });
+    try { this.db = new DatabaseSync(path, { timeout:hook ? 40 : 2000 }); } catch (e) { throw blocked(e, home); }
     try {
       this.db.exec('PRAGMA foreign_keys=ON; PRAGMA trusted_schema=OFF; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;');
       chmodSync(path,0o600); this.migrate();
       for (const suffix of ['-wal','-shm']) if (existsSync(path+suffix)) chmodSync(path+suffix,0o600);
-    } catch (e) { this.db.close(); throw e; }
+    } catch (e) { this.db.close(); throw blocked(e, home); }
   }
   migrate(): void {
     const version = Number(this.one<{user_version:number}>('PRAGMA user_version')?.user_version);

@@ -62,11 +62,11 @@ You tell your agent it forgot the click handler. It says sorry and puts it back.
   <img src="docs/media/readme/steps-light.webp" width="100%" alt="Four steps: Correct, Learn, Approve, Remind.">
 </picture>
 
-**1 · Correct.** Work as usual. When a prompt reads like a correction (“you forgot…”), or a test command keeps failing, ALL saves that excerpt on your computer.
+**1 · Correct.** Work as usual. When a prompt reads like a correction (“you forgot…”) or a wish (“I prefer…”, “always…”), or a test command keeps failing, ALL saves that excerpt on your computer.
 
 **2 · Learn.** When your agent has finished your work, ALL asks it what went wrong and what keeps it fixed. This is the agent you already have open, so there is no extra API key. It uses a little of your normal allowance.
 
-**3 · Approve.** `bstack-all review` shows one lesson at a time, with one key for each answer. Nothing is kept until you say so.
+**3 · Approve.** Your agent shows you the lesson. Type `I approve lesson 1` to keep it, without leaving the chat. Or run `bstack-all review` to go through them one key at a time. Nothing is kept until you say so.
 
 **4 · Remind.** When a later prompt touches the same thing, your agent gets the lesson. When it doesn’t, ALL stays quiet.
 
@@ -119,17 +119,35 @@ If the work is not done yet, you see a suggested change instead. Press `y` and A
   <img src="docs/media/readme/habits-light.webp" width="100%" alt="Gets to know how you work. Every lesson you keep makes the next session smoother. Loopy next to three kept lessons: use pnpm, not npm; reuse the Button component; new pages go in app/.">
 </picture>
 
-Corrections aren’t only about bugs. They’re also how you like things done: which tools to use, what to reuse, where files go. **Each lesson you keep teaches your agent a little more about working with you**, so you repeat yourself less and your workflow gets smoother as you go.
+Corrections aren’t only about bugs. They’re also how you like things done: which tools to use, what to reuse, where files go. Say “I prefer…” or “always…” and ALL notices that too. **Each lesson you keep teaches your agent a little more about working with you**, so you repeat yourself less and your workflow gets smoother as you go.
 
 | You say it once | Later, you ask | Your agent is reminded |
 | --- | --- | --- |
 | “No, use pnpm to install packages here, not npm.” | “Install zod” | Use pnpm in this project |
 | “You should have used the existing Button component.” | “Add a save button to the form” | Reuse the shared Button |
 | “No, put new pages under app/, not pages/.” | “Make a pricing page” | New pages go in `app/` |
+| “Always use British spelling in page copy.” | “Write the welcome email” | Use British spelling |
 
 Each project keeps its own lessons, so habits from one don’t leak into another. `bstack-all lessons` shows what your agent has picked up so far.
 
-Want to say it before it goes wrong? `bstack-all learn --text "Always use British spelling in page copy"`
+<details>
+<summary><strong>What approving in the chat looks like</strong></summary>
+
+<br>
+
+```text
+ALL has a lesson for you:
+- How you like it: Always use British spelling in page copy.
+- When it applies: Writing or editing pages, headings, HTML, emails or other copy
+To keep it, type: I approve lesson 1
+To see it in full or turn it down, run: bstack-all review
+```
+
+Only those words, in your own message, count. ALL reads them itself, so your agent can’t approve a lesson by saying it, and “looks good” won’t do. If the lesson has changed since you saw it, its old number stops working.
+
+Approve a suggestion the same way, and your agent gets the task straight away.
+
+</details>
 
 <br>
 
@@ -143,7 +161,7 @@ A correction helps the next session too, not only this one.
 </td>
 <td width="50%" valign="top">
 <b>You have the last word</b><br>
-Every lesson waits for your <code>y</code>. Changed your mind? <code>bstack-all forget</code> drops it.
+Every lesson waits for your yes, in the chat or at a terminal. Changed your mind? <code>bstack-all forget</code> drops it.
 </td>
 </tr>
 <tr>
@@ -178,15 +196,19 @@ ALL never edits your code, <code>CLAUDE.md</code> or <code>AGENTS.md</code>. It 
 brew install Brendan-Lim/tap/bstack-all
 ```
 
-**2.** Connect it, in the project you want it to learn from:
+**2.** Switch it on, once per computer:
 
 ```sh
-bstack-all init
+bstack-all setup
 ```
 
 **3.** Restart your agent session. In Codex, also type `/hooks` and trust ALL.
 
-That’s it. Work as usual, and run `bstack-all review` when your agent says a lesson is ready.
+That’s it. **In each new project, your agent asks if you want ALL there.** Say yes and it connects the project for you, then restart the session once more. Say no and it won’t ask there again.
+
+Work as usual. When a lesson is ready, your agent shows it to you and tells you what to type.
+
+<sub>Rather choose projects yourself? Skip step 2 and run `bstack-all init` in each one.</sub>
 
 <sub>`init` connects Claude Code and Codex, whichever you have, and tells you which files it wrote. Add `--dry-run` to see them first, or `--agents claude-code` to connect only one.</sub>
 
@@ -198,7 +220,7 @@ That’s it. Work as usual, and run `bstack-all review` when your agent says a l
 You need **Node.js 24.13 or later** and Git.
 
 ```sh
-npm install --global https://github.com/bstack-tools/all-agent-learning-loop/releases/download/v1.0.1/bstack-all-1.0.1.tgz
+npm install --global https://github.com/bstack-tools/all-agent-learning-loop/releases/download/v1.1.0/bstack-all-1.1.0.tgz
 ```
 
 </details>
@@ -214,7 +236,7 @@ cd all-agent-learning-loop
 npm ci --ignore-scripts
 npm run build
 npm pack
-npm install --global ./bstack-all-1.0.1.tgz
+npm install --global ./bstack-all-1.1.0.tgz
 ```
 
 </details>
@@ -236,6 +258,8 @@ Install 1.0 the same way, then run `bstack-all init` again in each project. Your
 
 | Command | What it does |
 | --- | --- |
+| `bstack-all setup` | Have your agent offer ALL in each new project. `--off` stops it |
+| `bstack-all init` | Connect the project you are in |
 | `bstack-all review` | Go through new lessons and suggestions |
 | `bstack-all lessons` | See the lessons you have kept |
 | `bstack-all forget 1` | Drop one, by its number in that list |

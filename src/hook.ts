@@ -4,6 +4,7 @@ import { realpathSync } from 'node:fs';
 import { capture, readEnrolment } from './capture.js';
 import { dataDirectory, inside } from './security.js';
 import { Agent } from './domain.js';
+import { offer } from './offer.js';
 let healthHome:string|undefined;let repoId:string|undefined;
 // Fail-open, including unknown payloads. Drain input even when disabled to avoid a broken host pipe.
 try {
@@ -13,8 +14,12 @@ try {
     const b=Buffer.from(chunk as Buffer);bytes+=b.length;
     if(bytes>262144){oversize=true;chunks.length=0;}else if(!oversize)chunks.push(b);
   }
-  {
-    const args=process.argv.slice(2);
+  const args=process.argv.slice(2);
+  if(args.includes('--offer')) {
+    // This one runs in projects ALL is not part of, so it must never leave a trace of them.
+    const output=oversize?null:offer(dataDirectory(args[args.indexOf('--data')+1]),args[args.indexOf('--agent')+1]??'',JSON.parse(Buffer.concat(chunks).toString('utf8')));
+    if(output)process.stdout.write(JSON.stringify(output)+'\n');
+  } else {
     const get=(name:string):string|undefined=>{const i=args.indexOf(name);return i<0?undefined:args[i+1];};
     const root=realpathSync(get('--repo')??process.cwd());const home=dataDirectory(get('--data'));healthHome=home;
     if(inside(root,home))throw new Error('State directory must be outside repository');

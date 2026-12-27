@@ -21,11 +21,15 @@ import { deleteRepositoryData } from './privacy.js';
 import { importHistory } from './importer.js';
 import { z } from 'zod';
 import { render, safe, shortHelp, version, waiting } from './human.js';
+import { card } from './chat.js';
+import { clearAnswer, offering, setup, skip } from './offer.js';
 import { forget, reviewSentence, terminalReview } from './suggestions.js';
 const help=`bstack ALL — local learning companion (${version})
 Usage: bstack-all <command> [options]
 
   init [--agents claude-code,codex|manual] [--dry-run]
+  setup [--off] [--dry-run]        Once per computer: your agent offers ALL in each new project
+  skip                            Do not offer ALL in this project again
   doctor [--probe]                 Inspect versions, registration, payloads, DB
   status                          Repository status and pending counts
   review                          Primary learning queue; --advanced --interactive for historical verification
@@ -33,6 +37,7 @@ Usage: bstack-all <command> [options]
   confirm-analysis ID --digest SHA Operator semantic review of an exact recommendation\n  learn --input decision.json     Validate an evidence-backed semantic decision
   lesson INCIDENT --input FILE|-  Agent: record a suggestion, and its result if already fixed
   report SUGGESTION --input FILE|- Agent: the result of a suggestion you said yes to
+  show SUGGESTION                 Agent: the text to show the developer, who can approve it in chat
   lessons                         Lessons you have kept
   forget NUMBER|ID                Drop a kept lesson (asks first; needs a real terminal)
   recommend --input FILE          Record a provisional, evidence-backed suggestion
@@ -70,7 +75,7 @@ const parsed=parseArgs({allowPositionals:true,strict:true,options:{
   repo:{type:'string'},data:{type:'string'},json:{type:'boolean'},agents:{type:'string'},'dry-run':{type:'boolean'},
   input:{type:'string'},text:{type:'string'},batch:{type:'string'},id:{type:'string'},digest:{type:'string'},trust:{type:'string'},plan:{type:'boolean'},
   reason:{type:'string'},kind:{type:'string'},evidence:{type:'string'},opportunity:{type:'string'},file:{type:'string'},session:{type:'string'},hours:{type:'string'},
-  config:{type:'string'},confirm:{type:'boolean'},delete:{type:'boolean'},prune:{type:'boolean'},probe:{type:'boolean'},interactive:{type:'boolean'},'bin-dir':{type:'string'},agent:{type:'string'},format:{type:'string'},offset:{type:'string'},'diagnostic-export':{type:'boolean'},help:{type:'boolean'},version:{type:'boolean'},advanced:{type:'boolean'},channel:{type:'string'},ack:{type:'string'}
+  config:{type:'string'},confirm:{type:'boolean'},delete:{type:'boolean'},prune:{type:'boolean'},probe:{type:'boolean'},interactive:{type:'boolean'},'bin-dir':{type:'string'},agent:{type:'string'},format:{type:'string'},offset:{type:'string'},'diagnostic-export':{type:'boolean'},help:{type:'boolean'},version:{type:'boolean'},advanced:{type:'boolean'},channel:{type:'string'},ack:{type:'string'},off:{type:'boolean'}
 }});
 let responseWriter:((value:unknown)=>void)|undefined;let errorWriter:((value:unknown)=>void)|undefined;
 const options=parsed.values;const [namespace,command,arg,action]=parsed.positionals;
@@ -110,7 +115,12 @@ function jsonInput():unknown {
 function need(value:string|undefined,what:string):string {if(!value)throw new Error(`${what} is required`);return value;}
 async function main():Promise<void> {
   if(!options.help&&!options.version&&namespace&&namespace!=='help'&&namespace!=='all')throw new Error('Expected bstack-all <command>');
-  const repo=repository(resolve(options.repo??process.cwd()));const home=dataDirectory(options.data);
+  // For the whole computer, so it must also work in a folder that is not a project, such as your home.
+  if(command==='setup'&&!options.help){output(setup(dataDirectory(options.data),options.off,options['dry-run'],options.agents?.split(',').map(a=>{const value=Agent.parse(a);if(value==='manual')throw new Error('Invalid agent');return value;})));return;}
+  let repo:ReturnType<typeof repository>;
+  try{repo=repository(resolve(options.repo??process.cwd()));}
+  catch(e){if(options.help||options.version){process.stdout.write(`${options.version?`bstack ALL ${version}`:shortHelp.trimEnd()}\n`);return;}throw e;}
+  const home=dataDirectory(options.data);
   if(inside(repo.root,home)&&(options.help||options.version||!namespace||namespace==='help'||namespace==='all'&&!command)){const text=options.version?`bstack ALL ${version}`:shortHelp;process.stdout.write(options.json?boundedJSON(text,1500):`${text.trimEnd()}\n`);return;}
   if(inside(repo.root,home))throw new Error('Private data directory must be outside the repository');
   const store=new Store(home);const engine=new Engine(store,repo);
@@ -136,7 +146,9 @@ async function main():Promise<void> {
       const hosts=detectHosts(),connected=connectedAgents(home,repo);const selected=options.agents?options.agents.split(','):connected.length?connected:hosts.filter(h=>h.compatible).map(h=>h.agent);
       const agents=selected.filter(a=>a!=='manual').map(a=>{const value=Agent.parse(a);if(value==='manual')throw new Error('Invalid agent');return value;});
       const others=options.agents?[]:hosts.filter(h=>h.compatible&&!agents.includes(h.agent)).map(h=>h.agent);
-      output({...install(store,repo,agents,options['dry-run']??false,hosts) as object,...(others.length?{notConnected:others}:{})});return;
+      const result=install(store,repo,agents,options['dry-run']??false,hosts) as object;if(!options['dry-run'])clearAnswer(home,repo.root);
+      output({...result,...(others.length?{notConnected:others}:{}),...(person&&agents.length&&!offering()?{offerElsewhere:'bstack-all setup'}:{}),
+        ...(!person&&agents.length&&!options['dry-run']?{tellTheUser:`ALL is set up in this project. Restart this session so that it starts.${agents.includes('codex')?' In Codex, also type /hooks and trust ALL.':''}`}:{})});return;
     }
     if(command==='doctor') {
       const hosts=detectHosts();let config:unknown=null,enrolled=false;
@@ -153,7 +165,8 @@ async function main():Promise<void> {
         vscode:'Official host hooks; separate extension UI has not been driven in this installation'});return;
     }
     // Uninstall remains callable when paused or partly enrolled.
-    if(command==='uninstall'){output(uninstall(store,repo));return;}
+    if(command==='skip'){output(skip(home,repo.root));return;}
+    if(command==='uninstall'){const result=uninstall(store,repo);skip(home,repo.root);output(result);return;}
     // Records can be deleted after an uninstall, and again if an earlier try stopped half-way.
     if(command==='privacy'&&options.delete) {
       if(!options.confirm)throw new Error('Deletion requires --confirm; removes local evidence and proposals, retains repository safeguards');
@@ -179,8 +192,9 @@ async function main():Promise<void> {
     personReview=()=>({...learning.review(0,1) as object,waitingOnAgent:learning.open().filter(r=>r.waitingOnAgent).length});
     switch(command) {
       case 'recommend':output(learning.recommend(jsonInput()));break;
-      case 'lesson':output(learning.lesson(need(arg,'Incident ID'),jsonInput()));break;
-      case 'report':output(learning.report(need(arg,'Suggestion ID'),jsonInput()));break;
+      case 'lesson':{const saved=learning.lesson(need(arg,'Incident ID'),jsonInput());output({...saved,...card(learning,saved.id)});break;}
+      case 'report':{const saved=learning.report(need(arg,'Suggestion ID'),jsonInput());output({...saved,...card(learning,saved.id)});break;}
+      case 'show':output(card(learning,need(arg,'Suggestion ID')));break;
       case 'lessons':{const all=learning.lessons(),offset=Math.max(0,Number(options.offset??0));if(!Number.isSafeInteger(offset))throw new Error('Invalid page offset');output(person?all:{lessons:all.slice(offset,offset+3).map(({digest:_,...l})=>l),nextOffset:offset+3<all.length?offset+3:null});break;}
       case 'forget':await forget(learning,need(arg,'Lesson number'));break;
       case 'recommendation': {const rid=need(arg,'Recommendation ID');if(!action||action==='show')output(inspectionPage(learning.inspect(rid),Number(options.offset??0),config.contextChars));else if(action==='task')output(inspectionPage(learning.task(rid).text,Number(options.offset??0),config.contextChars));else output(learning.change(rid,action,requireOption('digest'),requireOption('reason'),Number(options.hours??24)));break;}

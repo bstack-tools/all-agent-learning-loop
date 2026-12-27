@@ -15,7 +15,40 @@ export const supportedEvents:Record<Exclude<Agent,'manual'>,readonly string[]>={
   codex:['SessionStart','UserPromptSubmit','PostToolUse','Stop','SessionEnd','PreCompact','PostCompact','SubagentStop']
 };
 const eventMap:Record<string,Observation['type']>={SessionStart:'session-start',UserPromptSubmit:'prompt',PostToolUse:'tool-result',PostToolUseFailure:'tool-failure',Stop:'turn-end',SessionEnd:'session-end',PreCompact:'compact',PostCompact:'compact',SubagentStop:'subagent'};
+// How someone likes things done, said without anything being wrong: "I prefer…", "Always…", "Don't use…".
+// These words are common in ordinary requests too, so most rules only look at how a sentence starts.
+const makes='(?:use|add|put|create|write|make|include|import|install|name|call|wrap|mock|commit|push|merge|mention|say|explain|start|end|leave|keep|run|rewrite|rename|edit|touch|format|import|sort|deploy|ask|check|show|test)';
+const wishes=[
+  new RegExp(`^(?:always|never)\\s+(?!(?:mind|again|seen|been|had|heard|happen\\w*|(?!need|embed|feed|bring|string)\\w+(?:ing|ed))\\b)[a-z]+\\s+\\S`,'i'),
+  /^i(?:'d| would)? (?:much |really )?prefer (?!(?:it|this|that|these|those|both|neither|option\b|the (?:first|second|third|last|other|old|new|former|latter|left|right|top|bottom)\b|\w+ for th(?:is|at)\b|#?\d|[a-z]\b(?! )))(?!.*\b(?:now|this time)$)/i,
+  /^i (?:really )?like (?:to\b|my\b|it when\b|when\b|you to\b)/i,
+  /^i (?:really )?(?:don't|do not) like (?:it when|when|how you)\b|^i hate (?:it when|when)\b/i,
+  /^i(?:'ve| have)? (?:already )?told you\b/i,
+  /^i (?:always|never) (?:use|want|write|like|commit|put|add|name|keep)\b/i,
+  /^i (?:want|need|like) you to (?:always|never)\b|^you (?:should|must) (?:always|never)\b/i,
+  new RegExp(`^(?:in this (?:project|repo|repository|codebase),? )?we (?:always|never) ${makes}\\b`,'i'),
+  /\bfrom now on\b|^going forward\b|\bgoing forward,/i,
+  new RegExp(`^(?:next time|in (?:the )?future),? (?:please )?(?:you (?:should|must)|always|never|don't|do not|${makes})\\b`,'i'),
+  /^remember (?:that|,)? ?(?:i|we|this (?:project|repo)) (?!(?:had|saw|did|was|were|talked|discussed)\b)/i,
+];
+const forbids=new RegExp(`^(?:don't|do not|stop) (?:ever )?${makes}\\b|^stop (?!(?:work|runn|try|look|wait)ing\\b)(?:always )?[a-z]+ing\\s+\\S`,'i');
+const onlyNow=/\b(?:yet|for now|right now|this time|this one|until|just|first|before i|i want to|let me)\b/i;
+const standing=/\b(?:ever|again|any ?more|every time|in this (?:project|repo|repository|codebase))\b/i;
+export function wish(prompt:string):boolean {
+  const text=prompt.slice(0,8192).replace(/```[\s\S]*?(?:```|$)|"[^"\n]*"|“[^”\n]*”|`[^`\n]*`/g,'x').replace(/’/g,"'");
+  const sentences=text.split(/(?<=[.!?;])\s+|\n+/).map(s=>s.trim().replace(/^(?:[-*]\s+|\d+[.)]\s+)/,'')).filter(Boolean);
+  return sentences.some((sentence,index)=>{
+    if(sentence.length>400||/\?["')]*$/.test(sentence))return false;
+    const s=sentence.replace(/^(?:(?:and|but|also|so|ok|okay|yes|no|hey|well)\b,?\s+)*(?:please,?\s+)?/i,'').replace(/[.!;,]+$/,'');
+    if(wishes.some(rule=>rule.test(s)))return true;
+    // "Build a form. Don't use a library" limits one task. On its own, or marked as lasting, it is a habit.
+    return forbids.test(s)&&!onlyNow.test(s)&&(index===0||standing.test(s));
+  });
+}
 export function correctionSignal(prompt:string):Observation['signal'] {
+  const signal=mistake(prompt);return signal==='none'&&wish(prompt)?'correction':signal;
+}
+function mistake(prompt:string):Observation['signal'] {
   // Exclusions apply only to requests containing no independent correction.
   const feedback=prompt.replace(/```[\s\S]*?```|"[^"\n]*"|“[^”\n]*”/g,'');
   if(/(?:你(?:漏掉|忘了|弄错)|请修复|仍然(?:错误|不工作)|还是不行|不应该|corrige|no funciona|ça ne marche|funktioniert nicht)/iu.test(feedback))return 'correction';

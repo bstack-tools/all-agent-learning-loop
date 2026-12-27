@@ -1,0 +1,461 @@
+{
+ "method": "Author-written English prompts. Labels and the held-out split were fixed before the rules were written. Not taken from anyone's history.",
+ "rows": [
+  {
+   "id": "wish-001",
+   "split": "development",
+   "wish": true,
+   "text": "I prefer named exports in this project"
+  },
+  {
+   "id": "wish-002",
+   "split": "development",
+   "wish": true,
+   "text": "Always use British spelling in page copy"
+  },
+  {
+   "id": "wish-003",
+   "split": "development",
+   "wish": true,
+   "text": "Please always run the tests before you commit"
+  },
+  {
+   "id": "wish-004",
+   "split": "development",
+   "wish": true,
+   "text": "Don't use semicolons here"
+  },
+  {
+   "id": "wish-005",
+   "split": "development",
+   "wish": true,
+   "text": "Stop adding comments to every line"
+  },
+  {
+   "id": "wish-006",
+   "split": "development",
+   "wish": true,
+   "text": "I told you to use pnpm"
+  },
+  {
+   "id": "wish-007",
+   "split": "development",
+   "wish": true,
+   "text": "From now on, write commit messages in lower case"
+  },
+  {
+   "id": "wish-008",
+   "split": "development",
+   "wish": true,
+   "text": "Never add a co-author line to commits"
+  },
+  {
+   "id": "wish-009",
+   "split": "development",
+   "wish": true,
+   "text": "I like to keep functions short"
+  },
+  {
+   "id": "wish-010",
+   "split": "development",
+   "wish": true,
+   "text": "Do not use inline styles"
+  },
+  {
+   "id": "wish-011",
+   "split": "development",
+   "wish": false,
+   "text": "I prefer option B"
+  },
+  {
+   "id": "wish-012",
+   "split": "development",
+   "wish": false,
+   "text": "I'd prefer the other layout now."
+  },
+  {
+   "id": "wish-013",
+   "split": "development",
+   "wish": false,
+   "text": "Why does it always return null?"
+  },
+  {
+   "id": "wish-014",
+   "split": "development",
+   "wish": false,
+   "text": "The button should always be visible on mobile"
+  },
+  {
+   "id": "wish-015",
+   "split": "development",
+   "wish": false,
+   "text": "Never mind, it works"
+  },
+  {
+   "id": "wish-016",
+   "split": "development",
+   "wish": false,
+   "text": "Don't commit yet"
+  },
+  {
+   "id": "wish-017",
+   "split": "development",
+   "wish": false,
+   "text": "Don't worry about the tests for now"
+  },
+  {
+   "id": "wish-018",
+   "split": "development",
+   "wish": false,
+   "text": "Stop the dev server"
+  },
+  {
+   "id": "wish-019",
+   "split": "development",
+   "wish": false,
+   "text": "Should I always use a transaction here?"
+  },
+  {
+   "id": "wish-020",
+   "split": "development",
+   "wish": false,
+   "text": "Build a sign-up form. Don't use any libraries for this one"
+  },
+  {
+   "id": "wish-021",
+   "split": "development",
+   "wish": false,
+   "text": "I like it"
+  },
+  {
+   "id": "wish-022",
+   "split": "development",
+   "wish": false,
+   "text": "It never reaches the second branch"
+  },
+  {
+   "id": "wish-023",
+   "split": "development",
+   "wish": false,
+   "text": "Always failing on CI, can you look?"
+  },
+  {
+   "id": "wish-024",
+   "split": "development",
+   "wish": false,
+   "text": "What do you prefer, tabs or spaces?"
+  },
+  {
+   "id": "wish-025",
+   "split": "held-out",
+   "wish": true,
+   "text": "I'd prefer you to ask before you install anything"
+  },
+  {
+   "id": "wish-026",
+   "split": "held-out",
+   "wish": true,
+   "text": "I prefer short replies"
+  },
+  {
+   "id": "wish-027",
+   "split": "held-out",
+   "wish": true,
+   "text": "always put types in their own file"
+  },
+  {
+   "id": "wish-028",
+   "split": "held-out",
+   "wish": true,
+   "text": "never push straight to main"
+  },
+  {
+   "id": "wish-029",
+   "split": "held-out",
+   "wish": true,
+   "text": "Please never use emojis in the interface"
+  },
+  {
+   "id": "wish-030",
+   "split": "held-out",
+   "wish": true,
+   "text": "Looks good. Always sort the imports though."
+  },
+  {
+   "id": "wish-031",
+   "split": "held-out",
+   "wish": true,
+   "text": "don't write tests with mocks in this repo"
+  },
+  {
+   "id": "wish-032",
+   "split": "held-out",
+   "wish": true,
+   "text": "Please don't use any, use unknown"
+  },
+  {
+   "id": "wish-033",
+   "split": "held-out",
+   "wish": true,
+   "text": "stop using console.log for errors"
+  },
+  {
+   "id": "wish-034",
+   "split": "held-out",
+   "wish": true,
+   "text": "I've told you before, keep the header simple"
+  },
+  {
+   "id": "wish-035",
+   "split": "held-out",
+   "wish": true,
+   "text": "I already told you we use Tailwind"
+  },
+  {
+   "id": "wish-036",
+   "split": "held-out",
+   "wish": true,
+   "text": "going forward, name branches after the ticket"
+  },
+  {
+   "id": "wish-037",
+   "split": "held-out",
+   "wish": true,
+   "text": "We always use kebab-case for file names"
+  },
+  {
+   "id": "wish-038",
+   "split": "held-out",
+   "wish": true,
+   "text": "I don't like it when you rewrite whole files"
+  },
+  {
+   "id": "wish-039",
+   "split": "held-out",
+   "wish": true,
+   "text": "I want you to always explain the plan first"
+  },
+  {
+   "id": "wish-040",
+   "split": "held-out",
+   "wish": true,
+   "text": "You should always check the types before finishing"
+  },
+  {
+   "id": "wish-041",
+   "split": "held-out",
+   "wish": true,
+   "text": "In this project we never import from dist"
+  },
+  {
+   "id": "wish-042",
+   "split": "held-out",
+   "wish": true,
+   "text": "Next time, please run the linter first"
+  },
+  {
+   "id": "wish-043",
+   "split": "held-out",
+   "wish": true,
+   "text": "Remember that we deploy from the release branch"
+  },
+  {
+   "id": "wish-044",
+   "split": "held-out",
+   "wish": true,
+   "text": "I hate it when the summary is long"
+  },
+  {
+   "id": "wish-045",
+   "split": "held-out",
+   "wish": false,
+   "text": "I prefer the second one"
+  },
+  {
+   "id": "wish-046",
+   "split": "held-out",
+   "wish": false,
+   "text": "I prefer this"
+  },
+  {
+   "id": "wish-047",
+   "split": "held-out",
+   "wish": false,
+   "text": "I would prefer blue for this button"
+  },
+  {
+   "id": "wish-048",
+   "split": "held-out",
+   "wish": false,
+   "text": "always-on mode is broken, please look"
+  },
+  {
+   "id": "wish-049",
+   "split": "held-out",
+   "wish": false,
+   "text": "Always happens after a refresh"
+  },
+  {
+   "id": "wish-050",
+   "split": "held-out",
+   "wish": false,
+   "text": "Never seen this error before, what is it?"
+  },
+  {
+   "id": "wish-051",
+   "split": "held-out",
+   "wish": false,
+   "text": "The cache is never cleared when the user logs out"
+  },
+  {
+   "id": "wish-052",
+   "split": "held-out",
+   "wish": false,
+   "text": "We never got a reply from the API"
+  },
+  {
+   "id": "wish-053",
+   "split": "held-out",
+   "wish": false,
+   "text": "Users always land on the wrong tab"
+  },
+  {
+   "id": "wish-054",
+   "split": "held-out",
+   "wish": false,
+   "text": "Don't push, I want to look first"
+  },
+  {
+   "id": "wish-055",
+   "split": "held-out",
+   "wish": false,
+   "text": "Don't change anything yet, just explain it"
+  },
+  {
+   "id": "wish-056",
+   "split": "held-out",
+   "wish": false,
+   "text": "don't forget to update the changelog"
+  },
+  {
+   "id": "wish-057",
+   "split": "held-out",
+   "wish": false,
+   "text": "Don't do that again until I have checked the numbers"
+  },
+  {
+   "id": "wish-058",
+   "split": "held-out",
+   "wish": false,
+   "text": "Do not worry, I will fix it myself"
+  },
+  {
+   "id": "wish-059",
+   "split": "held-out",
+   "wish": false,
+   "text": "Stop, that is the wrong file"
+  },
+  {
+   "id": "wish-060",
+   "split": "held-out",
+   "wish": false,
+   "text": "Stop working on this and look at the login page"
+  },
+  {
+   "id": "wish-061",
+   "split": "held-out",
+   "wish": false,
+   "text": "Stop running the server and start it again"
+  },
+  {
+   "id": "wish-062",
+   "split": "held-out",
+   "wish": false,
+   "text": "Add a dark mode toggle and don't change the footer"
+  },
+  {
+   "id": "wish-063",
+   "split": "held-out",
+   "wish": false,
+   "text": "Write a rule that says \"always use strict mode\""
+  },
+  {
+   "id": "wish-064",
+   "split": "held-out",
+   "wish": false,
+   "text": "Can you explain why we never call close()?"
+  },
+  {
+   "id": "wish-065",
+   "split": "held-out",
+   "wish": false,
+   "text": "Is it true that you should always memoise callbacks?"
+  },
+  {
+   "id": "wish-066",
+   "split": "held-out",
+   "wish": false,
+   "text": "I like this version, ship it"
+  },
+  {
+   "id": "wish-067",
+   "split": "held-out",
+   "wish": false,
+   "text": "I like the second design more"
+  },
+  {
+   "id": "wish-068",
+   "split": "held-out",
+   "wish": false,
+   "text": "Remember that bug from last week?"
+  },
+  {
+   "id": "wish-069",
+   "split": "held-out",
+   "wish": false,
+   "text": "In future we may support Windows"
+  },
+  {
+   "id": "wish-070",
+   "split": "held-out",
+   "wish": false,
+   "text": "Next time slot is empty in the calendar"
+  },
+  {
+   "id": "wish-071",
+   "split": "held-out",
+   "wish": false,
+   "text": "I told the client we would ship on Friday"
+  },
+  {
+   "id": "wish-072",
+   "split": "held-out",
+   "wish": false,
+   "text": "Rename always() to forever()"
+  },
+  {
+   "id": "wish-073",
+   "split": "held-out",
+   "wish": false,
+   "text": "Create a page that lists what I like"
+  },
+  {
+   "id": "wish-074",
+   "split": "held-out",
+   "wish": false,
+   "text": "What happens if I never call dispose?"
+  },
+  {
+   "id": "wish-075",
+   "split": "held-out",
+   "wish": false,
+   "text": "Make the sidebar always open by default"
+  },
+  {
+   "id": "wish-076",
+   "split": "held-out",
+   "wish": false,
+   "text": "Show a message when the user stops typing"
+  }
+ ]
+}

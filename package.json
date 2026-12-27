@@ -1,6 +1,6 @@
 {
   "name": "@bstack/all",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Turns corrections you give a coding agent into lessons it keeps. Local, for Claude Code and Codex.",
   "type": "module",
   "license": "MIT",
