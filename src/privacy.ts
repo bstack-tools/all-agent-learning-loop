@@ -28,15 +28,16 @@ export function deleteRepositoryData(store:Store,repo:Repository):unknown {
     try{if((JSON.parse(boundedRead(path,2048)) as {repoId?:string}).repoId===repo.id)rmSync(path);}catch{/* Preserve unknown diagnostics. */}
   }
   deleteQueuedRepository(store.home,repo.id);
-  const dir=join(store.home,'verification');
+  const dir=join(store.home,'verification');let unidentified=0;
   if(existsSync(dir)) {
     noSymlinks(dir);
     for(const name of readdirSync(dir)) {
       const target=join(dir,name);noSymlinks(target);
-      try {
-        const report=JSON.parse(boundedRead(join(target,'result.json'),1048576)) as {plan?:{proposalId?:string}};
-        if(report.plan?.proposalId&&proposals.has(report.plan.proposalId))rmSync(target,{recursive:true});
-      }catch{/* Unknown artifacts are retained for user inspection. */}
+      let proposalId:string|undefined;
+      try{proposalId=(JSON.parse(boundedRead(join(target,'owner.json'),4096)) as {proposalId?:string}).proposalId;}
+      catch{try{proposalId=(JSON.parse(boundedRead(join(target,'result.json'),64*1048576)) as {plan?:{proposalId?:string}}).plan?.proposalId;}catch{/* counted below */}}
+      if(!proposalId)unidentified++;
+      else if(proposals.has(proposalId))rmSync(target,{recursive:true});
     }
   }
   store.tx(()=>{
@@ -49,5 +50,5 @@ export function deleteRepositoryData(store:Store,repo:Repository):unknown {
     for(const table of ['incidents','evidence','observations','batches','audit','metrics','enrolments'])store.run(`DELETE FROM ${table} WHERE repo_id=?`,repo.id);
     store.run('DELETE FROM repositories WHERE id=?',repo.id);
   });
-  return {deleted:true,repository:repo.id,scope:'all enrolled worktrees of this physical repository',worktrees:results,safeguardsRetained:true,warning:'Logical deletion, not forensic erasure: SQLite free pages/WAL, OS backups and unrecognised artifacts may retain bytes. Original host settings remain in their workspaces.'};
+  return {deleted:true,repository:repo.id,scope:'all enrolled worktrees of this physical repository',worktrees:results,safeguardsRetained:true,...(unidentified?{unidentifiedVerificationFolders:`${unidentified} in ${dir} could not be matched to a project and were left. Look at them and delete them yourself if they are not needed.`}:{}),warning:'Logical deletion, not forensic erasure: SQLite free pages/WAL, OS backups and unrecognised artifacts may retain bytes. Original host settings remain in their workspaces.'};
 }

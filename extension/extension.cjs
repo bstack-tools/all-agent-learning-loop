@@ -34,14 +34,14 @@ async function showText(content){const doc=await vscode.workspace.openTextDocume
 async function inspect(workspace,item){
   await showText(await textPages(workspace,'detail',{id:item.id}));
   if(!item.id.startsWith('rec_'))return;
-  const selection=await vscode.window.showQuickPick(['Copy suggested task','Open suggested task','Review recommendation','Accept as separately authorised task','Dismiss','Defer 24 hours','Reopen','Complete with reviewed evidence','No new intervention needed'],{placeHolder:'ALL suggestion: no verified safeguard or execution authority'});
+  const selection=await vscode.window.showQuickPick(['Copy suggested task','Open suggested task','Review recommendation','Accept as separately authorised task','Dismiss','Defer 24 hours','Reopen'],{placeHolder:'ALL suggestion: no verified safeguard or execution authority'});
   if(!selection)return;
   if(selection==='Copy suggested task'||selection==='Open suggested task'){
     const text=await textPages(workspace,'task',{id:item.id});
     if(selection.startsWith('Copy')){await vscode.env.clipboard.writeText(text);vscode.window.setStatusBarMessage('ALL task copied. Authorise work in your coding agent normally.',6000);}else await showText(text);
     return;
   }
-  const actions={'Review recommendation':'review','Accept as separately authorised task':'accept','Dismiss':'dismiss','Defer 24 hours':'defer','Reopen':'reopen','Complete with reviewed evidence':'complete','No new intervention needed':'no-change'};
+  const actions={'Review recommendation':'review','Accept as separately authorised task':'accept','Dismiss':'dismiss','Defer 24 hours':'defer','Reopen':'reopen'};
   const reason=await vscode.window.showInputBox({prompt:selection==='Accept as separately authorised task'?'Record your separate engineering authorisation. ALL will execute nothing.':'Reason for this learning decision',ignoreFocusOut:true});
   if(!reason?.trim())return;
   await invoke(workspace,'change',{id:item.id,digest:item.digest,change:actions[selection],reason});

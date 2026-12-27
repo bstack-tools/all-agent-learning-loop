@@ -36,7 +36,7 @@ export function verificationPlan(engine:Engine,proposalId:string):VerificationPl
   const sourcePaths=treePaths.filter(p=>/\.[cm]?js$/.test(p));
   const manifest=treePaths.includes('package.json')?JSON.parse(git(engine.repo.root,['show',`${fixedCommit}:package.json`]).toString()) as {scripts?:Record<string,string>}:{};
   const check=['test','verify','check'].find(name=>typeof manifest.scripts?.[name]==='string');
-  const coverageCommand:Command|null=v.integrationCommand??(check?{executable:'npm',args:['run',check],timeoutMs:10000}:null);
+  const coverageCommand:Command|null=v.integrationCommand??(!check?null:v.provider==='macos-seatbelt'&&manifest.scripts?.[check]==='node --test'?{executable:'node',args:['--test'],timeoutMs:10000}:{executable:'npm',args:['run',check],timeoutMs:10000});
   for(const path of sourcePaths.slice(0,5000))sources.push(git(engine.repo.root,['show',`${fixedCommit}:${path}`]).toString());
   let environment=preflight(engine.repo.root,sources);
   if(environment.supported)for(const [name,expected]of Object.entries(environment.inputs))if(name!=='package-requirements') {
@@ -103,9 +103,13 @@ export async function verify(engine:Engine,proposalId:string,trustDigest:string)
   const p=engine.store.proposal(engine.repo,proposalId);const data=ProposalInput.parse(JSON.parse(p.data));
   const evidenceDir=privateDir(join(engine.store.home,'verification'));
   const artifactDir=privateDir(join(evidenceDir,id('run')));
+  // Small and written first, so deleting a project's records can always find this folder.
+  atomicWrite(join(artifactDir,'owner.json'),JSON.stringify({repoId:engine.repo.id,proposalId}));
   const temp=mkdtempSync(join(artifactDir,'snapshots-'));const broken=join(temp,'broken'),fixed=join(temp,'fixed');
   mkdirSync(broken,{mode:0o700});mkdirSync(fixed,{mode:0o700});
   const runs:Record<string,Execution>={};let reason='';
+  // Inside each run's own home, the only place besides the snapshot that Seatbelt lets it write.
+  const coverageOf=(name:string):string=>join(temp,`home-${name}`,'coverage');const covered:string[]=[];
   try {
     const brokenInputs=exportTree(engine.repo.root,plan.brokenCommit,broken);const fixedInputs=exportTree(engine.repo.root,plan.fixedCommit,fixed);
     let inputsUnchanged=true;
@@ -129,7 +133,7 @@ export async function verify(engine:Engine,proposalId:string,trustDigest:string)
       provision(engine.repo.root,broken,plan.environment);provision(engine.repo.root,fixed,plan.environment);
       for(const [path,digest]of Object.entries(plan.environment.dependencyFiles)){brokenInputs.set(path,digest);fixedInputs.set(path,digest);}
       const run=async(name:string,command:Command,root:string,coverage=false):Promise<Execution>=>{
-        const runHome=privateDir(join(temp,`home-${name}`));const coverageDir=coverage?privateDir(join(temp,`coverage-${name}`)):undefined;
+        const runHome=privateDir(join(temp,`home-${name}`));const coverageDir=coverage?privateDir(coverageOf(name)):undefined;if(coverage)covered.push(name);
         const r=await execute(command,root,runHome,plan.provider,coverageDir);runs[name]=r;
         inputsUnchanged&&=inputsMatch(root,root===broken?brokenInputs:fixedInputs);return r;
       };
@@ -142,8 +146,8 @@ export async function verify(engine:Engine,proposalId:string,trustDigest:string)
       await run('fixedBaselineWithSafeguard',plan.baseline,fixed);
       const proposed=data.files[0]!;
       const executed=(name:string,root:string):boolean=>{
-        try{return readdirSync(join(temp,`coverage-${name}`)).some(file=>{
-          const coverage=JSON.parse(readFileSync(join(temp,`coverage-${name}`,file),'utf8')) as {result?:{url:string;functions:{ranges:{count:number}[]}[]}[]};
+        try{return readdirSync(coverageOf(name)).some(file=>{
+          const coverage=JSON.parse(readFileSync(join(coverageOf(name),file),'utf8')) as {result?:{url:string;functions:{ranges:{count:number}[]}[]}[]};
           return coverage.result?.some(script=>script.url===pathToFileURL(safePath(root,proposed.path)).href&&script.functions.some(fn=>fn.ranges.some(range=>range.count>0)));
         });}catch{return false;}
       };
@@ -153,7 +157,7 @@ export async function verify(engine:Engine,proposalId:string,trustDigest:string)
         await run('integrationBroken',plan.integrationCommand,broken,true);await run('integrationFixed',plan.integrationCommand,fixed,true);
       }
       if(plan.coverageCommand&&!plan.integrationCommand)await run('preservationFixed',plan.coverageCommand,fixed,true);
-      const preservedCoverage=!plan.coverageCommand||coveragePreserved(join(temp,'coverage-existingCoverageFixed'),join(temp,plan.integrationCommand?'coverage-integrationFixed':'coverage-preservationFixed'),fixed);
+      const preservedCoverage=!plan.coverageCommand||coveragePreserved(coverageOf('existingCoverageFixed'),coverageOf(plan.integrationCommand?'integrationFixed':'preservationFixed'),fixed);
       // Controlled ablation preserves the command/discovery path while removing the
       // proposed behaviour. It must remove detection on broken code.
       writeFileSync(safePath(broken,proposed.path),'// safeguard ablated\n');brokenInputs.set(proposed.path,hash('// safeguard ablated\n'));
@@ -177,7 +181,7 @@ export async function verify(engine:Engine,proposalId:string,trustDigest:string)
       reason=alreadyCovered?'Existing normal coverage detects the broken state; no new intervention credit.':!preservationSupported?'Existing normal runner preservation is unsupported; separate engineering review is required.':success?'Historical detection evidence only: executed safeguard detects broken behaviour, passes corrected behaviour and loses detection under ablation. Sampled coverage cannot establish future preservation; application is restricted and semantic relevance requires review.':`Verification rejected: bounded=${allBounded}, baseline=${controlGood}, detectsFailure=${detects}, preservation=${preservedCoverage}, executed=${identity}, assertionOrigin=${assertionOrigin}, ablation=${ablation}, safeguardUnchanged=${unchanged}, inputsUnchanged=${inputsUnchanged}`;
     }
     const evidence:Record<string,unknown>={};
-    for(const name of readdirSync(temp).filter(name=>name.startsWith('coverage-'))){try{evidence[name]=coverageEvidence(join(temp,name),name.toLowerCase().includes('broken')?broken:fixed);}catch{evidence[name]={status:'unavailable'};}}
+    for(const name of covered){try{evidence[`coverage-${name}`]=coverageEvidence(coverageOf(name),name.toLowerCase().includes('broken')?broken:fixed);}catch{evidence[`coverage-${name}`]={status:'unavailable'};}}
     const executionEvidence=JSON.stringify({policyVersion:VERIFICATION_POLICY,proposalDigest:p.digest,planDigest:plan.digest,runner:'Node V8 precise execution ranges; not authenticated against malicious same-account code',traces:evidence});
     if(Buffer.byteLength(executionEvidence)>16*1048576)throw new Error('Execution evidence exceeds bounded provider capacity');
     atomicWrite(join(artifactDir,'execution-evidence.json'),executionEvidence);

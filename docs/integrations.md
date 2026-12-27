@@ -41,7 +41,7 @@ An earlier trial with version 0.2 did use a real Claude Code session with a real
 
 Claude uses `.claude/settings.local.json`; Codex uses `.codex/hooks.json`. The installed project skills are `.claude/skills/bstack-all-*` and `.agents/skills/bstack-all-*`. No global agent settings or instruction files are overwritten.
 
-Both adapters normalize SessionStart, UserPromptSubmit, PostToolUse, Stop, SessionEnd, PreCompact and SubagentStop. Claude additionally uses PostToolUseFailure; Codex derives failures from supported PostToolUse output and also registers PostCompact. Compaction/subagent coverage remains replay-tested, not live-tested. Unknown formats fail open and are diagnosed.
+Both adapters normalize SessionStart, UserPromptSubmit, PostToolUse, Stop, SessionEnd, PreCompact and SubagentStop. Claude additionally uses PostToolUseFailure; Codex has no separate failure event, so ALL notices a failing check there only when Codex reports its exit code as a field. A code that appears only in the output text is not trusted. Codex also registers PostCompact. Compaction/subagent coverage remains replay-tested, not live-tested. Unknown formats fail open and are diagnosed.
 
 Sources rechecked for 0.2: [Claude hooks](https://code.claude.com/docs/en/hooks), [VS Code](https://code.claude.com/docs/en/vs-code), [Codex hooks](https://learn.chatgpt.com/docs/hooks), [IDE](https://learn.chatgpt.com/docs/ide). Claude's documented Bash response has stdout/stderr/interrupted; unknown or interrupted completion is not interpreted as a successful check. Hook context is an instruction request, not guaranteed semantic execution. Host execution can consume existing usage allowance; no extra API key is required.
 

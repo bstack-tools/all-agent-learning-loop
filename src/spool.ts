@@ -1,4 +1,4 @@
-import { constants, closeSync, existsSync, fsyncSync, linkSync, lstatSync, openSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
+import { constants, closeSync, existsSync, fsyncSync, linkSync, lstatSync, openSync, readdirSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { Observation, hash } from './domain.js';
@@ -53,8 +53,10 @@ export function drainSpool(store:Store,repo:Repository,limit:number,budgetMs:num
  return count;
 }
 export function deleteSpooledRepository(home:string,repoId:string):number {
- const base=privateDir(join(privateDir(join(home,'spool')),hash(repoId)));let count=0;
+ const base=privateDir(join(privateDir(join(home,'spool')),hash(repoId)));
  // Repository identity is in the directory layout, so malformed/partial events
  // can be erased without reading them or touching another repository's spool.
- for(const name of readdirSync(base)){const dir=privateDir(join(base,name));for(const file of readdirSync(dir)){const path=join(dir,file);unlinkSync(path);count++;}syncDir(dir);}return count;
+ // Everything inside is ALL's own, apart from what the system leaves there (.DS_Store).
+ const count=readdirSync(base,{withFileTypes:true}).filter(entry=>entry.isDirectory()).reduce((n,entry)=>n+readdirSync(join(base,entry.name)).length,0);
+ rmSync(base,{recursive:true,force:true});syncDir(join(home,'spool'));return count;
 }
