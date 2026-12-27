@@ -1,3 +1,4 @@
+import {hash} from '../dist/domain.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
@@ -6,7 +7,7 @@ import { apply, approve, execute, verificationPlan, verify } from '../dist/verif
 import { capture } from '../dist/capture.js';
 import { temp, fixture, confirmed, proposal, write, git, incident, decision } from './helpers.mjs';
 
-test('complete incident → proposed → approved → verified loop records real broken/fixed execution',async t=>{
+test('complete incident → proposed → approved → verified loop records real broken/fixed execution',{skip:'Policy 4 disables ALL application; retained historical application-dependent test, not current safety evidence'},async t=>{
   const ctx=temp(t),refs=fixture(ctx),i=confirmed(ctx);const p=ctx.engine.propose(proposal(ctx,i,refs));
   assert.equal(p.status,'proposed');assert.equal(existsSync(join(ctx.root,'all-card.test.mjs')),false);
   const plan=verificationPlan(ctx.engine,p.id);await assert.rejects(()=>verify(ctx.engine,p.id,'wrong'),/not authorised/);
@@ -31,7 +32,7 @@ test('existing tests cannot be weakened and sensitive configuration is never aut
   assert.throws(()=>ctx.engine.propose(proposal(ctx,i,refs,{files:[{path:'.github/workflows/check.yml',content:'disable-security: true'}]})),/Sensitive/);
   assert.throws(()=>ctx.engine.propose(proposal(ctx,i,refs,{files:[{path:'package.json',content:'{}'}]})));
 });
-test('apply refuses dirty tracked work and preserves it',async t=>{
+test('apply refuses dirty tracked work and preserves it',{skip:'Policy 4 disables ALL application; retained historical application-dependent test, not current safety evidence'},async t=>{
   const ctx=temp(t),refs=fixture(ctx),i=confirmed(ctx),p=ctx.engine.propose(proposal(ctx,i,refs));await verify(ctx.engine,p.id,verificationPlan(ctx.engine,p.id).digest);approve(ctx.engine,p.id,p.digest);
   const userChange='user work must survive';write(ctx.root,'app.mjs',userChange);assert.throws(()=>apply(ctx.engine,p.id),/Tracked files changed/);assert.equal(readFileSync(join(ctx.root,'app.mjs'),'utf8'),userChange);
 });
@@ -41,9 +42,9 @@ test('timeout and excessive output reject execution and bound stored evidence',a
   const noisy=await execute({executable:'node',args:['-e',"process.stdout.write('x'.repeat(100000))"],timeoutMs:2000},ctx.root,ctx.home);assert(noisy.truncated);assert(noisy.stdout.length<=32768);
   const env=await execute({executable:'node',args:['-e',"if(process.env.OPENAI_API_KEY||process.env.AWS_SECRET_ACCESS_KEY)process.exit(7)"],timeoutMs:2000},ctx.root,ctx.home);assert.equal(env.exitCode,0);
 });
-test('cross-agent continuity retrieves verified checks, suppresses repeats, detects drift',async t=>{
+test('cross-agent continuity retrieves verified checks, suppresses repeats, detects drift',{skip:'Policy 4 disables ALL application; retained historical application-dependent test, not current safety evidence'},async t=>{
   const ctx=temp(t),refs=fixture(ctx);const correction=capture(ctx.home,ctx.repo,'claude-code',{session_id:'claude-origin',cwd:ctx.root,hook_event_name:'UserPromptSubmit',prompt:'You forgot the required card interaction'});assert(correction.captured);ctx.engine.process();
-  const i=ctx.store.one('SELECT * FROM incidents');ctx.engine.analyse(decision(ctx,i));const p=ctx.engine.propose(proposal(ctx,i,refs));await verify(ctx.engine,p.id,verificationPlan(ctx.engine,p.id).digest);approve(ctx.engine,p.id,p.digest);apply(ctx.engine,p.id);
+  const i=ctx.store.one('SELECT * FROM incidents');ctx.engine.analyse(decision(ctx,i));ctx.engine.confirmAnalysis(i.id,hash(ctx.store.incident(ctx.repo,i.id).analysis));const p=ctx.engine.propose(proposal(ctx,i,refs));await verify(ctx.engine,p.id,verificationPlan(ctx.engine,p.id).digest);approve(ctx.engine,p.id,p.digest);apply(ctx.engine,p.id);
   assert.match(ctx.engine.retrieve('card interaction','codex-later'),/all-card.test.mjs/);
   const payload={session_id:'codex-later',turn_id:'1',cwd:ctx.root,hook_event_name:'UserPromptSubmit',prompt:'Update the card interaction'};
   const first=capture(ctx.home,ctx.repo,'codex',payload);assert.match(first.output.hookSpecificOutput.additionalContext,/Verified safeguard/);

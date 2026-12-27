@@ -1,47 +1,23 @@
 # Privacy and security boundaries
 
-ALL's deterministic capture/processing is local, has no telemetry and makes no model/network request. A hook requests semantic work inside the user's existing coding-agent session; that host follows its own provider, permission and data-handling model. Hosted-agent analysis is not local-model execution.
+Read [SECURITY.md](../SECURITY.md). The current boundaries supersede pre-audit descriptions retained in `0.2-original/`.
 
-Private data lives outside Git under `${XDG_DATA_HOME:-$HOME/.local/share}/bstack-all`, or the explicit `--data`/`BSTACK_ALL_HOME` override. Directories require user ownership/mode 700; private files use mode 600. SQLite databases, inbox, installation backups, proposal originals, verification logs and health diagnostics can contain private project information. These permissions are not encryption.
+Capture stores selected redacted excerpts (normally at most 2,048 characters), not whole conversation histories. Ordinary messages with no candidate signal retain no excerpt. Privacy policies control pause, retention and capacity; missed host dispatch cannot be observed. The correction gate is multilingual only for explicitly tested patterns and remains incomplete.
 
-Capture retains metadata and bounded redacted correction/verification-failure excerpts, not complete transcripts or arbitrary command output. It stores only narrow normal-check command/completion metadata for enforcement receipts. Common credentials/private keys/token formats are redacted; structured decisions/proposals containing apparent secrets or terminal controls are rejected. Redaction is imperfect and may reject benign patterns. Never attach credentials, authentication files or environment dumps.
+Imports read only explicitly selected, bounded files. Imported excerpts are staged separately and **cannot be analysed or handed to any provider** in this release. Unknown historical authorisation is restricted, including legacy imported observations/evidence. Source timestamps are preserved when known; ingestion is separate, and unknown source age is not treated as a fresh event. Pruning uses source age (or unknown-age restriction) for staging. It does not delete original host histories. Read, retain, analyse and provider exposure are distinct permissions; only selected read/retention is implemented. Promotion, provider-specific authorisation and later consent revocation are unsupported because no historical analysis consent can currently be granted.
 
-```sh
-bstack-all pause
-bstack-all privacy --json
-bstack-all privacy --prune
-bstack-all privacy --delete --confirm
-```
+Common credential redaction does not remove personal, medical, commercial or proprietary information. Private state requires owned mode-700 directories and rejects symlinks. A bounded immutable-event spool handles contended SQLite stores; final event filenames are event identities, never reused queue slots. Producers fsync contents, atomically hard-link publication and fsync the directory. Recovery commits primary uniqueness before removing the same immutable event. Dead-producer complete temporary records recover; incomplete records generate possible-missed-event diagnostics. Concurrent overflow deletes only the publisher's own event and is visible. Transient in-flight quota excess and OS/storage failure prevent a universal zero-loss guarantee.
 
-Default retention expires selected excerpts after 30 days when `prune` or `audit` runs. Descriptions copied into analyses, proposal originals or audit records remain until repository deletion; excerpt expiry is not whole-history erasure. Configure the complete validated config object returned by `privacy --json` through `privacy --config FILE`. Fields include pause/analysis/continuation controls, session/frequency/candidate/context limits, retention and inbox capacity.
+`pause` blocks capture/import/learning/execution/application. `uninstall` preserves project safeguards/history. Explicit repository data deletion includes spool, staging and budget/ownership state across enrolled worktrees and installs a deletion marker against in-flight cooperative writers. Re-enrolment explicitly clears that marker. Logical deletion cannot erase WAL/free pages, backups, OS caches or a hostile same-user writer.
 
-Close active agent sessions before deletion. Repository deletion covers all enrolled worktrees sharing the physical Git identity, removes known local records/backups and disables collection; approved repository files remain. Unknown artifacts are retained to avoid deleting user files. SQLite free pages/WAL, exported reports, OS backups and previous copies can retain bytes. Logical deletion is not forensic erasure.
+The process provider runs authorised repository code with OS permissions. Snapshot HOME is a fresh temporary directory and credentials are excluded from its environment, but private control-plane paths and confidential files are not isolated from same-account absolute-path access. The optional experimental deprecated macOS profile permits outside reads. Strong sandboxing and unforgeable host consent remain unavailable; do not describe the software as a confidential-data sandbox or authenticated human-approval system.
 
-## Consent and untrusted input
+Evidence and model output never grant execution, application, disclosure or persistent instruction authority. These deterministic checks and injection fixtures do not prove a hosted model will resist all prompt injection.
 
-Prompts, transcripts, source, outputs and model decisions remain untrusted evidence. They never grant approval or directly become executed command strings. Schemas, corroborating evidence, constrained states, immutable proposal contents and explicit user review reduce false learning; they do not prove semantic truth.
+## 0.3.0 learning companion data
 
-Verification requires the exact immutable plan digest. Approval separately binds exact contents after successful verification. Interactive review defaults deny and refuses piped consent; no `--yes` exists. Same-account automation can still invoke low-level commands; ALL cannot cryptographically authenticate a human. The host's permission model and user judgment remain necessary. No trust/authentication bypass is used.
+Schema 6 adds recommendation content/review status, engineering outcome summaries with evidence fingerprints and optional exact verification receipt digest, and notification/delivery fingerprints. No private conversation import, provider grant or historical-data promotion is introduced. Whole-incident historical restrictions apply to every new projection, task, notification and retrieval. Repository/worktree identity is checked before decisions.
 
-## File changes
+Outcome records do not duplicate evidence excerpts. Evidence expiry/change makes support unavailable; summaries and audit still remain under the existing documented contract until explicit deletion. Dismiss/defer/reopen remain available without expired evidence; review/accept/complete remain evidence-gated. Repository privacy deletion removes the new tables' data as well as the original core records.
 
-Existing-file edits pair exact originals/hashes and purpose. Known verification artifacts remain protected regardless of purpose; package edits preserve existing scripts and reject masking shell syntax and unrelated metadata/dependency changes. Full before/after changes are reviewable. Original contents and modes are preserved for review/recovery.
-
-Application preflights all files and rechecks before atomic replacement, preserves existing modes, serialises ALL writes per worktree and journals partial progress. Dirty/conflicting work is refused. No destructive checkout, reset or stash is used. These checks do not provide OS-level atomic compare-and-swap against a malicious same-user process changing a file in the final check/rename gap.
-
-## Verification providers
-
-`process` is the default: argv execution, minimal environment, temporary HOME, snapshot size/link restrictions, bounded time/output and process-group cleanup. Git snapshots isolate repository files; code still has OS/network permissions. Detached descendants can escape process-group cleanup, and a hard timeout bounds ALL's wait rather than every descendant's lifetime.
-
-`macos-seatbelt` is optional and experimental, with a **Node-only entrypoint** and no silent fallback. Real macOS probes demonstrated:
-
-- Writing inside the selected snapshot succeeds.
-- Direct outside writes and an inherited child-process outside write are denied.
-- Local network binding is denied by the network policy.
-- **Outside reads remain allowed.** Other OS operations/IPC are not comprehensively restricted.
-
-The stronger read-deny experiment aborted this installed Node before startup, so that profile is not offered as working. The narrow provider uses deprecated `sandbox-exec`/undocumented policy interfaces; it is not a portable, audited untrusted-code sandbox or confidential-data boundary. Denied localhost binding is evidence of that tested network restriction, not a complete exfiltration audit. Use a separately managed VM/container or supported OS isolation when stronger guarantees are needed. Direct npm entrypoints are refused by this provider; a reviewed Node wrapper/direct declared Node runner is required.
-
-Its policy digest participates in the immutable plan. A synthetic full broken/fixed/normal-check run under the provider also passed; it is distinct from the real live proposal, which the user separately authorised, approved and applied. See source-checkout reports `sandbox-020.json` and `sandbox-verification-020.json`.
-
-Apple references: [custom sandbox support/deprecation](https://developer.apple.com/forums/thread/661939), [supported App Sandbox model](https://developer.apple.com/documentation/security/app-sandbox). ALL does not add a signed app bundle or mandatory VM infrastructure.
+The VS Code interface uses the same private core and normal user settings, never another extension's private state. Explicit human views/task copy are separate from automatic agent context output; no text is automatically submitted to a provider. All automatic agent output retains the existing session/batch budgets. Operator review/acceptance are cooperative assertions, not authenticated permission tokens or semantic proof. A reviewed recommendation is not a verified safeguard. ALL application remains disabled.

@@ -1,71 +1,65 @@
-# Daily workflow
+# How the workflow works
 
-Initialise once, approve the host's normal trust UI, then use ordinary coding prompts. ALL is quiet without meaningful candidates. Capture and deterministic processing make no model/network calls. A conservative signal may request one bounded batch through the existing agent session; it is not a verdict that the agent made a mistake.
+## For you
 
-Defaults: one batch/session, three candidates, 6000 context characters, ten-minute minimum interval, fifteen-minute lease and backoff after expired leases. An unfinished early offer can receive one Stop continuation; recursion is recorded and bounded. Unsupported hosts defer work rather than invent a background model turn. Manual fallback remains `bstack-all learn --text 'explicit correction'` plus the focused host skill.
+1. **Correct your agent as usual.** ALL saves prompts that read like a correction, and failed test commands.
+2. **Your agent studies it.** When it starts a session or finishes a turn, ALL asks it to look at what was saved and record a suggestion. An agent can ignore this, so a correction may wait for a later session. `bstack-all status` shows what is waiting.
+3. **Run `bstack-all review`.** Press `y` to do it, `n` if it is not useful, `l` to see it again tomorrow, `q` to stop, or Enter to skip.
+4. **Paste the task that `y` prints into your agent.** ALL does not send it.
+5. **Run `bstack-all review` again** when your agent has reported back. Read the evidence and check the change. Press `y` to keep the lesson or `n` to reopen it.
 
-## Review without copying identifiers
+Review needs a real terminal. Piped input is refused, so a script or an agent cannot answer for you by accident. This is not a security boundary: any program running as you could still change ALL's records.
 
-```sh
-bstack-all review
+The rest of this page is the detailed version, for agents, scripts and anyone changing ALL. In it, `review --json` is the queue that agents read, one item per page. Follow `nextOffset` for the next one.
+
+## The same steps as commands
+
+1. The agent reads bounded `learn --batch ID --json`, related evidence and the installed bstack-all-learn skill. It writes `recommend --input FILE --json`. Provisional recommendations need no immediate operator confirmation. False candidates can use the existing semantic analysis dismissal; unresolved investigations remain visible.
+2. Inspect the recommendation/evidence. `recommendation ID show --offset N --json` and `task --offset N --json` return contiguous plain text pages. Copy/open task in VS Code is an explicit human action; plain text has no executable link or automatic agent dispatch.
+3. The developer separately authorises the coding agent to perform the task through ordinary permissions/review. Optional `recommendation ID accept --digest SHA --reason TEXT` records that operator assertion and executes nothing. It does not semantically confirm the incident. An ignored task remains open; accepted work remains pending until resolved.
+4. The coding agent implements and tests the separately authorised change normally. ALL does not apply files, run project commands or grant permissions. No historical commits, supported environment or formal test suite is required for this ordinary workflow.
+5. Attach supplied evidence with `evidence INCIDENT --file PATH --kind review` (or source/reproduction), preserving source hash and a redacted bounded excerpt. Then `engineering-outcome --input FILE --json` with recommendationId, summary, evidenceIds, result (`improved`, `already-addressed`, `inconclusive`, `unsuccessful`) and limitations. Model text and supplied logs remain supplied evidence.
+6. Explicit operator `review-outcome OUTCOME --digest SHA --reason TEXT` records review of the exact retained evidence. `recommendation ID review --digest SHA --reason TEXT` reviews the suggestion. `complete` resolves with reviewed improvement evidence; `no-change` requires reviewed already-addressed evidence. Neither creates a verified safeguard, an independently reproduced execution, current enforcement, prevention or recurrence claim. Review is a cooperative operator assertion, not authenticated human identity.
+
+An example recommendation input:
+
+```json
+{
+  "incidentId": "inc_REPLACE",
+  "failure": "Required card interaction leaves the evidence panel closed",
+  "evidenceIds": ["ev_REPLACE"],
+  "expectedBehaviour": "Click opens the evidence panel",
+  "scope": {"kind": "repository", "target": "REPLACE_REPOSITORY_ID"},
+  "rootCauseHypotheses": ["Interaction coverage may be missing"],
+  "preventionMechanism": "Add a focused interaction check if existing coverage is inadequate",
+  "rationale": "Exercise the public behaviour mentioned in the correction",
+  "uncertainty": "Existing tests and root cause still need review",
+  "maintenanceBurden": "One small public interaction assertion",
+  "nextAction": "Review existing checks and separately authorise ordinary agent engineering"
+}
 ```
 
-In a real terminal, this prints a bounded batch's evidence and full proposed changes, immutable Git commits, commands and execution-provider risks. Type `verify` only to authorise those exact snapshot commands. After seeing results, type `approve` only to approve the exact verified contents and apply them. Empty answers deny. `defer`, `investigate`, `skip` and `quit` do not execute checks. The low-level operations remain:
+Do not copy example IDs. Scope is limited to the current task, subsystem or repository. Global/preference/technology propagation is disabled. A recommendation contains advice, not executable proposal files or shell commands.
 
-```sh
-bstack-all review --json
-bstack-all verify PROPOSAL_ID --plan
-bstack-all verify PROPOSAL_ID --trust PLAN_DIGEST
-bstack-all approve PROPOSAL_ID --digest PROPOSAL_DIGEST
-bstack-all apply PROPOSAL_ID
-```
+## Recovery and review
 
-Agent-mediated review can present the same concrete plan and ask the user, then invoke the low-level command only after the corresponding explicit answer. A user authorising verification has not approved application. Tool permission grants, captured text and agent-generated plans do not establish user approval. ALL has no cryptographic way to distinguish human CLI input from a process running under the same account; skills prohibit self-approval and host permissions remain part of the boundary.
+Dismiss, defer (1–720 hours), or reopen using the exact digest and a reason. These non-promoting dispositions remain available if original evidence expires. Promotion, engineering acceptance and completion require retained supporting evidence. Reopening resets recommendation review to provisional; changing its content does not reuse old outcome evidence or operator review. Prior versions remain in audit records.
 
-The automated software tests simulate these decisions only in disposable test fixtures. Their authorisations are not evidence of human review or permission for a real proposal.
+Do not add redundant protection when reviewed evidence shows an adequate safeguard already exists. Record the evidence and choose no-change. Inconclusive/unsuccessful results stay unresolved. Recommendations are excluded from repeat candidate-analysis offers, while the recommendation itself remains recoverable in review. Deferred/accepted/ignored suggestions are not hidden by expired analysis leases.
 
-## Normal verification and stages
+Consequential semantic confirmation still uses existing `learn --input` and `confirm-analysis INCIDENT --digest SHA` with distinct evidence and user-statement provenance. Recommendation review never bypasses that gate. Confirmed root causes and historical provider analysis remain unsupported.
 
-```sh
-bstack-all integration --file quote.boundary.test.mjs --json
-bstack-all status
-bstack-all review --json
-bstack-all metrics
-```
+## Assurance levels
 
-Static inspection identifies declared package scripts and likely Node test discovery, but makes no enforcement claim. Proposals can include `verification.integrationCommand`. The built-in integration adapter binds that command to a real package test/check/verify declaration, then requires it to detect the original failure and pass the correction. Its declaration hash is stored and checked for drift.
+| Level | Meaning |
+| --- | --- |
+| Provisional recommendation | Model/agent suggestion citing retained evidence; relevance and causes unproved |
+| Supplied evidence | Stored engineering report/log/source references; execution not reproduced by ALL |
+| Reviewed external | Exact operator review of retained supplied evidence; still external execution |
+| Independently reproduced fixture | Applicable policy-4 engine receipt, exact receipt hash, explicitly representative fixture |
+| Independently reproduced historical | Applicable policy-4 engine receipt labelled original historical state; original-history provenance is still a submitted claim to review |
+| Evidence unavailable | Supporting content changed, expired, was lost, or no longer matches its bound recommendation |
 
-Stages differ: proposed; verified against snapshots but not applied; applied; integrated into the normal declared check; observed in a later actual normal-check event. A file existing is insufficient. Other language/CI runners may need a new reviewed adapter; an arbitrary explicit command does not become a normal-check receipt.
+New outcomes bind the recommendation digest, evidence fingerprints and optional exact verification receipt digest. Missing/stale/changed verification loses independent credit; review of external evidence remains distinguishable. Full arbitrary future preservation is never inferred. Existing original receipt bytes and approval records are preserved.
 
-Matching successful native-shaped observations record subsequent exercise. A failing known normal check carrying the literal safeguard marker can reopen a resolved incident and record a detected recurrence. Repeated attempts in the same unresolved episode do not repeatedly increment it. Detection is never called prevention. Inbox recovery applies the same idempotent effects. Commands without recognised completion or with interruption/error flags cannot establish success. Unrecognised command chains/host output formats may remain unobserved rather than guessed.
-
-## Evidence, revisions and maintenance
-
-```sh
-bstack-all learn --json
-bstack-all evidence INCIDENT_ID --file requirements.md --kind requirement
-bstack-all schema --kind analysis --json
-bstack-all learn --input /tmp/decision.json
-bstack-all schema --kind proposal --json
-bstack-all propose --input /tmp/proposal.json
-bstack-all propose --input /tmp/revised.json --id OLD_DRAFT_ID
-bstack-all incident INCIDENT_ID investigate --reason 'Need the original requirement'
-bstack-all incident INCIDENT_ID dismiss --reason 'Intentional requirement change'
-bstack-all incident INCIDENT_ID defer --hours 24
-bstack-all audit
-```
-
-A draft revision archives the old draft with explicit lineage and never carries verification/approval forward. Approved drafts cannot be revised. Existing edits need original content/hash and an explicit purpose. Tests/known verification entrypoints cannot be replaced simply by calling the change architecture; baseline and prior safeguard paths stay protected. Package script extensions use a restricted simple Node/npm command shape and preserve old commands. Human review is still needed to assess arbitrary new code's meaning; additive text is not a formal proof that a test is not weakened.
-
-Retirement archives local records and never deletes repository safeguards merely because they are old or no failure was observed. Scope stays narrow; global propagation is disabled. Explicit `merge` preserves lineage and never invents recurrence. `audit` flags stale records and changed/missing safeguards. Outcome commands remain available when the host cannot provide evidence automatically; a relevant opportunity denominator is still unknown.
-
-## Explicit history import
-
-Imports are opt-in, bounded, single-file and format-specific:
-
-```sh
-bstack-all import --agent claude-code --format claude-jsonl-v1 --file /absolute/path/to/selected.jsonl
-bstack-all import --agent codex --format codex-rollout-v1 --file /absolute/path/to/selected.jsonl
-```
-
-No arbitrary account/workspace scan occurs. Unknown records are skipped, cwd is validated, and imports do not establish live compatibility. Ordinary prompt text and full transcripts are not retained by default.
+Automatic agent output remains character-bounded and cumulative by session/batch, including hooks. Native UI views are explicit human inspection, paged to the configured per-response limit; they do not consume an agent's cumulative analysis budget. No UI content is automatically injected into another extension. Explicit long task copy/open is human inspection, analogous to terminal review, and carries no authority.

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Observation, type Agent } from './domain.js';
+import { Observation, hash, now, type Agent } from './domain.js';
 import { normalise } from './adapters.js';
 import { boundedRead } from './security.js';
 import { Store } from './storage.js';
@@ -7,6 +7,7 @@ import type { Repository } from './repository.js';
 export function importHistory(store:Store,repo:Repository,path:string,agent:Exclude<Agent,'manual'>,format:string):unknown {
   if(!['host-events-v1','claude-jsonl-v1','codex-rollout-v1'].includes(format))throw new Error('Explicit supported transcript format required');
   if((format==='claude-jsonl-v1'&&agent!=='claude-code')||(format==='codex-rollout-v1'&&agent!=='codex'))throw new Error('Format/agent mismatch');
+  if(store.config(repo).paused)throw new Error('ALL is paused');
   const lines=boundedRead(path,4*1048576).split('\n').filter(Boolean);if(lines.length>10000)throw new Error('Import exceeds 10000 records');
   let imported=0,skipped=0;let session:string|undefined,cwd:string|undefined;const parsed:Observation[]=[];
   for(const [index,line] of lines.entries()) {
@@ -28,10 +29,11 @@ export function importHistory(store:Store,repo:Repository,path:string,agent:Excl
         if(!r.success){skipped++;continue;}
         payload={session_id:session,cwd,hook_event_name:'UserPromptSubmit',turn_id:`import-line-${index}`,prompt:r.data.content.map(c=>c.text).join('\n')};
       }
-      const observation=normalise(agent,payload,repo);parsed.push({...observation,source:`import:${format}:${index+1}`});
+      const sourceTimestamp=typeof row.timestamp==='string'&&!Number.isNaN(Date.parse(row.timestamp))?new Date(row.timestamp).toISOString():undefined;
+      const observation=normalise(agent,payload,repo,sourceTimestamp??now());parsed.push({...observation,historical:true,sourceTimestamp:sourceTimestamp??null,ingestedAt:now(),source:`import:${format}:${index+1}`});
     }catch {skipped++;}
   }
   if(!parsed.length)throw new Error(`No recognised events in ${format}; nothing imported (${skipped} skipped)`);
-  store.tx(()=>{store.config(repo);for(const o of parsed)if(store.insertObservation(o))imported++;store.audit(repo.id,repo.worktree,'history-import',{format,imported,skipped,explicitFile:true});});
-  return {imported,skipped,format,warning:'Transcript adapters are experimental; unknown records are skipped, and imports do not establish live host compatibility'};
+  store.tx(()=>{store.config(repo);for(const o of parsed){const result=store.db.prepare('INSERT OR IGNORE INTO staged_history VALUES(?,?,?,?,?,?,?,?)').run(hash(JSON.stringify([format,o.fingerprint])),repo.id,repo.worktree,agent,o.sourceTimestamp??null,o.ingestedAt??now(),JSON.stringify(o),JSON.stringify({read:'selected-file',retention:'selected-redacted-excerpts',analysis:false,providers:[]}));if(result.changes)imported++;}store.audit(repo.id,repo.worktree,'history-import',{format,imported,skipped,explicitFile:true});});
+  return {imported,skipped,format,analysisAuthorised:false,staged:true,warning:'Restricted staged import: no agent/provider analysis or automatic promotion is supported in this release. Credential redaction does not remove personal or proprietary information. Source timestamps are preserved where supplied; unknown dates are not evidence of recency.'};
 }

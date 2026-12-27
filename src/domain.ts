@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { createHash, randomUUID } from 'node:crypto';
 
+export const VERIFICATION_POLICY = 4;
 export const hash = (value: string | Buffer): string => createHash('sha256').update(value).digest('hex');
 export const id = (prefix: string): string => `${prefix}_${randomUUID()}`;
 export const now = (): string => new Date().toISOString();
@@ -16,7 +17,7 @@ export const Observation = z.object({
   turn: z.string().max(300).nullable(), timestamp: z.iso.datetime(), type: EventType,
   hostEvent: z.string().max(100), fingerprint: z.string().length(64),
   excerpt: z.string().max(8192), signal: z.enum(['correction', 'regression', 'verification-failure', 'none']),
-  source: z.string().max(300), command: z.string().max(1000).optional(), exitCode: z.number().int().nullable().optional(), sensitivity: z.literal('redacted-local'),
+  source: z.string().max(300), ingestedAt:z.iso.datetime().optional(), sourceTimestamp:z.iso.datetime().nullable().optional(), historical:z.boolean().optional(), executionStatus:z.enum(['host-success','host-failure','interrupted','ambiguous','unknown']).optional(), executionProvenance:z.enum(['structured-host-report','untrusted-body','none']).optional(), command: z.string().max(1000).optional(), exitCode: z.number().int().nullable().optional(), sensitivity: z.literal('redacted-local'),
   stopActive: z.boolean(), tool: z.string().max(100).nullable()
 }).strict();
 export type Observation = z.infer<typeof Observation>;
@@ -59,7 +60,7 @@ export function validateAnalysis(value: unknown): Analysis {
     if (nonFailures.has(a.classification)) throw new Error('Non-failures cannot become confirmed incidents');
     if (a.confidence < 0.8 || !a.originalRequirement.trim() || !a.requirementEvidenceIds.length) throw new Error('Confirmation requires confidence ≥ 0.8 and established requirement evidence');
   }
-  if (a.confirmedRootCause && (a.confidence < 0.9 || a.confirmedRootCause.evidenceIds.length < 2)) throw new Error('Consequential root-cause claims need confidence ≥ 0.9 and corroborating evidence');
+  if (a.confirmedRootCause && (a.confidence < 0.9 || new Set(a.confirmedRootCause.evidenceIds).size < 2)) throw new Error('Consequential root-cause claims need confidence ≥ 0.9 and corroborating evidence');
   for (const e of [...a.requirementEvidenceIds, ...(a.confirmedRootCause?.evidenceIds ?? [])]) {
     if (!a.evidenceIds.includes(e)) throw new Error('Claims must cite supplied evidence');
   }
@@ -94,7 +95,7 @@ export type ProposalInput = z.infer<typeof ProposalInput>;
 export const Config = z.object({
   paused: z.boolean().default(false), automaticAnalysis: z.boolean().default(true),
   stopContinuation: z.boolean().default(true), minIntervalMs: z.number().int().min(60000).max(86400000).default(600000),
-  perSessionLimit: z.number().int().min(0).max(5).default(1), candidateLimit: z.number().int().min(1).max(5).default(3),
+  perSessionLimit: z.number().int().min(0).max(5).default(3), candidateLimit: z.number().int().min(1).max(5).default(3),
   contextChars: z.number().int().min(1500).max(12000).default(6000),
   retentionDays: z.number().int().min(1).max(365).default(30),
   queueLimit: z.number().int().min(10).max(10000).default(1000)

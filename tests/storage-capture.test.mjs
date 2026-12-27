@@ -61,8 +61,8 @@ test('prompt fallback, pause controls and task background work are respected',t=
 });
 test('schema migration from v1 preserves data and future versions are rejected',t=>{
   const ctx=temp(t);const i=incident(ctx);ctx.store.close();
-  const db=new DatabaseSync(join(ctx.home,'all.sqlite'));db.exec('ALTER TABLE incidents DROP COLUMN deferred_until; PRAGMA user_version=1;');db.close();
-  const updated=new Store(ctx.home);assert.equal(updated.one('PRAGMA user_version').user_version,4);assert.equal(updated.incident(ctx.repo,i.id).status,'candidate');updated.close();
+  const db=new DatabaseSync(join(ctx.home,'all.sqlite'));db.exec('DROP TABLE learning_notifications; DROP TABLE learning_outcomes; DROP TABLE recommendations; DROP TABLE work_claims; DROP TABLE staged_history; DROP TABLE context_usage; ALTER TABLE incidents DROP COLUMN deferred_until; PRAGMA user_version=1;');db.close();
+  const updated=new Store(ctx.home);assert.equal(updated.one('PRAGMA user_version').user_version,6);assert.equal(updated.incident(ctx.repo,i.id).status,'candidate');updated.close();
   const future=new DatabaseSync(join(ctx.home,'all.sqlite'));future.exec('PRAGMA user_version=999');future.close();assert.throws(()=>new Store(ctx.home),/newer/);
 });
 test('capture fails open on malformed/oversized events without touching repositories',t=>{

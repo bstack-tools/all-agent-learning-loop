@@ -29,7 +29,7 @@ test('verification rejects a safeguard that changes historical implementation in
 test('all semantic and proposal metadata is checked for secrets before storage',t=>{
   const ctx=temp(t),refs=fixture(ctx),i=incident(ctx);const d=decision(ctx,i);
   assert.throws(()=>ctx.engine.analyse({...d,description:'password=REVIEW_SECRET_12345'}),/secret/);assert.equal(ctx.store.incident(ctx.repo,i.id).analysis,null);
-  ctx.engine.analyse(d);
+  ctx.engine.analyse(d);ctx.engine.confirmAnalysis(i.id,hash(ctx.store.incident(ctx.repo,i.id).analysis));
   for(const metadata of [{rationale:'API_KEY=REVIEW_SECRET_12345'},{maintenanceCost:'Bearer REVIEW_SECRET_12345'},{title:'token=REVIEW_SECRET_12345'}])assert.throws(()=>ctx.engine.propose(proposal(ctx,i,refs,metadata)),/secret/);
   assert.equal(ctx.store.all('SELECT * FROM proposals').length,0);
 });
@@ -41,7 +41,7 @@ test('queue filtering cannot starve a repository and transactional capacity enfo
   const bounded=join(ctx.base,'bounded');mkdirSync(bounded,{mode:0o700});const event=manualObservation(ctx.repo,'I asked for a fix','bounded');
   for(let n=0;n<10;n++)assert(queueObservation(bounded,manualObservation(ctx.repo,'I asked for a fix',`bounded-${n}`),10));assert.equal(queueObservation(bounded,event,10),false);
 });
-test('stale apply locks recover and partially applied exact files resume without overwrite',async t=>{
+test('stale apply locks recover and partially applied exact files resume without overwrite',{skip:'Policy 4 disables ALL application; retained historical application-dependent test, not current safety evidence'},async t=>{
   const ctx=temp(t),refs=fixture(ctx),i=confirmed(ctx),p=ctx.engine.propose(proposal(ctx,i,refs));await verify(ctx.engine,p.id,verificationPlan(ctx.engine,p.id).digest);approve(ctx.engine,p.id,p.digest);
   mkdirSync(join(ctx.home,'locks'),{recursive:true,mode:0o700});writeFileSync(join(ctx.home,'locks',`${hash(`apply-worktree:${ctx.repo.worktree}`)}.lock`),JSON.stringify({pid:2147483000}),{mode:0o600});
   write(ctx.root,'all-card.test.mjs',proposal(ctx,i,refs).files[0].content);
@@ -65,9 +65,8 @@ test('deleting a repository cleans every worktree private backup and disables al
 test('automatic handoff includes a usable exact CLI prefix for custom roots and state',t=>{
   const ctx=temp(t);incident(ctx);const batch=ctx.engine.claimBatch('host');
   assert(batch.context.includes(ctx.home));assert(batch.context.includes(ctx.root));assert(batch.context.includes("'--data'"));
-  // Execute the offered read command after extracting its instruction line.
-  const line=batch.context.split('\n').find(l=>l.startsWith('At this task boundary'));
-  const cmd=line.slice(line.indexOf('and run ')+8,line.indexOf(' --json.')+7);
+  // Execute the offered read command exactly as offered, on its own line.
+  const cmd=batch.context.split('\n').find(l=>l.endsWith(' --json')&&l.includes(` learn --batch ${batch.id}`));
   const result=JSON.parse(execFileSync('/bin/sh',['-c',cmd],{encoding:'utf8'}));assert.equal(result.repositoryId,ctx.repo.id);assert.equal(result.candidates.length,1);
 });
 
@@ -75,7 +74,7 @@ test('inbox consumption cannot lose a concurrent producer observation',t=>{
   const ctx=temp(t);const first=manualObservation(ctx.repo,'You forgot the first click','first');const second=manualObservation(ctx.repo,'You forgot the second click','second');
   queueObservation(ctx.home,first,10);const original=ctx.store.insertObservation.bind(ctx.store);let nested=false;
   ctx.store.insertObservation=event=>{
-    if(!nested){nested=true;assert.equal(queueObservation(ctx.home,second,10),false,'busy inbox fails open explicitly; never silently accepts an event');}
+    if(!nested){nested=true;assert.equal(queueObservation(ctx.home,second,10),true,'producers can persist while the drain commits primary observations');}
     return original(event);
   };
   assert.equal(drainQueue(ctx.store,ctx.repo,1),1);

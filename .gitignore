@@ -13,3 +13,13 @@ dist/
 .codex/
 .agents/
 coverage/
+
+# Synthetic historical schema fixtures, never user state.
+!fixtures/corrective-021/schema-*.sqlite
+
+# Local unpublished extension artifact.
+*.vsix
+
+# Written by `npm run verify` and the local evaluation scripts.
+reports/corrective-021/
+reports/learning-030/

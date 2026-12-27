@@ -3,10 +3,11 @@ import { join } from 'node:path';
 import type { Repository } from './repository.js';
 import { Store } from './storage.js';
 import { uninstall } from './installer.js';
-import { boundedRead, noSymlinks } from './security.js';
+import { atomicWrite, privateDir, boundedRead, noSymlinks } from './security.js';
 import { deleteQueuedRepository } from './queue.js';
 import { hash } from './domain.js';
 export function deleteRepositoryData(store:Store,repo:Repository):unknown {
+  atomicWrite(join(privateDir(join(store.home,'deleted')),repo.id),JSON.stringify({deletedAt:new Date().toISOString(),scope:'repository'}));
   const enrolments=store.all<{root:string;worktree:string}>('SELECT root,worktree FROM enrolments WHERE repo_id=?',repo.id);
   const proposals=new Set(store.all<{id:string}>('SELECT id FROM proposals WHERE repo_id=?',repo.id).map(p=>p.id));
   const results:unknown[]=[];
@@ -41,7 +42,8 @@ export function deleteRepositoryData(store:Store,repo:Repository):unknown {
   store.tx(()=>{
     store.run('DELETE FROM deliveries WHERE repo_id=?',repo.id);store.run('DELETE FROM retrieval_index WHERE repo_id=?',repo.id);
     store.run('DELETE FROM enforcement WHERE proposal_id IN (SELECT id FROM proposals WHERE repo_id=?)',repo.id);
-    for(const table of ['outcomes','proposals'])store.run(`DELETE FROM ${table} WHERE repo_id=?`,repo.id);
+    store.run('DELETE FROM work_claims WHERE candidate_id IN (SELECT id FROM incidents WHERE repo_id=?)',repo.id);
+    for(const table of ['learning_notifications','learning_outcomes','recommendations','staged_history','context_usage','outcomes','proposals'])store.run(`DELETE FROM ${table} WHERE repo_id=?`,repo.id);
     store.run('DELETE FROM incident_evidence WHERE incident_id IN (SELECT id FROM incidents WHERE repo_id=?)',repo.id);
     store.run('UPDATE incidents SET merged_into=NULL WHERE repo_id=?',repo.id);
     for(const table of ['incidents','evidence','observations','batches','audit','metrics','enrolments'])store.run(`DELETE FROM ${table} WHERE repo_id=?`,repo.id);

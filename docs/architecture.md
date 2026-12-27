@@ -1,49 +1,21 @@
-# Architecture
+# Learning companion architecture — 0.3.0
 
-ALL remains one strict TypeScript/Node package: native hook adapters → bounded observations/inbox → SQLite incidents/evidence → bounded host-session semantic analysis → immutable proposals → explicit review → broken/fixed verification → safe application → normal-check integration → observed outcomes.
+The core remains a local TypeScript/Node service with SQLite and a private immutable-event fallback. Capture, repository identity, provenance, staged history, candidate scheduling, output accounting, privacy and the policy-4 historical engine retain their enforced corrective boundaries.
 
-No daemon, cloud service, embeddings store or replacement coding agent was added. Zod is the sole npm runtime dependency; Node's built-in SQLite uses WAL, immediate transactions, schema migrations and unique event identities. The separate inbox permits bounded capture while the lifecycle database is busy. If both stores are busy/full, capture may be skipped and records a best-effort diagnostic; it never blocks normal coding indefinitely.
+The primary path is observation → candidate → provisional recommendation → separately authorised normal-agent engineering → supplied outcome → exact operator evidence review → completed learning or no-change. Recommendations contain no executable file overlay or verification plan. Provisional suggestions do not need operator confirmation. Semantic analysis/confirmed knowledge remains a distinct existing evidence-gated lifecycle. No recommendation/review/acceptance path grants execution authority.
 
-| Module | Responsibility |
-| --- | --- |
-| `domain`, `storage`, `repository` | validated boundaries, state machine, schema 4, worktree identity |
-| `adapters`, `capture`, `hook`, `queue`, `health` | native normalization, candidate signals, local inbox, fail-open diagnostics |
-| `engine` | evidence-backed incidents, scope/merge policy, batches, indexed retrieval, proposals, outcomes |
-| `changes` | exact originals/hashes, constrained modifications, protected checks, reviewed diffs, preserved modes |
-| `verification`, `sandbox` | immutable commits, isolated snapshots, explicit execution digests, optional provider |
-| `integration` | static discovery hints, declared normal-check binding, integration/observation receipts and drift |
-| `review`, `cli`, `standalone` | one-terminal two-decision review, low-level commands and unique binary |
-| `installer`, `namespace`, `privacy`, `importer` | reversible managed config, ownership-safe dispatch, deletion and explicit history import |
-| `skills/` | two focused semantic/verification workflows through the current host session |
+`learning.ts` owns validation, evidence linkage, digest checks, review/resolution transitions, outcome receipt bindings, unified review projection, notifications and reviewed lesson retrieval. `engine.ts` retains candidate processing, ownership/recovery and advanced semantic/proposal handling. Candidates with recommendations stop receiving repeated analysis offers; their unfinished recommendation remains visible in the primary queue. Exact digests bind review and outcome evidence; reopening/revision resets applicable recommendation review without transferring old outcome evidence. Recommendation audit preserves prior content. Verified historical receipts and their archived bytes are untouched.
 
-## Identity and storage
+Schema 6 adds recommendations, learning_outcomes and learning_notifications. Historical imports are never automatically promoted into recommendations. All recommendation projections enforce repository/worktree scope and whole-incident history restrictions. Altered recommendation bytes fail digest validation before review, notification or retrieval. Outcomes store evidence IDs/fingerprints rather than copying excerpts, so retention cannot leave a second hidden excerpt copy. Summaries/audit remain under the existing privacy contract until explicit repository deletion.
 
-Git identity hashes the real common-directory path; worktrees share history but remain deliberately enrolled and mutation-bound. Independent clones, identical folder names and unrelated non-Git directories do not merge. Non-Git identity hashes its full canonical path. Moving repositories requires explicit migration not implemented here.
+The CLI and native UI consume the same Learning service. Ordinary `review` returns one compact primary item per page; detailed legacy proposal/deployment diagnostics require `--advanced`. Human terminal historical verification additionally requires `--advanced --interactive`. Default enrolled CLI responses use existing session/batch accounting; context fallback retains item handles. Evidence/task/inspection text is paginated into complete JSON envelopes.
 
-Sensitive state is outside tracked files: lifecycle and inbox SQLite files, enrolment/control records, installation backups, verification logs, application journals and bounded health diagnostics. Owner-only directories/files are enforced. Schema 2→4 preserves 0.1 data transactionally. Retrieval metadata is backfilled once; unchanged old proposal bytes/digests remain intact.
+`companion.ts` is a strict bounded stdio protocol for the native UI. It exposes only status, paginated review/detail/task, private learning decisions, pause/resume and notification acknowledgement. It has no generic command forwarding, verification, installation, application or shell facility. Native UI inspection is explicit human output, capped per response and separate from automatic agent context usage. The small extension uses Quick Pick, plain text documents, clipboard, status bar and information messages, invokes the bundled core through an argument-array Node process, checks trusted local workspaces, and ignores workspace executable/state settings. It does not read another extension's private state or dispatch work to an agent.
 
-## Observation and analysis
+Notifications are deterministic and batched by actionable recommendation state, with stable per-channel fingerprints and exact acknowledgement. Paused/deferred/accepted/resolved work is not repeatedly notified; ignored work remains reviewable. Agent hook notifications are charged with full escaped-envelope overhead before delivery reservation. If budget is insufficient, undelivered recommendations remain eligible. Reviewed completed lessons have scoped retrieval and per-session delivery suppression; retrieval never labels a recommendation a verified safeguard.
 
-Only meaningful selected excerpts are retained. Corrections produce uncertain candidates, not semantic conclusions. Classification requires a host-agent decision with supporting evidence, established requirements, narrow scope and explicit uncertainty. Broad/global learning stays disabled. Leases, session budgets, backoff and one recorded Stop continuation prevent repeated or recursive analysis. An early offer that remains unfinished may be repeated once at Stop; there is no model-starting background hook.
+The optional historical engine still requires exact execution authorisation. One independent new Node test may receive narrow attribution through broken/fixed/coverage/ablation experiments and retained hashed traces. Applicable experiment evidence can be linked into an outcome using its exact receipt hash; representative fixtures stay distinct from submitted original-history experiments. Receipt replacement loses that independent attribution unless separately recorded/reviewed. No sampled result establishes arbitrary future preservation.
 
-Current deterministic prompt detection remains English and incomplete. Ordinary prompts without a candidate signal are not retained or sent to a separate semantic model. Unsupported/malformed/oversized events and inbox saturation produce bounded diagnostics without raw input. Events never dispatched by a host cannot be counted.
+Every ALL application route remains unconditionally denied before repository mutation, including verified/approved and legacy idempotent records. The normal coding agent can perform separately authorised engineering through its ordinary permissions and review workflow. That external work is outside ALL's application capability and cannot be guaranteed safe or compliant by ALL.
 
-## Retrieval
-
-A bounded metadata index selects up to three relevant safeguards before parsing file bodies or hashing current files. Queries use at most 32 terms from 2048 characters and inspect at most 100 metadata rows. Delivered IDs are tracked per repository/worktree/session, so newly relevant work can retrieve another safeguard. Known successful normal checks in the same session suppress redundant pointers. File/config drift prevents enforcement claims; context remains bounded.
-
-## Proposals and review
-
-Add-only proposals still work. Small modifications need exact original content/hash and a purpose. Sensitive hidden/account/auth paths and dependencies remain excluded. Existing tests and known verification entrypoints cannot be destructively replaced by relabelling them as architecture. Supported package script changes preserve old commands and append a restricted simple Node/npm check; masking shell syntax is refused. These structural rules do not prove arbitrary new code's semantic harmlessness—review remains necessary.
-
-Review prints evidence, exact changes, commits, commands and provider risks before requesting verification authorisation. After actual success it requests separate exact-content approval/application. Defaults deny, there is no affirmative automation flag, and interactive review refuses piped input. Same-user automation cannot be cryptographically distinguished from a human; host/user consent remains a trust boundary.
-
-Application is locked per worktree. It preflights every file, rechecks originals immediately before atomic replacement, preserves existing modes and journals originals/new hashes. Matching partial writes can resume after crashes; conflicts retain user work. No destructive checkout, reset or stash is used. A hostile same-user process can still race filesystem checks; this is not OS-level compare-and-swap or a tamper-proof audit.
-
-## Verification and normal enforcement
-
-Git commits are exported into bounded regular-file snapshots; symlinks/submodules and oversized snapshots are rejected. Original baseline checks run on both states. Proposed changes overlay exact originals, then the same regression check must fail with its literal marker on broken code and pass on corrected code. The corrected unrelated baseline must still pass, and input/check hashes must stay unchanged after each phase.
-
-A normal integration command must bind to an actual `package.json` test/check/verify declaration. Both snapshots must have the same resulting declaration hash. That command must detect the broken state and pass the corrected state; a standalone new-test command cannot manufacture integration. The current adapter covers declared npm scripts and a declared `node --test` convention. Other language/CI environments need reviewed explicit adapter work and must not be labelled integrated merely because a command was supplied.
-
-Deployment stages are derived separately from incident states: proposed, verified (before application), applied, integrated, observed, and drifted. Integration receipts name the immutable plan and declaration hash; later successful native-shaped normal-check observations can advance to observed only while files/config still match. These observations are not authenticated telemetry or proof of prevention.
+The corrective release architecture and limits are retained in [0.2.1 release](corrective-021/RELEASE.md), [matrix](corrective-021/MATRIX.md) and [limitations](corrective-021/LIMITATIONS.md). Same-user cooperative controls do not provide authenticated human consent, malicious-database integrity or confidential process isolation.

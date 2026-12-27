@@ -1,0 +1,20 @@
+{
+  "schema2": {
+    "producer": "bstack-all-0.1.0.tgz actual Store schema 2",
+    "archiveSha256": "58800f37311d90c3793272428f7bceb02f0952aa24fe87e3a13996be2eb646d0"
+  },
+  "schema4": {
+    "producer": "audited 0.2.0-rc.1 implementation, real synthetic verification/approval/application",
+    "commit": "0f8794b04afa9cd71d18a18201068e9e7fcb418d",
+    "proposalId": "prop_76e73154-d99a-4d0f-a7b2-978cd0dc606e",
+    "proposalDigest": "c52c703667b612b9a20e17149145313e7102786e91f089b5c06610eb034ebf0d"
+  },
+  "repo": {
+    "id": "fd703ef395b58498441b19623b207708ca8e959374bfabda7c80408d6c8000b1",
+    "root": "/private/var/folders/qy/nh9fy8690sb99pmnc3zcl7fh0000gn/T/bstack-all-test-cD8i6k/project with spaces",
+    "commonDir": "/private/var/folders/qy/nh9fy8690sb99pmnc3zcl7fh0000gn/T/bstack-all-test-cD8i6k/project with spaces/.git",
+    "branch": "main",
+    "worktree": "fd722e3e1552380ea79f12f30241e3f10f7b168e8eeaf241188eb2a29bf655c6"
+  },
+  "warning": "Synthetic fixtures, not live user data or product efficacy evidence"
+}

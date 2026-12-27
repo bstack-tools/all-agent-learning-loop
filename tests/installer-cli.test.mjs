@@ -36,7 +36,7 @@ test('CLI supports normal enrolment, review, pause, resume, errors and uninstall
   const ctx=temp(t);assert.equal(JSON.parse(cli(ctx,'init','--agents','manual')).dryRun,false);
   assert.equal(JSON.parse(cli(ctx,'status')).paused,false);
   const learnt=JSON.parse(cli(ctx,'learn','--text','You forgot the required card interaction'));assert.equal(learnt[0].status,'candidate');
-  assert.equal(JSON.parse(cli(ctx,'review')).opportunities.length,1);
+  assert.equal(JSON.parse(cli(ctx,'review')).items.length,1);
   assert.equal(JSON.parse(cli(ctx,'pause')).paused,true);assert.throws(()=>cli(ctx,'learn','--text','I asked for more'),/paused/);
   assert.equal(JSON.parse(cli(ctx,'resume')).paused,false);
   assert.equal(JSON.parse(cli(ctx,'doctor')).enrolled,true);

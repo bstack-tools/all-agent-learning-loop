@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { repository } from '../dist/repository.js';
 import { Store } from '../dist/storage.js';
 import { Engine } from '../dist/engine.js';
+import { hash } from '../dist/domain.js';
 import { manualObservation } from '../dist/capture.js';
 export const cliPath=resolve('dist/cli.js');
 export const hookPath=resolve('dist/hook.js');
@@ -28,7 +29,8 @@ export function decision(ctx,i,extra={}) {
   const evidence=ctx.engine.evidence(i.id);
   return {candidateId:i.id,classification:'implementation-failure',confidence:0.9,description:'Required card click behaviour is missing',originalRequirement:'Click the card to open supporting evidence',observed:'Click leaves evidence closed',expected:'Click opens supporting evidence',evidenceIds:evidence.map(e=>e.id),requirementEvidenceIds:evidence.filter(e=>e.id!==source).map(e=>e.id),files:['app.mjs'],scope:{kind:'repository',target:ctx.repo.id},severity:'medium',rootCauseHypotheses:['No behavioural regression coverage'],confirmedRootCause:null,uncertainty:'Fixture observations only; original agent reasoning is unknown',decision:'confirm',reason:'Established correction and distinct behavioural evidence',...extra};
 }
-export function confirmed(ctx) {const i=incident(ctx);ctx.engine.analyse(decision(ctx,i));return ctx.store.incident(ctx.repo,i.id);}
+export function acceptAnalysis(ctx,i,d=decision(ctx,i)){ctx.engine.analyse(d);if(ctx.engine.confirmAnalysis)ctx.engine.confirmAnalysis(i.id,hash(ctx.store.incident(ctx.repo,i.id).analysis));return ctx.store.incident(ctx.repo,i.id);}
+export function confirmed(ctx) {const i=incident(ctx);return acceptAnalysis(ctx,i);}
 export function fixture(ctx) {
   write(ctx.root,'app.mjs',"export function title(){return 'Evidence'}\nexport function openCard(){return false}\n");
   write(ctx.root,'baseline.mjs',"import assert from 'node:assert/strict';import {title} from './app.mjs';assert.equal(title(),'Evidence');\n");
